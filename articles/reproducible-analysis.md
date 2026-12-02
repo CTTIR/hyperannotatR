@@ -311,7 +311,7 @@ first$settings$versions
 #> [1] "1.1.3"
 #> 
 #> $packages$stars
-#> [1] "0.7.3"
+#> [1] "0.7.4"
 #> 
 #> $packages$tibble
 #> [1] "3.3.1"

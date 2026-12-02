@@ -72,7 +72,7 @@ receipt$files[, c("path", "size_bytes", "format")]
 #> 4 masks/regions_labelled.tif                   2936 mask_tiff     
 #> 5 masks/regions_labelled.tif.legend.json       1811 legend_json
 receipt$handoff_digest
-#> [1] "90978abdd14504e3d8a1cc97fc95178f4aa317fc9e03ae2c6c6e91b085440a96"
+#> [1] "c467bd25d825f33322ae81b14fd15cb235ca944d8950e471b8936b530246c4b5"
 ```
 
 - `annotations_qupath.geojson` uses the QuPath 0.4+ dialect with a
@@ -309,9 +309,6 @@ sess <- at_example_session(3)
 for (i in seq_len(3)) sess$projects[[i]] <- at_example_project()
 ds <- at_training_export(sess, file.path(tempdir(), "training-dataset"), tile_size = 128,
                          mask_type = "labelled", seed = 11, overwrite = TRUE)
-#> Registered S3 method overwritten by 'stars':
-#>   method                  from
-#>   st_interpolate_aw.stars sf
 ds$manifest$split_policy$algorithm
 #> [1] "groups ranked by sha256('<seed>:<group_id>'), cut by cumulative fractions rounded half up"
 ds$manifest$counts[c("tiles", "tiles_by_split", "excluded")]
@@ -429,7 +426,7 @@ state$state_revision
 #> [1] "0"
 at_control_command(handle, list(operation = "context.goto", payload = list(queue_index = 2),
                                 expected_revision = state$state_revision))$entry_id
-#> [1] "entry_at_2f541a74de39_000000005"
+#> [1] "entry_at_2f697f956bc1_000000005"
 vapply(at_control_events(handle)$events, `[[`, character(1), "type")
 #> [1] "service.started" "image.changed"
 at_control_stop(handle)

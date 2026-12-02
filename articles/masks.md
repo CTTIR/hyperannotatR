@@ -189,9 +189,6 @@ fractional bounds shows the contrast:
 r2  <- at_roi_rect(2.5, 2.5, 4.5, 4.5, label = "a")
 off <- matrix(as.integer(at_mask(r2, "binary", dims = c(8, 8), touches = FALSE)), 8, 8)
 on  <- matrix(as.integer(at_mask(r2, "binary", dims = c(8, 8), touches = TRUE)),  8, 8)
-#> Registered S3 method overwritten by 'stars':
-#>   method                  from
-#>   st_interpolate_aw.stars sf
 off
 #>      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8]
 #> [1,]    0    0    0    0    0    0    0    0
@@ -366,7 +363,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1795532769
+#>           "mtime": 1796201991
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -402,7 +399,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-11-24T15:08:02+0000",
+#>   "created": "2026-12-02T09:01:10+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],
