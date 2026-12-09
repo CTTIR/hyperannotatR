@@ -308,7 +308,7 @@ first$settings$versions
 #> [1] "0.4.0"
 #> 
 #> $packages$sf
-#> [1] "1.1.3"
+#> [1] "1.1.4"
 #> 
 #> $packages$stars
 #> [1] "0.7.4"
