@@ -7,6 +7,18 @@ doi: 10.5281/zenodo.21889921
 authors:
 - family-names: Heller
   given-names: R.
+- family-names: Forstmeier
+  given-names: Vinzent
+- family-names: Schulz
+  given-names: Torsten
+- family-names: Achatz
+  given-names: Gerhard
+- family-names: Holst
+  given-names: Johanna
+- family-names: Al-Halabi
+  given-names: Obada T.
+- family-names: Studier-Fischer
+  given-names: Alexander
 repository-code: https://github.com/CTTIR/hyperannotatR
 license: MIT
 identifiers:
