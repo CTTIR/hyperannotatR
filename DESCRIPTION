@@ -5,10 +5,10 @@ Version: 0.4.0
 Authors@R: c(
     person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"),
       comment = c(affiliation = "Ulm University; Technische Universität Berlin; Charité – Universitätsmedizin Berlin")),
+    person("Johanna", "Holst", role = "aut"),
     person("Vinzent", "Forstmeier", role = "aut"),
     person("Torsten", "Schulz", role = "aut"),
     person("Gerhard", "Achatz", role = "aut"),
-    person("Johanna", "Holst", role = "aut"),
     person("Obada T.", "Al-Halabi", role = "aut"),
     person("Alexander", "Studier-Fischer", role = "aut")
   )
