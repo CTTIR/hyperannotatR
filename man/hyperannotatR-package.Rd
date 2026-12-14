@@ -28,6 +28,7 @@ Authors:
   \item Johanna Holst
   \item Vinzent Forstmeier
   \item Torsten Schulz
+  \item Lars Anderson
   \item Gerhard Achatz
   \item Obada T. Al-Halabi
   \item Alexander Studier-Fischer

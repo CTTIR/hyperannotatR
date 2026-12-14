@@ -8,6 +8,7 @@ Authors@R: c(
     person("Johanna", "Holst", role = "aut"),
     person("Vinzent", "Forstmeier", role = "aut"),
     person("Torsten", "Schulz", role = "aut"),
+    person("Lars", "Anderson", role = "aut"),
     person("Gerhard", "Achatz", role = "aut"),
     person("Obada T.", "Al-Halabi", role = "aut"),
     person("Alexander", "Studier-Fischer", role = "aut")
