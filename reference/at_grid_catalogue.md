@@ -85,17 +85,17 @@ at_grid_layer("Object of interest", at_grid_catalogue("icd10_burn_regions"),
 #> 
 #> $colours
 #>                                  T20 head and neck 
-#>                                          "#1F4E79" 
+#>                                          "#0096C7" 
 #>                                          T21 trunk 
-#>                                          "#2E75B6" 
+#>                                          "#E63980" 
 #> T22 shoulder and upper limb, except wrist and hand 
-#>                                          "#7030A0" 
+#>                                          "#7B2CBF" 
 #>                                 T23 wrist and hand 
-#>                                          "#00788A" 
+#>                                          "#F77F00" 
 #>      T24 hip and lower limb, except ankle and foot 
-#>                                          "#385723" 
+#>                                          "#2A9D8F" 
 #>                                 T25 ankle and foot 
-#>                                          "#7F6000" 
+#>                                          "#D62828" 
 #> 
 #> $within
 #> NULL

@@ -69,7 +69,7 @@ flagged, and whether optional clinical context may be revealed.</p>
 <span>  feedback <span class="op">=</span> <span class="fu"><a href="at_grid_feedback_default.html">at_grid_feedback_default</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  context_enabled <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  context_title <span class="op">=</span> <span class="st">"Clinical context"</span>,</span>
-<span>  context_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  context_items <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  modified_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  modified_at <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_env</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -109,8 +109,9 @@ per image (collapsed by default; each reveal is logged).</p></dd>
 <dt id="arg-context-items">context_items<a class="anchor" aria-label="anchor" href="#arg-context-items"></a></dt>
 <dd><p>A list of <code><a href="at_grid_context_item.html">at_grid_context_item()</a></code> objects: which
 context items are offered, in which order, with which labels, and which
-need a confirmation. When empty, every item in the session's context
-data is offered under its own name, without confirmation.</p></dd>
+need a confirmation. <code>NULL</code> (not configured) offers every item in the
+session's context data under its own name, without confirmation; an
+empty list offers none.</p></dd>
 
 
 <dt id="arg-modified-by-modified-at">modified_by, modified_at<a class="anchor" aria-label="anchor" href="#arg-modified-by-modified-at"></a></dt>

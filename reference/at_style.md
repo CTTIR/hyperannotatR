@@ -13,7 +13,7 @@ at_style(
   visible = TRUE,
   locked = FALSE,
   z = 1L,
-  pattern = c("solid", "hatched"),
+  pattern = c("solid", "hatched", "outline"),
   call = rlang::caller_env()
 )
 ```
@@ -54,7 +54,9 @@ at_style(
 
   `"solid"` (default) fills ROIs with their colour; `"hatched"` fills
   them with diagonal lines and draws a dashed outline, so they stay
-  readable on top of filled layers (technical layers of a rating grid).
+  readable on top of filled layers (technical layers of a rating grid);
+  `"outline"` draws a strong line with a light halo and the label as a
+  name tag, with little fill (object-of-interest layers).
 
 - call:
 

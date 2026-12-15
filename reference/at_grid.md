@@ -15,7 +15,7 @@ at_grid(
   feedback = at_grid_feedback_default(),
   context_enabled = FALSE,
   context_title = "Clinical context",
-  context_items = list(),
+  context_items = NULL,
   modified_by = NULL,
   modified_at = NULL,
   call = rlang::caller_env()
@@ -59,9 +59,9 @@ at_grid(
   A list of
   [`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md)
   objects: which context items are offered, in which order, with which
-  labels, and which need a confirmation. When empty, every item in the
-  session's context data is offered under its own name, without
-  confirmation.
+  labels, and which need a confirmation. `NULL` (not configured) offers
+  every item in the session's context data under its own name, without
+  confirmation; an empty list offers none.
 
 - modified_by, modified_at:
 

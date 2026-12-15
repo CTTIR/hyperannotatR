@@ -47,12 +47,12 @@ at_grid_table(at_grid_burn())
 #> # A tibble: 21 × 8
 #>    layer              layer_kind within label           code  colour style order
 #>  * <chr>              <chr>      <chr>  <chr>           <chr> <chr>  <chr> <int>
-#>  1 Object of interest object     NA     T20 head and n… t20_… #1F4E… outl…     1
-#>  2 Object of interest object     NA     T21 trunk       t21_… #2E75… outl…     2
-#>  3 Object of interest object     NA     T22 shoulder a… t22_… #7030… outl…     3
-#>  4 Object of interest object     NA     T23 wrist and … t23_… #0078… outl…     4
-#>  5 Object of interest object     NA     T24 hip and lo… t24_… #3857… outl…     5
-#>  6 Object of interest object     NA     T25 ankle and … t25_… #7F60… outl…     6
+#>  1 Object of interest object     NA     T20 head and n… t20_… #0096… outl…     1
+#>  2 Object of interest object     NA     T21 trunk       t21_… #E639… outl…     2
+#>  3 Object of interest object     NA     T22 shoulder a… t22_… #7B2C… outl…     3
+#>  4 Object of interest object     NA     T23 wrist and … t23_… #F77F… outl…     4
+#>  5 Object of interest object     NA     T24 hip and lo… t24_… #2A9D… outl…     5
+#>  6 Object of interest object     NA     T25 ankle and … t25_… #D628… outl…     6
 #>  7 Burn areas (ROI)   clinical   NA     grade 1         grad… #F6C9… fill…     1
 #>  8 Burn areas (ROI)   clinical   NA     grade 2a        grad… #E887… fill…     2
 #>  9 Burn areas (ROI)   clinical   NA     grade 2b        grad… #B843… fill…     3
