@@ -383,7 +383,20 @@ mod_grid_server <- function(id, rv) {
 
 mod_dimensions_ui <- function(id) {
   ns <- shiny::NS(id)
-  shiny::uiOutput(ns("dims"))
+  shiny::tagList(
+    shiny::radioButtons(ns("mode"), "Show annotations of",
+      choices = c("all layers" = "all", "the current layer only" = "active",
+                  "the current and the previous layer" = "previous")),
+    shiny::uiOutput(ns("dims")))
+}
+
+# The project as the canvas shows it (display options only). The active
+# layer is read only when the display depends on it, so switching layers does
+# not redraw the canvas when every layer is shown.
+.app_display_project <- function(rv) {
+  mode <- rv$layer_display %||% "all"
+  .display_project(rv$project, rv$hidden_dimensions, mode,
+                   if (identical(mode, "all")) NULL else rv$active_layer)
 }
 
 mod_dimensions_server <- function(id, rv) {
@@ -397,6 +410,9 @@ mod_dimensions_server <- function(id, rv) {
         choices = stats::setNames(kinds, ifelse(kinds == "technical", "technical aspects (hatched)",
                                                 "clinical findings (filled)")),
         selected = setdiff(kinds, shiny::isolate(rv$hidden_dimensions)), inline = TRUE)
+    })
+    shiny::observeEvent(input$mode, {
+      if (input$mode %in% c("all", "active", "previous")) rv$layer_display <- input$mode
     })
     shiny::observeEvent(input$shown, {
       kinds <- unique(vapply(rv$grid$layers, `[[`, "", "kind"))

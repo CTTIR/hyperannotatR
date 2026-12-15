@@ -175,7 +175,7 @@
                        hub = NULL) {
   shiny::reactiveValues(
     session = sess, cursor = sess$cursor, project = NULL, store = store, hub = hub,
-    grid = sess$meta$grid, hidden_dimensions = character(), trigger_flag = NULL,
+    grid = sess$meta$grid, hidden_dimensions = character(), layer_display = "all", trigger_flag = NULL,
     controlled = !is.null(hub), tool = "pan", active_layer = NULL, active_label = NULL,
     mask_type = "labelled", overlap = "last", undo = list(), redo = list(), saved = "saved",
     read_only = isTRUE(read_only), view = view, probe = NULL, selection = character(),

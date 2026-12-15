@@ -21,7 +21,7 @@
   function field(id) {
     var el = document.getElementById(id);
     if (!el) return null;
-    var radio = el.querySelector && el.querySelector('input[type="radio"]:checked');
+    var radio = el.querySelector && el.querySelector('input[type="radio"][name="' + id + '"]:checked');
     return radio ? radio.value : el.value;
   }
   document.addEventListener("click", function (ev) {

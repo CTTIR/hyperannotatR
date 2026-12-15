@@ -811,13 +811,24 @@ at_grid_dir_load <- function(dir) {
   .grid_apply_project(project, session$layer_spec)
 }
 
-# The project as displayed: layers of hidden dimensions are not drawn.
-# Display only; the project itself is unchanged.
-.display_project <- function(project, hidden_dimensions = character()) {
-  if (is.null(project) || !length(hidden_dimensions)) return(project)
-  for (nm in names(project$layers)) {
+# The project as displayed: layers of hidden dimensions are not drawn, and
+# `mode` limits the drawing to the active layer ("active") or to the active
+# layer and the one before it in the layer order ("previous"). Display only;
+# the project itself is unchanged. The active layer is always drawn.
+.display_project <- function(project, hidden_dimensions = character(), mode = "all",
+                             active = NULL) {
+  if (is.null(project)) return(project)
+  nms <- names(project$layers)
+  keep <- nms
+  if (mode %in% c("active", "previous") && isTRUE(active %in% nms)) {
+    i <- match(active, nms)
+    keep <- if (mode == "active") active else nms[c(max(1L, i - 1L), i)]
+  }
+  for (nm in nms) {
     d <- project$layers[[nm]]$meta$dimension
-    if (.is_string(d) && d %in% hidden_dimensions) project$layers[[nm]]$style$visible <- FALSE
+    hide <- !(nm %in% keep) ||
+      (.is_string(d) && d %in% hidden_dimensions && !identical(nm, active))
+    if (hide) project$layers[[nm]]$style$visible <- FALSE
   }
   project
 }

@@ -188,3 +188,35 @@ test_that("a grid saved on the Rating grid page is versioned, shared and applied
     expect_identical(length(list.files(dir)), 2L)
   })
 })
+
+test_that("the display shows all layers, the current one, or the current and the previous", {
+  sess <- at_session_grid(at_example_session(1), at_grid_burn())
+  p <- at_current(sess)
+  vis <- function(x) vapply(x$layers, function(l) !identical(l$style$visible, FALSE), logical(1))
+  nm <- names(p$layers)
+  expect_true(all(vis(.display_project(p))))
+  expect_identical(unname(vis(.display_project(p, mode = "active", active = nm[2]))), c(FALSE, TRUE))
+  expect_identical(unname(vis(.display_project(p, mode = "previous", active = nm[2]))), c(TRUE, TRUE))
+  expect_identical(unname(vis(.display_project(p, mode = "previous", active = nm[1]))), c(TRUE, FALSE))
+  # A hidden dimension never hides the layer being drawn on.
+  expect_identical(unname(vis(.display_project(p, "technical", active = nm[2]))), c(TRUE, TRUE))
+  expect_identical(unname(vis(.display_project(p, "technical", active = nm[1]))), c(TRUE, FALSE))
+})
+
+test_that("the layer list opens the active layer's labels below it", {
+  sess <- at_session_grid(at_example_session(1), at_grid_burn())
+  shiny::testServer(.app_server(sess), {
+    session$flushReact()
+    html <- as.character(output$`layers-layer_sel`$html)
+    expect_match(html, "grade 2a", fixed = TRUE)
+    expect_no_match(html, "specular reflection", fixed = TRUE)
+    session$setInputs(`layers-layer_intent` = app_event(rv, list(value = "Technical aspects")))
+    expect_identical(rv$active_layer, "Technical aspects")
+    expect_identical(rv$active_label, "not captured orthogonally")
+    html <- as.character(output$`layers-layer_sel`$html)
+    expect_match(html, "specular reflection", fixed = TRUE)
+    expect_no_match(html, "grade 2a", fixed = TRUE)
+    session$setInputs(`dimensions-mode` = "active")
+    expect_identical(rv$layer_display, "active")
+  })
+})
