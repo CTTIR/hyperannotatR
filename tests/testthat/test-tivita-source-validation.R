@@ -2,8 +2,9 @@
 reader_profile_fixture <- function(dir, sidecar = TRUE, lower_priority = FALSE) {
   path <- file.path(dir, "tiny_SpecCube.dat")
   con <- file(path, "wb")
+  # Rows are stored bottom-up (TIVITA): stored row y holds image row 3 - y.
   for (x in 1:3) for (y in 1:2) for (b in 1:2) {
-    writeBin(as.double(100 * b + 10 * y + x), con, size = 4, endian = "big")
+    writeBin(as.double(100 * b + 10 * (3 - y) + x), con, size = 4, endian = "big")
   }
   close(con)
   doc <- list(profile_version = "1.0", name = "tiny", width = 3L,

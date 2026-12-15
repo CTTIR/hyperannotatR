@@ -274,6 +274,7 @@ at_tile_source <- function(img, level_max = NULL, tile_size = 512L, embed = TRUE
     f$properties$pattern <- style$pattern %||% "solid"
     f$properties$locked <- isTRUE(style$locked) || isTRUE(f$properties$attributes$locked)
     f$properties$visible <- TRUE
+    f$properties$proposed <- .roi_is_proposal(f$properties$source, f$properties$attributes)
     f
   })
   # .project_to_features retains project ordering; impose the display z order.

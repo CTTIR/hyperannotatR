@@ -474,8 +474,12 @@ mod_canvas_server <- function(id, rv) {
                       isTRUE(rv$project$layers[[rv$active_layer]]$style$locked))))
     })
     output$display <- shiny::renderText({
+      n_prop <- .count_proposals(rv$project)
       paste(rv$session$manifest$name[rv$cursor], "\u2014",
-        if (isTRUE(rv$display_ready)) "Image ready" else rv$display_error %||% "Waiting for display")
+        if (isTRUE(rv$display_ready)) "Image ready" else rv$display_error %||% "Waiting for display",
+        if (n_prop > 0L) sprintf(paste("\u2014 %d proposed region%s (dashed): correct or erase what is wrong,",
+                                       "add what is missing, then Complete confirms them."),
+                                 n_prop, if (n_prop == 1L) "" else "s") else "")
     })
     shiny::observeEvent(input$canvas_ready, {
       event <- .state_event(rv, input$canvas_ready, widget = TRUE)

@@ -77,7 +77,8 @@ test_that('binary metadata opens above eager limits and budgets apply to windows
 test_that('SpecCube window orientation and legacy eager handle both work', {
   img<-at_read_image(window_fixture('reference_SpecCube.dat'),backend='tivita',nx=5,ny=4,nb=3)
   expect_null(img$handle$data)
-  expect_equal(at_tile(img,xrange=c(2,4),yrange=c(2,3),bands=c(3,1,3)),window_cube()[2:3,2:4,c(3,1,3),drop=FALSE])
+  # The fixture stores rows as written; TIVITA rows are bottom-up, so image rows 2:3 are stored rows 3:2.
+  expect_equal(at_tile(img,xrange=c(2,4),yrange=c(2,3),bands=c(3,1,3)),window_cube()[c(3,2),2:4,c(3,1,3),drop=FALSE])
 })
 test_that('OME metadata open and optional native subwindows preserve levels and duplicates', {
   skip_if_not_installed('RBioFormats');skip_if_not_installed('xml2')

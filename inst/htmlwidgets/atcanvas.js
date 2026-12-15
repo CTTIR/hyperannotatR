@@ -204,11 +204,14 @@ HTMLWidgets.widget({
       ctx.fillStyle = hatch || ctx.strokeStyle;
       ctx.globalAlpha = kind !== "roi" ? 0.15 : (typeof props.fill_alpha === "number" ? props.fill_alpha : 0.15);
       if (hatch) ctx.globalAlpha = Math.min(1, Math.max(0.6, ctx.globalAlpha * 2));
+      if (kind === "roi" && props.proposed === true) ctx.globalAlpha = ctx.globalAlpha * 0.6;
       if (g.type === "Polygon" || g.type === "MultiPolygon") ctx.fill("evenodd");
       else if (g.type !== "LineString" && g.type !== "MultiLineString") ctx.fill();
       ctx.globalAlpha = 1;
       if (selected) ctx.strokeStyle = "#e3a008";
-      var dashed = provisional || hatched;
+      // Model proposals not yet confirmed: dashed outline, lighter fill.
+      var proposed = kind === "roi" && props.proposed === true && !provisional;
+      var dashed = provisional || hatched || proposed;
       // Outline layers (object of interest): a light halo under a strong
       // coloured line, readable on dark and bright images, and a name tag.
       var outline = kind === "roi" && props.pattern === "outline" && !provisional;
@@ -218,7 +221,7 @@ HTMLWidgets.widget({
         ctx.stroke();
         ctx.strokeStyle = lineColour; ctx.lineWidth = lineWidth;
       }
-      if (dashed && ctx.setLineDash) ctx.setLineDash(provisional ? [6, 4] : [9, 5]);
+      if (dashed && ctx.setLineDash) ctx.setLineDash(provisional ? [6, 4] : proposed ? [4, 3] : [9, 5]);
       ctx.stroke();
       if (dashed && ctx.setLineDash) ctx.setLineDash([]);
       if (outline && props.label && ctx.fillText) drawTag(g, String(props.label), props.colour || "#1F4E79");

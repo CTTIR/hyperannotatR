@@ -333,6 +333,10 @@
     .app_notify(rv$save_error, type = "error", duration = NULL)
     return(invisible(FALSE))
   }
+  # Completing an image confirms the model proposals left on it.
+  if (complete && !is.null(rv$project) && .count_proposals(rv$project) > 0L) {
+    rv$project <- .confirm_proposals(rv$project, .app_rater())
+  }
   .state_snapshot(rv)
   # The store also holds entries edited in other tabs of this app.
   candidate <- .app_store_candidate(rv)

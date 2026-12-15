@@ -33,9 +33,15 @@ test_that("an explicit profile decodes the cube exactly, little or big endian", 
     img <- at_read_image(f, backend = "tivita", profile = prof)
     expect_identical(at_dims(img), c(5L, 4L))
     tile <- at_tile(img)
+    # Stored rows are bottom-up; tiles come back top-down.
     for (y in 1:4) for (x in 1:5) for (b in 1:3) {
-      expect_identical(tile[y, x, b], speccube_value(y, x, b))
+      expect_identical(tile[y, x, b], speccube_value(5 - y, x, b))
     }
+    flat <- at_read_image(f, backend = "tivita",
+                          profile = at_tivita_profile("bench", width = 5, height = 4, bands = 3,
+                                                      endian = endian, wavelengths = c(600, 650, 700),
+                                                      value_unit = "raw", row_order = "top_down"))
+    expect_identical(at_tile(flat)[2, 3, 1], speccube_value(2, 3, 1))
     expect_identical(at_hsi_meta(img)$value_unit, "raw")
     expect_identical(img$meta$profile, "bench")
     expect_equal(unlist(img$meta$header_values), c(3, 2, 1))
@@ -56,7 +62,7 @@ test_that("a sidecar declares a different device; mismatches abort instead of gu
   expect_identical(img$meta$profile, "lab_3x2x4")
   expect_identical(img$meta$profile_source, "sidecar")
   expect_identical(at_tile(img, xrange = c(3, 3), yrange = c(2, 2))[1, 1, ],
-                   speccube_value(2, 3, 1:4))
+                   speccube_value(1, 3, 1:4))  # stored bottom-up
   side$bands <- 5L
   jsonlite::write_json(side, paste0(f, ".tivita.json"), auto_unbox = TRUE)
   expect_error(at_read_image(f), class = "at_validation_error")
@@ -77,7 +83,7 @@ test_that("windowed SpecCube reads read only the window's columns", {
   .tile_cache_clear()
   at_read_stats(img, reset = TRUE)
   t <- at_tile(img, xrange = c(4, 5), yrange = c(3, 7), bands = c(6L, 1L))
-  expect_identical(t[5, 2, 1], speccube_value(7, 5, 6))
-  expect_identical(t[1, 1, 2], speccube_value(3, 4, 1))
+  expect_identical(t[5, 2, 1], speccube_value(4, 5, 6))  # display row 7 = stored row 4
+  expect_identical(t[1, 1, 2], speccube_value(8, 4, 1))
   expect_identical(at_read_stats(img)$file_bytes, 2 * 5 * 6 * 4)
 })
