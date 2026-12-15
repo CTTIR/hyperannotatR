@@ -731,6 +731,9 @@ at_session_grid <- function(session, grid) {
       project$layers[[L$name]] <- cur
     }
   }
+  # Grid layers in grid order first, then any other layers.
+  grid_names <- vapply(layers, `[[`, "", "name")
+  project$layers <- project$layers[c(grid_names, setdiff(names(project$layers), grid_names))]
   project
 }
 

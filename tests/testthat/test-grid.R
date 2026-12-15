@@ -100,6 +100,8 @@ test_that("a session takes a grid without losing ROIs", {
   expect_true("old label" %in% lyr$labels)
   expect_identical(nrow(at_rois(sess$projects[[1]])), 1L)
   expect_identical(sess$projects[[1]]$layers[["Technical aspects"]]$style$pattern, "hatched")
+  expect_identical(names(sess$projects[[1]]$layers)[1:3],
+                   c("Object of interest", "Burn areas (ROI)", "Technical aspects"))
   expect_identical(.canvas_features(sess$projects[[1]])$features[[1]]$properties$pattern, "solid")
   shown <- .display_project(sess$projects[[1]], "technical")
   expect_false(shown$layers[["Technical aspects"]]$style$visible)
