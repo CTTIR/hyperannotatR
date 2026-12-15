@@ -217,4 +217,4 @@ Local software setup: vLLM with Python/PyTorch, plus R and RStudio.
 ## Branding
 
 Editable R sources and regeneration instructions are in
-[tools/branding](https://github.com/CTTIR/hyperannotatR/tree/main/tools/branding).
+[tools/branding](https://github.com/CTTIR/hyperannotatR/tree/main/tools/branding). 
