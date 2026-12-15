@@ -39,6 +39,18 @@
   and on the Rating grid page; each reveal is recorded with rater, item
   and time.
 - Flag feedback can carry attachments.
+- **TIVITA SpecCubes are now shown the right way up.** SpecCubes store
+  image rows bottom-up; the reader previously returned them as stored,
+  so the cube appeared vertically mirrored against the acquisition’s RGB
+  image and HyperGUI. `at_tivita_profile(row_order = "bottom_up")` (the
+  default) now returns rows top-down; `row_order = "top_down"` keeps the
+  old reading. ROIs drawn on SpecCubes with earlier versions refer to
+  the mirrored grid and must be flipped (`y' = height - y`) to match the
+  RGB image.
+- Model proposals: ROIs with `source = "model_proposal"` are drawn
+  dashed and listed in the image status line; completing the image
+  confirms them (`review_status = "reviewed"`, `reviewed_by`,
+  `reviewed_at`).
 - Object-of-interest regions are drawn as a strong outline with a light
   halo and a name tag (`at_style(pattern = "outline")`). The Annotate
   page gives the canvas the window height and a wider column, and the
