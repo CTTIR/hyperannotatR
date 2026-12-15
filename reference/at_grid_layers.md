@@ -1,8 +1,9 @@
 # Turn a rating grid into annotation layers
 
-Clinical layers become filled layers drawn first; technical layers
-become hatched layers with a dashed outline, drawn on top. Each layer
-records its dimension in its metadata.
+Object layers become outlines drawn first (below everything else),
+clinical layers filled layers, and technical layers hatched layers with
+a dashed outline drawn on top. Each layer records its dimension in its
+metadata.
 
 ## Usage
 
@@ -32,6 +33,8 @@ Other grids:
 [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md),
 [`at_grid()`](https://cttir.github.io/hyperannotatR/reference/at_grid.md),
 [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md),
+[`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md),
+[`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md),
 [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md),
 [`at_grid_feedback_default()`](https://cttir.github.io/hyperannotatR/reference/at_grid_feedback_default.md),
 [`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md),
@@ -47,5 +50,5 @@ Other grids:
 
 ``` r
 vapply(at_grid_layers(at_grid_burn()), `[[`, "", "name")
-#> [1] "Burn areas (ROI)"  "Technical aspects"
+#> [1] "Object of interest" "Burn areas (ROI)"   "Technical aspects" 
 ```

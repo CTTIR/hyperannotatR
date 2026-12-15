@@ -83,8 +83,9 @@
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The XLSX file has three sheets: <code>labels</code> (one row per label, as
-<code><a href="at_grid_table.html">at_grid_table()</a></code>), <code>feedback</code> (one row per answer option) and <code>grid</code>
+    <p>The XLSX file has four sheets: <code>labels</code> (one row per label, as
+<code><a href="at_grid_table.html">at_grid_table()</a></code>), <code>feedback</code> (one row per answer option), <code>context</code>
+(one row per clinical context item) and <code>grid</code>
 (name, version, clinical context and provenance). It can be edited in a
 spreadsheet and read back with <code><a href="at_grid_read.html">at_grid_read()</a></code>. XLSX needs the
 <code>openxlsx</code> package.</p>
@@ -95,6 +96,8 @@ spreadsheet and read back with <code><a href="at_grid_read.html">at_grid_read()<
 <code><a href="at_feedback.html">at_feedback()</a></code>,
 <code><a href="at_grid.html">at_grid()</a></code>,
 <code><a href="at_grid_burn.html">at_grid_burn()</a></code>,
+<code><a href="at_grid_catalogue.html">at_grid_catalogue()</a></code>,
+<code><a href="at_grid_context_item.html">at_grid_context_item()</a></code>,
 <code><a href="at_grid_dir_save.html">at_grid_dir_save()</a></code>,
 <code><a href="at_grid_feedback_default.html">at_grid_feedback_default()</a></code>,
 <code><a href="at_grid_import.html">at_grid_import()</a></code>,
@@ -113,6 +116,7 @@ spreadsheet and read back with <code><a href="at_grid_read.html">at_grid_read()<
 <span class="r-in"><span><span class="fu">at_grid_write</span><span class="op">(</span><span class="fu"><a href="at_grid_burn.html">at_grid_burn</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="at_grid_read.html">at_grid_read</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;annot_grid&gt; Burn depth, version 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Object of interest [object]: 6 labels</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Burn areas (ROI) [clinical]: 6 labels</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Technical aspects [technical]: 9 labels</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   feedback: 4 questions; clinical context: on</span>

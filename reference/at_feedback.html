@@ -74,13 +74,16 @@ images; <code>at_context_log()</code> returns when raters revealed clinical cont
     <p>A tibble. For feedback: <code>entry_id</code>, <code>image</code>, <code>rater</code>,
 <code>recorded_at</code> (ISO 8601, UTC), <code>grid_version</code>, <code>answers</code> (JSON object of
 question id to chosen options) and <code>note</code>. For the context log:
-<code>entry_id</code>, <code>image</code>, <code>rater</code>, <code>revealed_at</code>.</p>
+<code>entry_id</code>, <code>image</code>, <code>rater</code>, <code>item</code> (the context item revealed),
+<code>revealed_at</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other grids:
 <code><a href="at_grid.html">at_grid()</a></code>,
 <code><a href="at_grid_burn.html">at_grid_burn()</a></code>,
+<code><a href="at_grid_catalogue.html">at_grid_catalogue()</a></code>,
+<code><a href="at_grid_context_item.html">at_grid_context_item()</a></code>,
 <code><a href="at_grid_dir_save.html">at_grid_dir_save()</a></code>,
 <code><a href="at_grid_feedback_default.html">at_grid_feedback_default()</a></code>,
 <code><a href="at_grid_import.html">at_grid_import()</a></code>,
@@ -102,8 +105,9 @@ question id to chosen options) and <code>note</code>. For the context log:
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, recorded_at &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   grid_version &lt;int&gt;, answers &lt;chr&gt;, note &lt;chr&gt;, attachments &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu">at_context_log</span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, revealed_at &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, item &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   revealed_at &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

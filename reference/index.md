@@ -201,6 +201,10 @@ Define, version, exchange and apply the annotation scheme of a study.
   : Define one layer of a rating grid
 - [`at_grid_question()`](https://cttir.github.io/hyperannotatR/reference/at_grid_question.md)
   : Define a feedback question
+- [`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md)
+  : Define a clinical context item
+- [`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md)
+  : Label catalogues for rating grids
 - [`at_grid_feedback_default()`](https://cttir.github.io/hyperannotatR/reference/at_grid_feedback_default.md)
   : The default feedback questionnaire
 - [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md)

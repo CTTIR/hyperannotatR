@@ -8,7 +8,7 @@ Define one layer of a rating grid
 at_grid_layer(
   name,
   labels = character(),
-  kind = c("clinical", "technical"),
+  kind = c("clinical", "technical", "object"),
   colours = NULL,
   within = NULL,
   call = rlang::caller_env()
@@ -27,8 +27,12 @@ at_grid_layer(
 
 - kind:
 
-  `"clinical"` (drawn as filled areas) or `"technical"` (drawn hatched
-  with a dashed outline, on top of clinical layers).
+  `"clinical"` (drawn as filled areas), `"technical"` (drawn hatched
+  with a dashed outline, on top of clinical layers) or `"object"` (the
+  object of interest, such as the body region, drawn as an outline below
+  the others; see
+  [`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md)
+  for standard labels).
 
 - colours:
 
@@ -55,6 +59,8 @@ Other grids:
 [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md),
 [`at_grid()`](https://cttir.github.io/hyperannotatR/reference/at_grid.md),
 [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md),
+[`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md),
+[`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md),
 [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md),
 [`at_grid_feedback_default()`](https://cttir.github.io/hyperannotatR/reference/at_grid_feedback_default.md),
 [`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md),

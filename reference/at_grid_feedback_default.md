@@ -21,6 +21,8 @@ Other grids:
 [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md),
 [`at_grid()`](https://cttir.github.io/hyperannotatR/reference/at_grid.md),
 [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md),
+[`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md),
+[`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md),
 [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md),
 [`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md),
 [`at_grid_layer()`](https://cttir.github.io/hyperannotatR/reference/at_grid_layer.md),

@@ -67,7 +67,8 @@
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row per label: <code>layer</code>, <code>layer_kind</code>, <code>within</code>,
-<code>label</code>, <code>code</code>, <code>colour</code>, <code>style</code> (<code>"filled"</code> or <code>"hatched"</code>) and <code>order</code>.</p>
+<code>label</code>, <code>code</code>, <code>colour</code>, <code>style</code> (<code>"filled"</code>, <code>"hatched"</code> or
+<code>"outline"</code>) and <code>order</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -75,6 +76,8 @@
 <code><a href="at_feedback.html">at_feedback()</a></code>,
 <code><a href="at_grid.html">at_grid()</a></code>,
 <code><a href="at_grid_burn.html">at_grid_burn()</a></code>,
+<code><a href="at_grid_catalogue.html">at_grid_catalogue()</a></code>,
+<code><a href="at_grid_context_item.html">at_grid_context_item()</a></code>,
 <code><a href="at_grid_dir_save.html">at_grid_dir_save()</a></code>,
 <code><a href="at_grid_feedback_default.html">at_grid_feedback_default()</a></code>,
 <code><a href="at_grid_import.html">at_grid_import()</a></code>,
@@ -90,24 +93,20 @@
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">at_grid_table</span><span class="op">(</span><span class="fu"><a href="at_grid_burn.html">at_grid_burn</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 15 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    layer             layer_kind within label            code  colour style order</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     grade 1          grad… #F6C9… fill…     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     grade 2a         grad… #E887… fill…     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     grade 2b         grad… #B843… fill…     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     grade 3          grad… #5A1E… fill…     4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     grade unclear    grad… #9A9A… fill…     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Burn areas (ROI)  clinical   <span style="color: #BB0000;">NA</span>     unburned refere… unbu… #5B9E… fill…     6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     not captured or… not_… #0072… hatc…     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     specular reflec… spec… #56B4… hatc…     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     shadow           shad… #009E… hatc…     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     blood            blood #CC79… hatc…     4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     ointment         oint… #5E3C… hatc…     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     dressing or ins… dres… #1B7F… hatc…     6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     hair             hair  #6666… hatc…     7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">14</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     out of focus     out_… #B257… hatc…     8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">15</span> Technical aspects technical  <span style="color: #BB0000;">NA</span>     saturation       satu… #3D7A… hatc…     9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 21 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    layer              layer_kind within label           code  colour style order</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T20 head and n… t20_… #1F4E… outl…     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T21 trunk       t21_… #2E75… outl…     2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T22 shoulder a… t22_… #7030… outl…     3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T23 wrist and … t23_… #0078… outl…     4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T24 hip and lo… t24_… #3857… outl…     5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Object of interest object     <span style="color: #BB0000;">NA</span>     T25 ankle and … t25_… #7F60… outl…     6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Burn areas (ROI)   clinical   <span style="color: #BB0000;">NA</span>     grade 1         grad… #F6C9… fill…     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Burn areas (ROI)   clinical   <span style="color: #BB0000;">NA</span>     grade 2a        grad… #E887… fill…     2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Burn areas (ROI)   clinical   <span style="color: #BB0000;">NA</span>     grade 2b        grad… #B843… fill…     3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Burn areas (ROI)   clinical   <span style="color: #BB0000;">NA</span>     grade 3         grad… #5A1E… fill…     4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more rows</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

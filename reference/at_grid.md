@@ -15,6 +15,7 @@ at_grid(
   feedback = at_grid_feedback_default(),
   context_enabled = FALSE,
   context_title = "Clinical context",
+  context_items = list(),
   modified_by = NULL,
   modified_at = NULL,
   call = rlang::caller_env()
@@ -53,6 +54,15 @@ at_grid(
 
   Heading of the clinical context panel.
 
+- context_items:
+
+  A list of
+  [`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md)
+  objects: which context items are offered, in which order, with which
+  labels, and which need a confirmation. When empty, every item in the
+  session's context data is offered under its own name, without
+  confirmation.
+
 - modified_by, modified_at:
 
   Who saved this version and when (string and POSIXct or ISO 8601
@@ -71,6 +81,8 @@ An object of class `annot_grid`.
 Other grids:
 [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md),
 [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md),
+[`at_grid_catalogue()`](https://cttir.github.io/hyperannotatR/reference/at_grid_catalogue.md),
+[`at_grid_context_item()`](https://cttir.github.io/hyperannotatR/reference/at_grid_context_item.md),
 [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md),
 [`at_grid_feedback_default()`](https://cttir.github.io/hyperannotatR/reference/at_grid_feedback_default.md),
 [`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md),
