@@ -232,6 +232,7 @@ mod_layers_server <- function(id, rv) {
         layers = lapply(p$layers, function(l) list(
           name = l$name, labels = l$labels, colours = l$style$colour,
           hatched = identical(l$style$pattern, "hatched"),
+          outline = identical(l$style$pattern, "outline"),
           locked = isTRUE(l$style$locked), hidden = identical(l$style$visible, FALSE)))))
     })
     output$layer_sel <- shiny::renderUI({
@@ -335,7 +336,8 @@ mod_layers_server <- function(id, rv) {
             shiny::div(class = "radio", shiny::tags$label(
               shiny::tags$input(type = "radio", name = ns("label"), value = lab,
                                 checked = if (identical(lab, sel)) NA else NULL),
-              shiny::span(class = paste("at-grid-swatch", if (l$hatched) "at-grid-hatched" else ""),
+              shiny::span(class = paste("at-grid-swatch", if (l$hatched) "at-grid-hatched"
+                                        else if (l$outline) "at-grid-outline" else ""),
                           style = sprintf("--sw:%s", col)),
               shiny::span(lab)))
           }))

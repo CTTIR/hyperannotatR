@@ -22,6 +22,12 @@
   information) are set in the grid (`at_grid_context_item()`) and on the
   Rating grid page; each reveal is recorded with rater, item and time.
 * Flag feedback can carry attachments.
+* Object-of-interest regions are drawn as a strong outline with a light halo
+  and a name tag (`at_style(pattern = "outline")`). The Annotate page gives
+  the canvas the window height and a wider column, and the layer list uses
+  the full panel width.
+* The Workflow page is a picture flowchart of the six steps, with the full
+  tool reference folded under "Details".
 * `at_style()` gains `pattern = "hatched"`, drawn by the canvas as diagonal
   hatching with a dashed outline.
 * The app has a new **Rating grid** page between Dashboard and Annotate to

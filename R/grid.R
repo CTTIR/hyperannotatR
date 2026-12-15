@@ -13,8 +13,9 @@
                              "#5E3C99", "#1B7F79", "#666666", "#B2577A",
                              "#3D7A2E", "#2C5F8A")
 # Colours for object-of-interest labels (drawn as outlines).
-.grid_object_palette <- c("#1F4E79", "#2E75B6", "#7030A0", "#00788A", "#385723", "#7F6000",
-                          "#C00000", "#404040", "#8E5B00")
+# Strong hues that stay visible on dark and bright images.
+.grid_object_palette <- c("#0096C7", "#E63980", "#7B2CBF", "#F77F00", "#2A9D8F", "#D62828",
+                          "#4361EE", "#8AB17D", "#B5179E")
 # Colours for clinical labels without a colour: a light-to-dark ramp.
 .grid_clinical_palette <- c("#F2D7B6", "#E0B48F", "#C98E6E", "#A96B57",
                             "#7E4A44", "#56303A")
@@ -370,10 +371,10 @@ at_grid_layers <- function(grid) {
     obj <- identical(l$kind, "object")
     at_layer(l$name, labels = l$labels,
              style = at_style(colour = l$colours,
-                              fill_alpha = if (obj) 0.06 else if (tech) 0.35 else 0.4,
+                              fill_alpha = if (obj) 0.05 else if (tech) 0.35 else 0.4,
                               stroke_width = if (obj) 3 else 2,
                               z = if (obj) 0L else if (tech) 2L else 1L,
-                              pattern = if (tech) "hatched" else "solid"),
+                              pattern = if (tech) "hatched" else if (obj) "outline" else "solid"),
              dimension = l$kind, within = l$within)
   })
 }

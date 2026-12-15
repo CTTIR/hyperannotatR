@@ -11,7 +11,7 @@ at_style(
   visible = TRUE,
   locked = FALSE,
   z = 1L,
-  pattern = c("solid", "hatched"),
+  pattern = c("solid", "hatched", "outline"),
   call = rlang::caller_env()
 )
 }
@@ -36,7 +36,9 @@ overlap resolution. Default \code{1}.}
 
 \item{pattern}{\code{"solid"} (default) fills ROIs with their colour; \code{"hatched"}
 fills them with diagonal lines and draws a dashed outline, so they stay
-readable on top of filled layers (technical layers of a rating grid).}
+readable on top of filled layers (technical layers of a rating grid);
+\code{"outline"} draws a strong line with a light halo and the label as a
+name tag, with little fill (object-of-interest layers).}
 
 \item{call}{The calling environment, for error reporting.}
 }

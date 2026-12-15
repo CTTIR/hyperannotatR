@@ -209,9 +209,41 @@ HTMLWidgets.widget({
       ctx.globalAlpha = 1;
       if (selected) ctx.strokeStyle = "#e3a008";
       var dashed = provisional || hatched;
+      // Outline layers (object of interest): a light halo under a strong
+      // coloured line, readable on dark and bright images, and a name tag.
+      var outline = kind === "roi" && props.pattern === "outline" && !provisional;
+      if (outline) {
+        var lineColour = ctx.strokeStyle, lineWidth = ctx.lineWidth;
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = lineWidth + 3;
+        ctx.stroke();
+        ctx.strokeStyle = lineColour; ctx.lineWidth = lineWidth;
+      }
       if (dashed && ctx.setLineDash) ctx.setLineDash(provisional ? [6, 4] : [9, 5]);
       ctx.stroke();
       if (dashed && ctx.setLineDash) ctx.setLineDash([]);
+      if (outline && props.label && ctx.fillText) drawTag(g, String(props.label), props.colour || "#1F4E79");
+    }
+
+    // A small name tag at the top-left corner of a shape's bounding box.
+    function drawTag(g, text, colour) {
+      var pts = [];
+      (function collect(c) {
+        if (typeof c[0] === "number") pts.push(c); else c.forEach(collect);
+      })(g.coordinates || []);
+      if (!pts.length) return;
+      var x = Infinity, y = Infinity;
+      pts.forEach(function (c) { var p = toScreen(c[0], c[1]); x = Math.min(x, p[0]); y = Math.min(y, p[1]); });
+      ctx.save();
+      ctx.font = "600 12px system-ui, sans-serif";
+      var w = (ctx.measureText ? ctx.measureText(text).width : text.length * 7) + 10;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y - 18, w, 18);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x + 5, y - 9);
+      ctx.restore();
     }
 
     var hatchCache = {};

@@ -38,7 +38,33 @@ extracted from the original hyperspectral data**, not from the display image.
 .page_workflow <- function() {
   bslib::card(
     bslib::card_header("Workflow"),
-    .prose(shiny::markdown(
+    shiny::p(class = "at-flow-lead",
+             "Six steps from images to results. Follow the arrows; each step is one page in the navigation bar."),
+    shiny::div(class = "at-flow", role = "list",
+      .flow_step(1, "Data", "Dashboard", .flow_svg("queue"),
+        "Your images are in the queue. The Dashboard shows how many are done."),
+      .flow_step(2, "Agree on the rating grid", "Rating grid", .flow_svg("grid"),
+        "Layers and labels everyone uses: object of interest (outline), findings (filled), technical aspects (hatched)."),
+      .flow_step(3, "Annotate each image", "Annotate", .flow_svg("annotate"),
+        "Click a layer, pick a label, draw. Start with the object of interest, then the findings, then technical aspects."),
+      .flow_step(4, "Clinical context, only if needed", "Annotate", .flow_svg("context"),
+        "Hidden by default. Each \u201cShow\u201d is recorded with your name and the time; unblinding items ask first."),
+      .flow_step(5, "Unsure? Flag it", "Annotate", .flow_svg("flag"),
+        "Flag opens a short form: reason, confidence, a note and an optional screenshot."),
+      .flow_step(6, "Complete and continue", "Annotate \u2192 Summary / Export", .flow_svg("done"),
+        "Complete (Shift+Enter) saves and opens the next image. Results go to the shared database.")
+    ),
+    shiny::div(class = "at-flow-sub",
+      shiny::h6("Per image"),
+      shiny::div(class = "at-flow-mini",
+        shiny::span(class = "at-chip at-chip-object", "1 Object of interest"), shiny::span(class = "at-arrow", "\u2192"),
+        shiny::span(class = "at-chip at-chip-clinical", "2 Findings"), shiny::span(class = "at-arrow", "\u2192"),
+        shiny::span(class = "at-chip at-chip-technical", "3 Technical aspects"), shiny::span(class = "at-arrow", "\u2192"),
+        shiny::span(class = "at-chip", "Flag if unsure"), shiny::span(class = "at-arrow", "\u2192"),
+        shiny::span(class = "at-chip at-chip-done", "\u2713 Complete"))),
+    shiny::tags$details(class = "at-flow-details",
+      shiny::tags$summary("Details: every tool and option"),
+      .prose(shiny::markdown(
       "Work left to right through the navigation bar.
 
 ### 1. Data
@@ -128,8 +154,38 @@ Choose the **formats** (mask TIFF, GeoJSON, QuPath GeoJSON, ROI CSV) and a
 a `.zip`. A copy is also written to the session's export folder. A **qupflowR
 handoff** writes the neutral, hash-inventoried directory the partner package
 imports."
-    ))
+      )))
   )
+}
+
+# One step of the workflow chart: number, title, where it happens, a small
+# picture and one or two sentences.
+.flow_step <- function(n, title, where, picture, text) {
+  shiny::div(class = "at-flow-step", role = "listitem",
+    shiny::div(class = "at-flow-num", n),
+    shiny::div(class = "at-flow-pic", picture),
+    shiny::div(class = "at-flow-title", title),
+    shiny::div(class = "at-flow-where", where),
+    shiny::div(class = "at-flow-text", text))
+}
+
+# Small illustrations for the workflow chart (inline SVG, theme colours).
+.flow_svg <- function(kind) {
+  body <- switch(kind,
+    queue = '<rect x="8" y="10" width="64" height="12" rx="3" class="f-soft"/><rect x="8" y="26" width="64" height="12" rx="3" class="f-soft"/><rect x="8" y="42" width="64" height="12" rx="3" class="f-soft"/><circle cx="16" cy="16" r="3" class="f-ok"/><circle cx="16" cy="32" r="3" class="f-ok"/><circle cx="16" cy="48" r="3" class="f-line"/>',
+    grid = '<rect x="10" y="8" width="60" height="14" rx="3" fill="none" stroke-width="2.5" class="s-object"/><rect x="10" y="26" width="60" height="14" rx="3" class="f-clinical"/><rect x="10" y="44" width="60" height="14" rx="3" fill="url(#hatch)" stroke-dasharray="5 3" stroke-width="1.5" class="s-tech"/>',
+    annotate = '<rect x="6" y="6" width="68" height="52" rx="4" class="f-soft"/><path d="M14 14 H66 V52 H14 Z" fill="none" stroke-width="2.5" class="s-object"/><path d="M26 22 L54 24 L50 46 L28 44 Z" class="f-clinical"/><rect x="38" y="30" width="10" height="9" fill="url(#hatch)" stroke-dasharray="3 2" class="s-tech"/>',
+    context = '<rect x="10" y="12" width="60" height="14" rx="7" class="f-soft"/><text x="40" y="22.5" text-anchor="middle" class="t">Show time</text><rect x="10" y="34" width="60" height="14" rx="7" class="f-warn"/><text x="40" y="44.5" text-anchor="middle" class="t">Show outcome</text><circle cx="66" cy="54" r="6" class="f-line"/><path d="M66 50 V54 L69 56" stroke-width="1.5" class="s-bg" fill="none"/>',
+    flag = '<path d="M20 8 V58" stroke-width="3" class="s-line"/><path d="M20 10 H56 L48 20 L56 30 H20 Z" class="f-warn"/><rect x="34" y="36" width="36" height="22" rx="3" class="f-soft"/><path d="M38 42 H66 M38 47 H60 M38 52 H54" stroke-width="2" class="s-line"/>',
+    done = '<circle cx="28" cy="32" r="18" class="f-ok"/><path d="M19 32 L26 39 L38 25" stroke-width="4" class="s-bg" fill="none"/><path d="M52 32 H72 M64 24 L72 32 L64 40" stroke-width="3" class="s-line" fill="none"/>'
+  )
+  # Each picture gets its own pattern id (ids must be unique on the page).
+  body <- gsub("url(#hatch)", paste0("url(#hatch-", kind, ")"), body, fixed = TRUE)
+  shiny::HTML(paste0(
+    '<svg viewBox="0 0 80 64" width="96" height="77" aria-hidden="true" class="at-flow-svg">',
+    '<defs><pattern id="hatch-', kind, '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">',
+    '<line x1="0" y1="0" x2="0" y2="6" class="s-tech" stroke-width="2"/></pattern></defs>',
+    body, '</svg>'))
 }
 
 .page_references <- function() {

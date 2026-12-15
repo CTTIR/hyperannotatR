@@ -67,7 +67,7 @@ mod_grid_ui <- function(id) {
     bslib::card(
       bslib::card_header(shiny::uiOutput(ns("title"), inline = TRUE)),
       shiny::div(class = "at-progress", role = "note",
-        "Clinical layers are drawn as filled areas; technical layers hatched with a dashed outline, on top.",
+        "Object of interest: outline with name tag, drawn first. Clinical findings: filled areas. Technical aspects: hatched with a dashed outline, on top.",
         "Changes apply after \u201cSave as new version\u201d, for every rater."),
       shiny::uiOutput(ns("editor")),
       shiny::hr(),
@@ -81,7 +81,6 @@ mod_grid_ui <- function(id) {
                            choices = c("none (add labels below)" = "",
                                        stats::setNames(names(.grid_catalogues),
                                                        vapply(.grid_catalogues, `[[`, "", "title")))),
-        shiny::selectInput(ns("new_lang"), "Catalogue language", choices = c(English = "en", Deutsch = "de")),
         shiny::actionButton(ns("add_layer"), "+ Layer")),
       shiny::h5("Add label"),
       shiny::div(class = "at-add-row",
@@ -172,7 +171,8 @@ mod_grid_server <- function(id, rv) {
         l <- g$layers[[i]]
         chips <- lapply(seq_along(l$labels), function(j) {
           shiny::span(class = "at-grid-chip",
-            shiny::span(class = paste("at-grid-swatch", if (l$kind == "technical") "at-grid-hatched" else ""),
+            shiny::span(class = paste("at-grid-swatch", switch(l$kind, technical = "at-grid-hatched",
+                                                               object = "at-grid-outline", "")),
                         style = sprintf("--sw:%s", l$colours[[j]])),
             l$labels[[j]],
             shiny::tags$button(type = "button", class = "btn btn-link btn-sm at-grid-x",
@@ -194,8 +194,8 @@ mod_grid_server <- function(id, rv) {
               title = "Remove layer", `aria-label` = paste("Remove layer", l$name), "Remove layer")),
           shiny::div(class = "at-grid-chips", if (length(chips)) chips else shiny::em("no labels")))
       })
-      shiny::tagList(cards, shiny::h6("Preview as table"),
-                     shiny::tableOutput(session$ns("table")))
+      shiny::tagList(cards, shiny::tags$details(class = "at-grid-preview",
+        shiny::tags$summary("Preview as table"), shiny::tableOutput(session$ns("table"))))
     })
     output$table <- shiny::renderTable(as.data.frame(at_grid_table(draft()))[, c("layer", "layer_kind", "label", "code", "colour", "style")])
     output$label_layer <- shiny::renderUI({
@@ -281,7 +281,7 @@ mod_grid_server <- function(id, rv) {
         return()
       }
       cat <- input$new_catalogue %||% ""
-      labs <- if (nzchar(cat)) at_grid_catalogue(cat, lang = input$new_lang %||% "en") else character()
+      labs <- if (nzchar(cat)) at_grid_catalogue(cat) else character()
       layer <- at_grid_layer(nm, labs, kind = input$new_kind %||% "clinical")
       # Object layers come first, as the region the other layers lie in.
       layers <- unname(draft()$layers)

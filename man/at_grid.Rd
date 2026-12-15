@@ -11,7 +11,7 @@ at_grid(
   feedback = at_grid_feedback_default(),
   context_enabled = FALSE,
   context_title = "Clinical context",
-  context_items = list(),
+  context_items = NULL,
   modified_by = NULL,
   modified_at = NULL,
   call = rlang::caller_env()
@@ -34,8 +34,9 @@ per image (collapsed by default; each reveal is logged).}
 
 \item{context_items}{A list of \code{\link[=at_grid_context_item]{at_grid_context_item()}} objects: which
 context items are offered, in which order, with which labels, and which
-need a confirmation. When empty, every item in the session's context
-data is offered under its own name, without confirmation.}
+need a confirmation. \code{NULL} (not configured) offers every item in the
+session's context data under its own name, without confirmation; an
+empty list offers none.}
 
 \item{modified_by, modified_at}{Who saved this version and when (string and
 POSIXct or ISO 8601 string); \code{NULL} when unknown.}

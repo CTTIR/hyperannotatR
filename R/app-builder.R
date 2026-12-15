@@ -107,7 +107,7 @@
   css_hash <- digest::digest(file = file.path(.app_www(), "custom.css"),
                              algo = "sha256")
   annotate_page <- bslib::layout_columns(
-    col_widths = c(3, 6, 3),
+    col_widths = c(2, 7, 3),
     bslib::card(
       class = "at-queue",
       bslib::card_header("Queue"),
