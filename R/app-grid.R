@@ -216,6 +216,7 @@ mod_grid_server <- function(id, rv) {
         return(shiny::div(class = "at-progress", role = "note",
                           "This session has no clinical context data."))
       }
+      unconfigured <- is.null(draft()$context$items)
       items <- draft()$context$items %||% list()
       conf <- stats::setNames(items, vapply(items, `[[`, "", "id"))
       shiny::tags$table(class = "table table-sm at-context-config",
@@ -225,7 +226,7 @@ mod_grid_server <- function(id, rv) {
           id <- ids[k]; it <- conf[[id]]
           shiny::tags$tr(
             shiny::tags$td(shiny::checkboxInput(session$ns(paste0("ctx_on_", k)), NULL,
-                                                value = !is.null(it) || !length(items))),
+                                                value = !is.null(it) || unconfigured)),
             shiny::tags$td(shiny::code(id)),
             shiny::tags$td(shiny::textInput(session$ns(paste0("ctx_label_", k)), NULL,
                                             value = it$label %||% id)),
@@ -268,7 +269,7 @@ mod_grid_server <- function(id, rv) {
     rebuild <- function(layers, g = draft()) {
       tryCatch(set_draft(at_grid(layers, name = g$name, version = g$version, feedback = g$feedback,
                                  context_enabled = isTRUE(g$context$enabled), context_title = g$context$title,
-                                 context_items = g$context$items %||% list(), modified_by = g$modified_by, modified_at = g$modified_at)),
+                                 context_items = g$context$items, modified_by = g$modified_by, modified_at = g$modified_at)),
                error = function(e) shiny::showNotification(.app_error_text(e), type = "error"))
     }
     shiny::observeEvent(input$add_layer, {

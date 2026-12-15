@@ -299,6 +299,20 @@ test_that("context items are configured in the grid and travel with it", {
   expect_identical(vapply(off, `[[`, "", "id"), c("time", "outcome"))
   expect_true(off[[2]]$confirm)
   expect_length(.context_offered(sess, 1, NULL), 0L)
+  # Configured as empty offers nothing; never configured offers all items.
+  none <- g; none$context$items <- list()
+  expect_length(.context_offered(sess, 1, none), 0L)
+  for (ext in c("json", "xlsx")) {
+    if (ext == "xlsx") skip_if_not_installed("openxlsx")
+    path <- withr::local_tempfile(fileext = paste0(".", ext))
+    at_grid_write(none, path)
+    expect_identical(at_grid_read(path)$context$items, list())
+    unconf <- g; unconf$context["items"] <- list(NULL)
+    at_grid_write(unconf, path)
+    expect_null(at_grid_read(path)$context$items)
+  }
+  open <- g; open$context["items"] <- list(NULL)
+  expect_length(.context_offered(sess, 1, open), 3L)
   expect_error(at_grid(context_items = list(at_grid_context_item("a"), at_grid_context_item("a"))),
                class = "at_validation_error")
 })

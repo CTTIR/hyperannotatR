@@ -186,8 +186,9 @@ at_grid_feedback_default <- function() {
 #' @param context_title Heading of the clinical context panel.
 #' @param context_items A list of [at_grid_context_item()] objects: which
 #'   context items are offered, in which order, with which labels, and which
-#'   need a confirmation. When empty, every item in the session's context
-#'   data is offered under its own name, without confirmation.
+#'   need a confirmation. `NULL` (not configured) offers every item in the
+#'   session's context data under its own name, without confirmation; an
+#'   empty list offers none.
 #' @param modified_by,modified_at Who saved this version and when (string and
 #'   POSIXct or ISO 8601 string); `NULL` when unknown.
 #' @param call The calling environment, for error reporting.
@@ -203,7 +204,7 @@ at_grid_feedback_default <- function() {
 #' g
 at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
                     feedback = at_grid_feedback_default(), context_enabled = FALSE,
-                    context_title = "Clinical context", context_items = list(), modified_by = NULL,
+                    context_title = "Clinical context", context_items = NULL, modified_by = NULL,
                     modified_at = NULL, call = rlang::caller_env()) {
   if (inherits(layers, "annot_grid_layer")) layers <- list(layers)
   if (!is.list(layers) || !all(vapply(layers, inherits, logical(1), "annot_grid_layer"))) {
@@ -226,8 +227,8 @@ at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
   .check_flag(context_enabled, call = call)
   .check_string(context_title, call = call)
   if (inherits(context_items, "annot_grid_context_item")) context_items <- list(context_items)
-  if (!is.list(context_items) ||
-      !all(vapply(context_items, inherits, logical(1), "annot_grid_context_item"))) {
+  if (!is.null(context_items) && (!is.list(context_items) ||
+      !all(vapply(context_items, inherits, logical(1), "annot_grid_context_item")))) {
     .check_abort("{.arg context_items} must be a list of {.fn at_grid_context_item} objects.", call = call)
   }
   if (anyDuplicated(vapply(context_items, `[[`, "", "id"))) {
@@ -238,7 +239,7 @@ at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
     list(schema = .grid_schema_id, name = name, version = as.integer(version),
          layers = stats::setNames(layers, nms), feedback = stats::setNames(feedback, ids),
          context = list(enabled = context_enabled, title = context_title,
-                        items = unname(context_items)),
+                        items = if (is.null(context_items)) NULL else unname(context_items)),
          modified_by = modified_by, modified_at = .grid_time(modified_at)),
     class = "annot_grid"
   )
@@ -384,7 +385,7 @@ at_grid_layers <- function(grid) {
     schema = .grid_schema_id, name = grid$name, version = grid$version,
     modified_by = grid$modified_by, modified_at = grid$modified_at,
     context = list(enabled = isTRUE(grid$context$enabled), title = grid$context$title,
-                   items = lapply(grid$context$items %||% list(), function(it) list(
+                   items = if (is.null(grid$context$items)) NULL else lapply(grid$context$items, function(it) list(
                      id = it$id, label = it$label, confirm = isTRUE(it$confirm)))),
     layers = lapply(unname(grid$layers), function(l) list(
       name = l$name, kind = l$kind, within = l$within,
@@ -417,7 +418,7 @@ at_grid_layers <- function(grid) {
   at_grid(layers, name = x$name %||% "Rating grid", version = x$version %||% 1L,
           feedback = feedback, context_enabled = isTRUE(x$context$enabled),
           context_title = x$context$title %||% "Clinical context",
-          context_items = lapply(x$context$items %||% list(), function(it)
+          context_items = if (is.null(x$context$items)) NULL else lapply(x$context$items, function(it)
             at_grid_context_item(it$id, it$label %||% it$id, isTRUE(it$confirm), call = call)),
           modified_by = x$modified_by, modified_at = x$modified_at, call = call)
 }
@@ -475,12 +476,16 @@ at_grid_write <- function(grid, path, format = NULL, call = rlang::caller_env())
             "modified_by", "modified_at"),
     value = c(.grid_schema_id, grid$name, grid$version, isTRUE(grid$context$enabled),
               grid$context$title, grid$modified_by %||% "", grid$modified_at %||% ""))
+  configured <- !is.null(grid$context$items)
   items <- grid$context$items %||% list()
   ctx <- data.frame(id = vapply(items, `[[`, "", "id"), label = vapply(items, `[[`, "", "label"),
                     confirm = vapply(items, function(it) isTRUE(it$confirm), logical(1)),
                     order = seq_along(items))
   wb <- openxlsx::createWorkbook()
-  for (sh in list(list("labels", tab), list("feedback", fb), list("context", ctx), list("grid", meta))) {
+  sheets <- list(list("labels", tab), list("feedback", fb), list("context", ctx), list("grid", meta))
+  # Without a "context" sheet the grid has no configured items.
+  if (!configured) sheets <- sheets[-3]
+  for (sh in sheets) {
     openxlsx::addWorksheet(wb, sh[[1]])
     openxlsx::writeData(wb, sh[[1]], sh[[2]])
     openxlsx::freezePane(wb, sh[[1]], firstRow = TRUE)
@@ -550,8 +555,9 @@ at_grid_read <- function(path, format = NULL, call = rlang::caller_env()) {
       })
     }
   }
-  items <- list()
+  items <- NULL
   if ("context" %in% sheets) {
+    items <- list()
     ctx <- openxlsx::read.xlsx(path, sheet = "context")
     if (!is.null(ctx) && nrow(ctx)) {
       if (!"order" %in% names(ctx)) ctx$order <- seq_len(nrow(ctx))
@@ -785,8 +791,11 @@ at_session_context <- function(session, context) {
 .context_offered <- function(session, i, grid) {
   if (is.null(grid) || !isTRUE(grid$context$enabled)) return(list())
   data <- .session_context_for(session, i)
-  items <- grid$context$items %||% list()
-  if (!length(items)) items <- lapply(names(data), at_grid_context_item)
+  # Not configured (NULL): offer every item with data. Configured as an
+  # empty list: offer none, so unticking all items can never fall back to
+  # showing everything (including unblinding items) without confirmation.
+  items <- grid$context$items
+  if (is.null(items)) items <- lapply(names(data), at_grid_context_item)
   out <- lapply(items, function(it) {
     if (!it$id %in% names(data)) return(NULL)
     list(id = it$id, label = it$label, confirm = isTRUE(it$confirm), text = unname(data[[it$id]]))
