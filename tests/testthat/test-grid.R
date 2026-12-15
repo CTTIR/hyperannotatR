@@ -135,6 +135,7 @@ app_event <- function(rv, payload = 1) {
 }
 
 test_that("the app applies a grid, records flag feedback and context reveals", {
+  skip_if_not_installed("png")
   sess <- at_example_session(2)
   sess <- at_session_grid(sess, at_grid_burn())
   sess <- at_session_context(sess, stats::setNames(c("At admission (day 0)", "Day 2 after admission"),
@@ -152,12 +153,21 @@ test_that("the app applies a grid, records flag feedback and context reveals", {
     expect_identical(at_context_log(rv$session)$rater, "rater-1")
     # Flag: answers and note saved with the image, which is flagged.
     session$setInputs(`session-flag` = app_event(rv))
+    shot <- withr::local_tempfile(fileext = ".png")
+    png::writePNG(array(0.5, c(4, 4, 3)), shot)
     session$setInputs(`session-fb_reason` = c("grade uncertain"), `session-fb_use` = "no",
-                      `session-fb_note` = "edge unclear", `session-fb_submit` = 1)
+                      `session-fb_note` = "edge unclear",
+                      `session-fb_files` = data.frame(name = "my screen shot.png", size = file.size(shot),
+                                                      type = "image/png", datapath = shot),
+                      `session-fb_submit` = 1)
     expect_identical(rv$session$manifest$status[1], "flagged")
     fb <- at_feedback(rv$session)
     expect_identical(fb$note, "edge unclear")
     expect_identical(fb$rater, "rater-1")
+    att <- jsonlite::fromJSON(fb$attachments)
+    expect_length(att, 1L)
+    expect_match(att, "^feedback/.*my_screen_shot\\.png$")
+    expect_true(file.exists(file.path(sess$out_dir, att)))
     saved <- readRDS(file.path(sess$out_dir, "_session.rds"))
     expect_identical(nrow(at_feedback(saved)), 1L)
     expect_identical(nrow(at_context_log(saved)), 1L)
@@ -219,4 +229,18 @@ test_that("the layer list opens the active layer's labels below it", {
     session$setInputs(`dimensions-mode` = "active")
     expect_identical(rv$layer_display, "active")
   })
+})
+
+test_that("only small image, PDF or text attachments are stored", {
+  dir <- withr::local_tempdir()
+  exe <- withr::local_tempfile(fileext = ".sh")
+  writeLines("echo", exe)
+  expect_error(.feedback_store_files(data.frame(name = "x.sh", size = 5, datapath = exe), dir, "e1", "t"),
+               class = "at_error")
+  withr::local_options(hyperannotatR.feedback_max_bytes = 1)
+  txt <- withr::local_tempfile(fileext = ".txt")
+  writeLines("note", txt)
+  expect_error(.feedback_store_files(data.frame(name = "n.txt", size = 5, datapath = txt), dir, "e1", "t"),
+               class = "at_error")
+  expect_identical(.feedback_store_files(NULL, dir, "e1", "t"), character())
 })

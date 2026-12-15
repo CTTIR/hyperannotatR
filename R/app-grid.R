@@ -482,6 +482,8 @@ mod_context_server <- function(id, rv) {
     shiny::div(class = "at-progress", role = "note",
                "Your answers and note are saved with this image and it is marked as flagged."),
     inputs,
+    shiny::fileInput(ns("fb_files"), "Attachments (screenshots, PDF, text)", multiple = TRUE,
+                     accept = paste0(".", .feedback_file_types), width = "100%"),
     shiny::textAreaInput(ns("fb_note"), "Note", rows = 4, width = "100%",
                          placeholder = "What should others know about this image?"),
     footer = shiny::tagList(shiny::modalButton("Cancel"),
@@ -506,8 +508,16 @@ mod_context_server <- function(id, rv) {
     qs <- questions()
     answers <- stats::setNames(lapply(qs, function(q) as.character(input[[paste0("fb_", q$id)]] %||% character())),
                                vapply(qs, `[[`, "", "id"))
+    stamp <- .utc_now()
+    files <- tryCatch(
+      .feedback_store_files(input$fb_files, rv$session$out_dir, rv$entry_id, stamp),
+      error = function(e) {
+        shiny::showNotification(paste("Not saved:", .app_error_text(e)), type = "error", duration = NULL)
+        NULL
+      })
+    shiny::req(!is.null(files))
     s <- .session_add_feedback(rv$session, rv$cursor, answers, note = input$fb_note %||% "",
-                               rater = .app_rater())
+                               rater = .app_rater(), attachments = files, recorded_at = stamp)
     .app_set_meta(rv, "feedback", s$meta$feedback)
     shiny::removeModal()
     .state_status(rv, "flagged")

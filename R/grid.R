@@ -699,7 +699,7 @@ at_session_context <- function(session, context) {
 .empty_feedback <- function() {
   tibble::tibble(entry_id = character(), image = character(), rater = character(),
                  recorded_at = character(), grid_version = integer(),
-                 answers = character(), note = character())
+                 answers = character(), note = character(), attachments = character())
 }
 
 .empty_context_log <- function() {
@@ -725,7 +725,37 @@ at_session_context <- function(session, context) {
 #' at_context_log(sess)
 at_feedback <- function(session) {
   .check_session(session)
-  session$meta$feedback %||% .empty_feedback()
+  fb <- session$meta$feedback %||% .empty_feedback()
+  if (!"attachments" %in% names(fb)) fb$attachments <- rep("[]", nrow(fb))
+  fb
+}
+
+# Files a rater may attach to flag feedback, and the size limit per file.
+.feedback_file_types <- c("png", "jpg", "jpeg", "gif", "webp", "pdf", "txt")
+.feedback_max_bytes <- function() as.numeric(getOption("hyperannotatR.feedback_max_bytes", 20 * 1024^2))
+
+# Copy uploaded files into <out_dir>/feedback/ under safe, unique names.
+# `files` is a fileInput value (name, size, datapath). Returns the paths
+# relative to out_dir; refuses (error) files of other types or too large.
+.feedback_store_files <- function(files, out_dir, entry_id, stamp) {
+  if (is.null(files) || !NROW(files)) return(character())
+  ext <- tolower(tools::file_ext(files$name))
+  bad <- !ext %in% .feedback_file_types
+  if (any(bad)) {
+    .at_fail("Only images, PDF or text files can be attached (not: ",
+             paste(files$name[bad], collapse = ", "), ").")
+  }
+  big <- files$size > .feedback_max_bytes()
+  if (any(big)) .at_fail("Attachments are limited to ", round(.feedback_max_bytes() / 1024^2), " MB each.")
+  dir <- file.path(out_dir, "feedback")
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  stem <- gsub("[^A-Za-z0-9._-]+", "_", tools::file_path_sans_ext(files$name))
+  stem <- substr(stem, 1L, 60L)
+  stamp <- gsub("[^0-9A-Za-z]", "", stamp)
+  rel <- file.path("feedback", sprintf("%s_%s_%02d_%s.%s", entry_id, stamp, seq_len(NROW(files)), stem, ext))
+  ok <- file.copy(files$datapath, file.path(out_dir, rel), overwrite = FALSE)
+  if (!all(ok)) .at_fail("An attachment could not be stored.")
+  rel
 }
 
 #' @rdname at_feedback
@@ -738,13 +768,15 @@ at_context_log <- function(session) {
 .utc_now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%OS3Z", tz = "UTC")
 
 # Append one feedback record for queue entry i.
-.session_add_feedback <- function(session, i, answers, note = "", rater = NULL) {
+.session_add_feedback <- function(session, i, answers, note = "", rater = NULL,
+                                  attachments = character(), recorded_at = .utc_now()) {
   m <- session$manifest
   row <- tibble::tibble(
     entry_id = m$entry_id[i], image = m$name[i], rater = rater %||% NA_character_,
-    recorded_at = .utc_now(), grid_version = session$meta$grid$version %||% NA_integer_,
+    recorded_at = recorded_at, grid_version = session$meta$grid$version %||% NA_integer_,
     answers = as.character(jsonlite::toJSON(answers, auto_unbox = FALSE)),
-    note = note %||% "")
+    note = note %||% "",
+    attachments = as.character(jsonlite::toJSON(as.character(attachments))))
   session$meta$feedback <- rbind(at_feedback(session), row)
   session
 }

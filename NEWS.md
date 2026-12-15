@@ -25,6 +25,8 @@
 * **Flag** opens a structured feedback form (reason, affected area,
   confidence, use in the analysis, note). The answers are saved with the
   image, which is marked as flagged; read them with `at_feedback()`.
+  Screenshots, PDF or text files can be attached; they are stored in the
+  session's `feedback/` folder and listed with the feedback.
 * Optional clinical context per image (`at_session_context()`), such as the
   time of the image relative to admission, is hidden by default on the
   Annotate page. Each reveal is recorded with rater and time
