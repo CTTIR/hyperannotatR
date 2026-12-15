@@ -98,9 +98,9 @@ question id to chosen options) and <code>note</code>. For the context log:
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="at_session.html">at_session</a></span><span class="op">(</span><span class="fu"><a href="at_example_path.html">at_example_path</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">at_feedback</span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, recorded_at &lt;chr&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   grid_version &lt;int&gt;, answers &lt;chr&gt;, note &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, recorded_at &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   grid_version &lt;int&gt;, answers &lt;chr&gt;, note &lt;chr&gt;, attachments &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu">at_context_log</span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 variables: entry_id &lt;chr&gt;, image &lt;chr&gt;, rater &lt;chr&gt;, revealed_at &lt;chr&gt;</span></span>

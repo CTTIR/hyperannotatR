@@ -48,9 +48,9 @@ Other grids:
 ``` r
 sess <- at_session(at_example_path("cube"))
 at_feedback(sess)
-#> # A tibble: 0 × 7
-#> # ℹ 7 variables: entry_id <chr>, image <chr>, rater <chr>, recorded_at <chr>,
-#> #   grid_version <int>, answers <chr>, note <chr>
+#> # A tibble: 0 × 8
+#> # ℹ 8 variables: entry_id <chr>, image <chr>, rater <chr>, recorded_at <chr>,
+#> #   grid_version <int>, answers <chr>, note <chr>, attachments <chr>
 at_context_log(sess)
 #> # A tibble: 0 × 4
 #> # ℹ 4 variables: entry_id <chr>, image <chr>, rater <chr>, revealed_at <chr>
