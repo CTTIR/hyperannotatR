@@ -22,7 +22,7 @@ hyperspectral imaging (HSI), including spectral cubes, band views,
 spectral extraction, and associated display rasters. ROI geometries,
 masks, resumable sessions and exports support HSI annotation and
 classification.
-
+ 
 Cell and nucleus annotation, segmentation, correction, training and
 review for microscopy belong to **segmantR**. Its independent drawing
 canvas and mask workflow do not require hyperannotatR. Generic raster
