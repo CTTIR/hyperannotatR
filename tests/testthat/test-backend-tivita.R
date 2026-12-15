@@ -3,7 +3,9 @@
 # header floats and a numpy C-order (cols=x, rows=y, band) layout, i.e. the band
 # axis varies fastest, then rows (y), then cols (x).
 write_speccube <- function(arr, path, header = c(0, 0, 0)) {
-  # [y, x, band] -> file order (band fastest, then y, then x)
+  # [y, x, band] -> file order (band fastest, then y, then x). Rows are stored
+  # bottom-up, as TIVITA does, so the reader returns `arr` top-down.
+  arr <- arr[dim(arr)[1]:1, , , drop = FALSE]
   v <- as.vector(aperm(arr, c(3, 1, 2)))
   con <- file(path, "wb")
   on.exit(close(con))

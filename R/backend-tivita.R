@@ -32,6 +32,10 @@
 #' @param wavelengths Numeric band-centre wavelengths (length `bands`) or
 #'   `NULL` when unknown.
 #' @param wavelength_unit Wavelength unit, default `"nm"`.
+#' @param row_order How image rows are stored: `"bottom_up"` (default; the
+#'   first stored row is the bottom row of the camera image, as in TIVITA
+#'   SpecCubes, which HyperGUI and the RGB export flip) or `"top_down"`. Pixels
+#'   are always returned top-down, matching the RGB image of the acquisition.
 #' @param value_unit What the values mean: one of `"raw"`, `"reflectance"`,
 #'   `"radiance"`, `"intensity"`, `"absorbance"`, `"unknown"`.
 #' @param call The calling environment, for error reporting.
@@ -49,7 +53,8 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
                               bands = 100L, header_values = 3L, value_bytes = 4L,
                               endian = c("big", "little"), axis_order = "x,y,band",
                               wavelengths = seq(500, 995, by = 5), wavelength_unit = "nm",
-                              value_unit = "reflectance", call = rlang::caller_env()) {
+                              value_unit = "reflectance", row_order = c("bottom_up", "top_down"),
+                              call = rlang::caller_env()) {
   .check_string(name, call = call)
   width <- .check_count(width, min = 1L, call = call)
   height <- .check_count(height, min = 1L, call = call)
@@ -72,11 +77,13 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     }
   }
   value_unit <- .check_choice(value_unit, .value_units, call = call)
+  row_order <- .check_choice(row_order, c("bottom_up", "top_down"), call = call)
   structure(
     list(name = name, width = width, height = height, bands = bands,
          header_values = header_values, value_bytes = value_bytes, endian = endian,
          axis_order = axis_order, wavelengths = wavelengths,
-         wavelength_unit = wavelength_unit, value_unit = value_unit),
+         wavelength_unit = wavelength_unit, value_unit = value_unit,
+         row_order = row_order),
     class = "at_tivita_profile"
   )
 }
@@ -128,7 +135,8 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     endian = doc$endian, axis_order = doc$axis_order,
     wavelengths = if (is.null(doc$wavelengths)) NULL else unlist(doc$wavelengths),
     wavelength_unit = doc$wavelength_unit %||% "nm",
-    value_unit = doc$value_unit %||% "unknown", call = call
+    value_unit = doc$value_unit %||% "unknown",
+    row_order = doc$row_order %||% "bottom_up", call = call
   )
 }
 
@@ -231,17 +239,23 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
   B <- as.double(profile$bands)
   vb <- profile$value_bytes
   hb <- profile$header_values * vb
+  # SpecCubes store image rows bottom-up: the first stored row is the bottom
+  # row of the camera image (HyperGUI and the RGB export flip it). Read the
+  # matching stored rows and return them top-down, so y grows downward.
+  bottom_up <- !identical(profile$row_order %||% "bottom_up", "top_down")
+  y0 <- if (bottom_up) profile$height - yrange[2] + 1L else yrange[1]
   out <- array(NA_real_, dim = c(ny, nx, length(bands)))
   con <- file(dat, "rb")
   on.exit(close(con), add = TRUE)
   for (ix in seq_len(nx)) {
     x <- xrange[1] - 1 + ix - 1
-    off <- hb + ((x * H + (yrange[1] - 1)) * B) * vb
+    off <- hb + ((x * H + (y0 - 1)) * B) * vb
     seek(con, where = off, origin = "start", rw = "read")
     raw <- .window_read_raw(con, ny * profile$bands * vb)
     v <- readBin(raw, "double", n = ny * profile$bands, size = vb, endian = profile$endian)
     m <- matrix(v, nrow = profile$bands) # [band, y]
-    out[, ix, ] <- t(m[bands, , drop = FALSE])
+    rows <- t(m[bands, , drop = FALSE])
+    out[, ix, ] <- if (bottom_up) rows[ny:1, , drop = FALSE] else rows
   }
   attr(out, "file_bytes") <- nx * ny * as.double(profile$bands) * vb
   .read_telemetry_add(decoded_bytes = 8 * length(out))

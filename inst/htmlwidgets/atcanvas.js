@@ -197,15 +197,76 @@ HTMLWidgets.widget({
       var width = (kind === "roi" && props.stroke_width) || 2;
       ctx.lineWidth = selected ? Math.max(4, width + 2) : width;
       ctx.strokeStyle = kind !== "roi" ? "#5E2C8E" : (props.colour || "#E69F00");
-      ctx.fillStyle = ctx.strokeStyle;
+      // Hatched layers (technical aspects of a rating grid): diagonal lines
+      // and a dashed outline, readable on top of filled layers.
+      var hatched = kind === "roi" && props.pattern === "hatched";
+      var hatch = hatched ? hatchPattern(ctx.strokeStyle) : null;
+      ctx.fillStyle = hatch || ctx.strokeStyle;
       ctx.globalAlpha = kind !== "roi" ? 0.15 : (typeof props.fill_alpha === "number" ? props.fill_alpha : 0.15);
+      if (hatch) ctx.globalAlpha = Math.min(1, Math.max(0.6, ctx.globalAlpha * 2));
+      if (kind === "roi" && props.proposed === true) ctx.globalAlpha = ctx.globalAlpha * 0.6;
       if (g.type === "Polygon" || g.type === "MultiPolygon") ctx.fill("evenodd");
       else if (g.type !== "LineString" && g.type !== "MultiLineString") ctx.fill();
       ctx.globalAlpha = 1;
       if (selected) ctx.strokeStyle = "#e3a008";
-      if (provisional && ctx.setLineDash) ctx.setLineDash([6, 4]);
+      // Model proposals not yet confirmed: dashed outline, lighter fill.
+      var proposed = kind === "roi" && props.proposed === true && !provisional;
+      var dashed = provisional || hatched || proposed;
+      // Outline layers (object of interest): a light halo under a strong
+      // coloured line, readable on dark and bright images, and a name tag.
+      var outline = kind === "roi" && props.pattern === "outline" && !provisional;
+      if (outline) {
+        var lineColour = ctx.strokeStyle, lineWidth = ctx.lineWidth;
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = lineWidth + 3;
+        ctx.stroke();
+        ctx.strokeStyle = lineColour; ctx.lineWidth = lineWidth;
+      }
+      if (dashed && ctx.setLineDash) ctx.setLineDash(provisional ? [6, 4] : proposed ? [4, 3] : [9, 5]);
       ctx.stroke();
-      if (provisional && ctx.setLineDash) ctx.setLineDash([]);
+      if (dashed && ctx.setLineDash) ctx.setLineDash([]);
+      if (outline && props.label && ctx.fillText) drawTag(g, String(props.label), props.colour || "#1F4E79");
+    }
+
+    // A small name tag at the top-left corner of a shape's bounding box.
+    function drawTag(g, text, colour) {
+      var pts = [];
+      (function collect(c) {
+        if (typeof c[0] === "number") pts.push(c); else c.forEach(collect);
+      })(g.coordinates || []);
+      if (!pts.length) return;
+      var x = Infinity, y = Infinity;
+      pts.forEach(function (c) { var p = toScreen(c[0], c[1]); x = Math.min(x, p[0]); y = Math.min(y, p[1]); });
+      ctx.save();
+      ctx.font = "600 12px system-ui, sans-serif";
+      var w = (ctx.measureText ? ctx.measureText(text).width : text.length * 7) + 10;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y - 18, w, 18);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x + 5, y - 9);
+      ctx.restore();
+    }
+
+    var hatchCache = {};
+    function hatchPattern(colour) {
+      if (hatchCache[colour]) return hatchCache[colour];
+      if (typeof document === "undefined" || !ctx.createPattern) return null;
+      var tile = document.createElement("canvas");
+      if (!tile || !tile.getContext) return null;
+      tile.width = 8; tile.height = 8;
+      var g2 = tile.getContext("2d");
+      if (!g2) return null;
+      g2.strokeStyle = colour; g2.lineWidth = 2;
+      g2.beginPath();
+      g2.moveTo(0, 8); g2.lineTo(8, 0);
+      g2.moveTo(-2, 2); g2.lineTo(2, -2);
+      g2.moveTo(6, 10); g2.lineTo(10, 6);
+      g2.stroke();
+      var pat = ctx.createPattern(tile, "repeat");
+      if (pat) hatchCache[colour] = pat;
+      return pat;
     }
 
     function render() {

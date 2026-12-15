@@ -271,8 +271,10 @@ at_tile_source <- function(img, level_max = NULL, tile_size = 512L, embed = TRUE
       if (!is.null(cols) && .is_string(label) && label %in% names(cols)) unname(cols[[label]]) else "#5E2C8E")
     f$properties$fill_alpha <- style$fill_alpha
     f$properties$stroke_width <- style$stroke_width
+    f$properties$pattern <- style$pattern %||% "solid"
     f$properties$locked <- isTRUE(style$locked) || isTRUE(f$properties$attributes$locked)
     f$properties$visible <- TRUE
+    f$properties$proposed <- .roi_is_proposal(f$properties$source, f$properties$attributes)
     f
   })
   # .project_to_features retains project ordering; impose the display z order.

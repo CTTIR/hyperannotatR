@@ -36,6 +36,11 @@ new_annot_layer <- function(name,
 #'   `FALSE`.
 #' @param z Integer draw order (higher is drawn later, on top). Affects mask
 #'   overlap resolution. Default `1`.
+#' @param pattern `"solid"` (default) fills ROIs with their colour; `"hatched"`
+#'   fills them with diagonal lines and draws a dashed outline, so they stay
+#'   readable on top of filled layers (technical layers of a rating grid);
+#'   `"outline"` draws a strong line with a light halo and the label as a
+#'   name tag, with little fill (object-of-interest layers).
 #' @param call The calling environment, for error reporting.
 #'
 #' @return A named list of class `annot_style`.
@@ -50,7 +55,9 @@ new_annot_layer <- function(name,
 #' at_style(fill_alpha = 0.5, z = 2)
 at_style <- function(colour = NULL, fill_alpha = 0.3, stroke_width = 2,
                      visible = TRUE, locked = FALSE, z = 1L,
+                     pattern = c("solid", "hatched", "outline"),
                      call = rlang::caller_env()) {
+  pattern <- rlang::arg_match(pattern, call = call)
   .check_number(fill_alpha, min = 0, max = 1, call = call)
   .check_number(stroke_width, min = 0, call = call)
   .check_flag(visible, call = call)
@@ -68,7 +75,7 @@ at_style <- function(colour = NULL, fill_alpha = 0.3, stroke_width = 2,
   structure(
     list(
       colour = colour, fill_alpha = fill_alpha, stroke_width = stroke_width,
-      visible = visible, locked = locked, z = z
+      visible = visible, locked = locked, z = z, pattern = pattern
     ),
     class = "annot_style"
   )

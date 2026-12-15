@@ -376,6 +376,8 @@ test_that("queue status changes in the app reach the hub with an event (S6)", {
     session$flushReact()
     r0 <- hub$revision
     session$setInputs(key_flag = app_event(rv))
+    # Flag opens the feedback form; submitting it flags the image.
+    session$setInputs(`session-fb_note` = "", `session-fb_submit` = 1)
     session$flushReact()
     expect_identical(hub$session$manifest$status[1], "flagged")
     expect_gt(hub$revision, r0)

@@ -16,6 +16,7 @@ at_tivita_profile(
   wavelengths = seq(500, 995, by = 5),
   wavelength_unit = "nm",
   value_unit = "reflectance",
+  row_order = c("bottom_up", "top_down"),
   call = rlang::caller_env()
 )
 }
@@ -40,6 +41,11 @@ at_tivita_profile(
 
 \item{value_unit}{What the values mean: one of \code{"raw"}, \code{"reflectance"},
 \code{"radiance"}, \code{"intensity"}, \code{"absorbance"}, \code{"unknown"}.}
+
+\item{row_order}{How image rows are stored: \code{"bottom_up"} (default; the
+first stored row is the bottom row of the camera image, as in TIVITA
+SpecCubes, which HyperGUI and the RGB export flip) or \code{"top_down"}. Pixels
+are always returned top-down, matching the RGB image of the acquisition.}
 
 \item{call}{The calling environment, for error reporting.}
 }

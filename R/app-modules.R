@@ -187,46 +187,60 @@ mod_queue_server <- function(id, rv) {
 
 mod_layers_ui <- function(id) {
   ns <- shiny::NS(id)
-  shiny::tagList(
-    shiny::h5("Layers"),
+  shiny::div(id = ns("box"),
     shiny::uiOutput(ns("layer_sel")),
     shiny::div(
-      class = "at-add-row",
+      class = "at-add-row at-free-edit",
       shiny::textInput(ns("new_layer"), "New layer name", placeholder = "new layer name"),
       .at_action(ns("add_layer"), "+ layer", fields = list(new_layer = ns("new_layer")))
     ),
-    shiny::h5("Labels"),
     shiny::uiOutput(ns("label_sel")),
     shiny::div(
-      class = "at-add-row",
+      class = "at-add-row at-free-edit",
       shiny::textInput(ns("new_label"), "New label name", placeholder = "new label name"),
       .at_action(ns("add_label"), "+ label",
                  fields = list(new_label = ns("new_label"), layer = ns("layer")))
-    )
+    ),
+    shiny::uiOutput(ns("grid_note"))
   )
 }
 
 mod_layers_server <- function(id, rv) {
   shiny::moduleServer(id, function(input, output, session) {
     .state_init(rv)
+    # With a rating grid, layers and labels are defined on the Rating grid
+    # page; here they are only selected.
+    shiny::observe({
+      fixed <- !is.null(rv$grid)
+      shinyjs::toggle(selector = sprintf("#%s .at-free-edit", session$ns("box")), condition = !fixed)
+    })
+    output$grid_note <- shiny::renderUI({
+      shiny::req(rv$grid)
+      shiny::div(class = "at-progress", role = "note",
+                 sprintf("Rating grid version %d. Layers and labels are edited on the Rating grid page.",
+                         rv$grid$version))
+    })
+    # The layer list is a tree: each layer is a radio, and the active layer's
+    # labels open directly below it. It is rebuilt only when the layers,
+    # their labels or the active layer change, not on every drawing.
+    tree <- shiny::reactiveVal(NULL)
+    shiny::observe({
+      p <- rv$project
+      if (is.null(p)) return(tree(NULL))
+      tree(list(
+        active = rv$active_layer,
+        layers = lapply(p$layers, function(l) list(
+          name = l$name, labels = l$labels, colours = l$style$colour,
+          hatched = identical(l$style$pattern, "hatched"),
+          outline = identical(l$style$pattern, "outline"),
+          locked = isTRUE(l$style$locked), hidden = identical(l$style$visible, FALSE)))))
+    })
     output$layer_sel <- shiny::renderUI({
-      shiny::req(rv$project)
-      shiny::radioButtons(session$ns("layer"), "Layer",
-                          choices = stats::setNames(names(rv$project$layers), vapply(rv$project$layers, function(layer) paste0(layer$name,
-                            if (isTRUE(layer$style$locked)) " (locked)" else "",
-                            if (identical(layer$style$visible, FALSE)) " (hidden)" else ""), character(1))),
-                          selected = shiny::isolate(rv$active_layer))
+      tr <- tree()
+      shiny::req(tr)
+      .layer_tree(session$ns, tr$layers, tr$active, shiny::isolate(rv$active_label))
     })
-    output$label_sel <- shiny::renderUI({
-      shiny::req(rv$project, rv$active_layer)
-      lyr <- rv$project$layers[[rv$active_layer]]
-      labs <- lyr$labels
-      if (length(labs) == 0L) {
-        return(shiny::div(class = "at-progress", "No labels yet \u2014 add one below to start drawing."))
-      }
-      shiny::radioButtons(session$ns("label"), "Label", choices = labs,
-                          selected = shiny::isolate(rv$active_label))
-    })
+    output$label_sel <- shiny::renderUI(NULL)
     shiny::observeEvent(rv$active_layer, {
       shiny::updateRadioButtons(session, "layer", selected = rv$active_layer)
     })
@@ -251,6 +265,7 @@ mod_layers_server <- function(id, rv) {
     # Add a custom layer (with a starter label = its name, so it is immediately
     # usable) and make it active.
     shiny::observeEvent(input$add_layer, {
+      shiny::req(is.null(rv$grid))
       event <- .state_event(rv, input$add_layer, fields = c("new_layer"))
       shiny::req(event, rv$project, !identical(rv$display_ready, FALSE))
       nm <- trimws(event$payload$new_layer %||% "")
@@ -267,6 +282,7 @@ mod_layers_server <- function(id, rv) {
     # Add a custom label to the clicked layer's vocabulary, give it a colour,
     # and select it.
     shiny::observeEvent(input$add_label, {
+      shiny::req(is.null(rv$grid))
       event <- .state_event(rv, input$add_label, fields = c("new_label", "layer"))
       shiny::req(event, rv$project, rv$active_layer, !identical(rv$display_ready, FALSE))
       layer <- event$payload$layer
@@ -292,6 +308,46 @@ mod_layers_server <- function(id, rv) {
       }
     })
   })
+}
+
+# The layer radios with the active layer's label radios nested below it. The
+# two groups keep their input ids ("layer", "label"); a label radio carries
+# its own name, so it never counts as a layer choice.
+.layer_tree <- function(ns, layers, active, active_label) {
+  if (!length(layers)) return(shiny::div(class = "at-progress", "No layers."))
+  if (!isTRUE(active %in% names(layers))) active <- names(layers)[1]
+  items <- lapply(layers, function(l) {
+    is_active <- identical(l$name, active)
+    head <- shiny::tags$label(class = "at-tree-layer",
+      shiny::tags$input(type = "radio", name = ns("layer"), value = l$name,
+                        checked = if (is_active) NA else NULL),
+      shiny::span(paste0(l$name, if (l$locked) " (locked)" else "", if (l$hidden) " (hidden)" else "")),
+      shiny::span(class = "at-tree-caret", if (is_active) "\u25be" else "\u25b8"))
+    body <- if (is_active) {
+      if (!length(l$labels)) {
+        shiny::div(class = "at-progress", "No labels yet.")
+      } else {
+        sel <- if (isTRUE(active_label %in% l$labels)) active_label else l$labels[1]
+        shiny::div(id = ns("label"), class = "form-group shiny-input-radiogroup shiny-input-container at-tree-labels",
+          role = "radiogroup", `aria-label` = paste("Labels of", l$name),
+          lapply(l$labels, function(lab) {
+            col <- unname(l$colours[lab]) %||% "#999999"
+            if (is.na(col)) col <- "#999999"
+            shiny::div(class = "radio", shiny::tags$label(
+              shiny::tags$input(type = "radio", name = ns("label"), value = lab,
+                                checked = if (identical(lab, sel)) NA else NULL),
+              shiny::span(class = paste("at-grid-swatch", if (l$hatched) "at-grid-hatched"
+                                        else if (l$outline) "at-grid-outline" else ""),
+                          style = sprintf("--sw:%s", col)),
+              shiny::span(lab)))
+          }))
+      }
+    }
+    shiny::div(class = paste("at-tree-item", if (is_active) "at-tree-open" else ""), head, body)
+  })
+  shiny::div(id = ns("layer"), class = "form-group shiny-input-radiogroup shiny-input-container at-tree",
+             role = "radiogroup", `aria-label` = "Layers",
+             shiny::tags$label(class = "control-label", "Layers and labels"), items)
 }
 
 # ---- Canvas -----------------------------------------------------------------------
@@ -404,7 +460,8 @@ mod_canvas_server <- function(id, rv) {
         x = list(tileSource = list(width = 1, height = 1, displayError = rv$display_error),
           identity = .state_stamp(rv), annotations = list(features = list()), tool = "pan"),
         package = "hyperannotatR", dependencies = .canvas_dependencies()))
-      at_canvas(rv$project$image, project = rv$project, tool = rv$tool %||% "pan",
+      at_canvas(rv$project$image, project = .app_display_project(rv),
+                tool = rv$tool %||% "pan",
                 view = rv$view,
                 options = list(
                   pointRadius = rv$point_radius %||% 4,
@@ -417,8 +474,12 @@ mod_canvas_server <- function(id, rv) {
                       isTRUE(rv$project$layers[[rv$active_layer]]$style$locked))))
     })
     output$display <- shiny::renderText({
+      n_prop <- .count_proposals(rv$project)
       paste(rv$session$manifest$name[rv$cursor], "\u2014",
-        if (isTRUE(rv$display_ready)) "Image ready" else rv$display_error %||% "Waiting for display")
+        if (isTRUE(rv$display_ready)) "Image ready" else rv$display_error %||% "Waiting for display",
+        if (n_prop > 0L) sprintf(paste("\u2014 %d proposed region%s (dashed): correct or erase what is wrong,",
+                                       "add what is missing, then Complete confirms them."),
+                                 n_prop, if (n_prop == 1L) "" else "s") else "")
     })
     shiny::observeEvent(input$canvas_ready, {
       event <- .state_event(rv, input$canvas_ready, widget = TRUE)
@@ -469,7 +530,10 @@ mod_canvas_server <- function(id, rv) {
     # The widget shows a gesture before the server decides; a refused one
     # must not stay on screen.
     resend <- function() {
-      if (!is.null(rv$project)) try(at_canvas_set_annotations(proxy, rv$project), silent = TRUE)
+      if (!is.null(rv$project)) {
+        try(at_canvas_set_annotations(proxy, .app_display_project(rv)),
+            silent = TRUE)
+      }
       invisible(FALSE)
     }
 
@@ -913,9 +977,7 @@ mod_session_server <- function(id, rv) {
     shiny::observeEvent(input$complete, {
       .state_save(rv, complete = TRUE, event = .state_event(rv, input$complete))
     })
-    shiny::observeEvent(input$flag, {
-      .state_status(rv, "flagged", .state_event(rv, input$flag))
-    })
+    .feedback_server(input, session, rv)
     # Mutations synchronously invoke autosave through the shared state helper.
     # No project/session observer retries a failed write without a new action.
     #

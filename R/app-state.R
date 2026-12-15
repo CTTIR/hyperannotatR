@@ -333,6 +333,10 @@
     .app_notify(rv$save_error, type = "error", duration = NULL)
     return(invisible(FALSE))
   }
+  # Completing an image confirms the model proposals left on it.
+  if (complete && !is.null(rv$project) && .count_proposals(rv$project) > 0L) {
+    rv$project <- .confirm_proposals(rv$project, .app_rater())
+  }
   .state_snapshot(rv)
   # The store also holds entries edited in other tabs of this app.
   candidate <- .app_store_candidate(rv)
@@ -463,6 +467,10 @@
   }
   candidate$projects <- st$session$projects
   candidate$meta$calibration_defaults_mm <- st$session$meta$calibration_defaults_mm
+  # Grid, feedback and context reveals are shared by every tab of the app.
+  for (key in c("grid", "feedback", "context_log")) candidate$meta[key] <- list(st$session$meta[[key]])
+  candidate$layer_spec <- st$session$layer_spec
+  candidate$labels <- st$session$labels
   for (col in c("status", "n_rois")) candidate$manifest[[col]] <- st$session$manifest[[col]]
   candidate
 }
