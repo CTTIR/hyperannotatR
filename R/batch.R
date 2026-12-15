@@ -9,6 +9,7 @@
   p <- session$projects[[i]]
   if (!is.null(p)) {
     p$image <- .reopen_image(p$image)
+    p <- .grid_sync_project(p, session)
     return(.calibration_project_defaults(p, session$meta$calibration_defaults_mm))
   }
   path <- session$manifest$project_path[i]
@@ -19,6 +20,7 @@
                 class = "conflict", code = "IDENTITY_MISMATCH", call = NULL)
     }
     p$meta$entry_id <- session$manifest$entry_id[i]
+    p <- .grid_sync_project(p, session)
     return(.calibration_project_defaults(p, session$meta$calibration_defaults_mm))
   }
   img <- at_read_image(session$manifest$path[i])

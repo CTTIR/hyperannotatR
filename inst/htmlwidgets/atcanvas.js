@@ -197,15 +197,41 @@ HTMLWidgets.widget({
       var width = (kind === "roi" && props.stroke_width) || 2;
       ctx.lineWidth = selected ? Math.max(4, width + 2) : width;
       ctx.strokeStyle = kind !== "roi" ? "#5E2C8E" : (props.colour || "#E69F00");
-      ctx.fillStyle = ctx.strokeStyle;
+      // Hatched layers (technical aspects of a rating grid): diagonal lines
+      // and a dashed outline, readable on top of filled layers.
+      var hatched = kind === "roi" && props.pattern === "hatched";
+      var hatch = hatched ? hatchPattern(ctx.strokeStyle) : null;
+      ctx.fillStyle = hatch || ctx.strokeStyle;
       ctx.globalAlpha = kind !== "roi" ? 0.15 : (typeof props.fill_alpha === "number" ? props.fill_alpha : 0.15);
+      if (hatch) ctx.globalAlpha = Math.min(1, Math.max(0.6, ctx.globalAlpha * 2));
       if (g.type === "Polygon" || g.type === "MultiPolygon") ctx.fill("evenodd");
       else if (g.type !== "LineString" && g.type !== "MultiLineString") ctx.fill();
       ctx.globalAlpha = 1;
       if (selected) ctx.strokeStyle = "#e3a008";
-      if (provisional && ctx.setLineDash) ctx.setLineDash([6, 4]);
+      var dashed = provisional || hatched;
+      if (dashed && ctx.setLineDash) ctx.setLineDash(provisional ? [6, 4] : [9, 5]);
       ctx.stroke();
-      if (provisional && ctx.setLineDash) ctx.setLineDash([]);
+      if (dashed && ctx.setLineDash) ctx.setLineDash([]);
+    }
+
+    var hatchCache = {};
+    function hatchPattern(colour) {
+      if (hatchCache[colour]) return hatchCache[colour];
+      if (typeof document === "undefined" || !ctx.createPattern) return null;
+      var tile = document.createElement("canvas");
+      if (!tile || !tile.getContext) return null;
+      tile.width = 8; tile.height = 8;
+      var g2 = tile.getContext("2d");
+      if (!g2) return null;
+      g2.strokeStyle = colour; g2.lineWidth = 2;
+      g2.beginPath();
+      g2.moveTo(0, 8); g2.lineTo(8, 0);
+      g2.moveTo(-2, 2); g2.lineTo(2, -2);
+      g2.moveTo(6, 10); g2.lineTo(10, 6);
+      g2.stroke();
+      var pat = ctx.createPattern(tile, "repeat");
+      if (pat) hatchCache[colour] = pat;
+      return pat;
     }
 
     function render() {

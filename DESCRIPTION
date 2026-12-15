@@ -51,6 +51,7 @@ Suggests:
     later,
     magick,
     openssl,
+    openxlsx,
     pkgload,
     png,
     RBioFormats,

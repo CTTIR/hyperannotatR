@@ -11,6 +11,7 @@ at_style(
   visible = TRUE,
   locked = FALSE,
   z = 1L,
+  pattern = c("solid", "hatched"),
   call = rlang::caller_env()
 )
 }
@@ -32,6 +33,10 @@ original specification is kept too, so labels added later follow it.}
 
 \item{z}{Integer draw order (higher is drawn later, on top). Affects mask
 overlap resolution. Default \code{1}.}
+
+\item{pattern}{\code{"solid"} (default) fills ROIs with their colour; \code{"hatched"}
+fills them with diagonal lines and draws a dashed outline, so they stay
+readable on top of filled layers (technical layers of a rating grid).}
 
 \item{call}{The calling environment, for error reporting.}
 }

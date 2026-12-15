@@ -187,28 +187,41 @@ mod_queue_server <- function(id, rv) {
 
 mod_layers_ui <- function(id) {
   ns <- shiny::NS(id)
-  shiny::tagList(
+  shiny::div(id = ns("box"),
     shiny::h5("Layers"),
     shiny::uiOutput(ns("layer_sel")),
     shiny::div(
-      class = "at-add-row",
+      class = "at-add-row at-free-edit",
       shiny::textInput(ns("new_layer"), "New layer name", placeholder = "new layer name"),
       .at_action(ns("add_layer"), "+ layer", fields = list(new_layer = ns("new_layer")))
     ),
     shiny::h5("Labels"),
     shiny::uiOutput(ns("label_sel")),
     shiny::div(
-      class = "at-add-row",
+      class = "at-add-row at-free-edit",
       shiny::textInput(ns("new_label"), "New label name", placeholder = "new label name"),
       .at_action(ns("add_label"), "+ label",
                  fields = list(new_label = ns("new_label"), layer = ns("layer")))
-    )
+    ),
+    shiny::uiOutput(ns("grid_note"))
   )
 }
 
 mod_layers_server <- function(id, rv) {
   shiny::moduleServer(id, function(input, output, session) {
     .state_init(rv)
+    # With a rating grid, layers and labels are defined on the Rating grid
+    # page; here they are only selected.
+    shiny::observe({
+      fixed <- !is.null(rv$grid)
+      shinyjs::toggle(selector = sprintf("#%s .at-free-edit", session$ns("box")), condition = !fixed)
+    })
+    output$grid_note <- shiny::renderUI({
+      shiny::req(rv$grid)
+      shiny::div(class = "at-progress", role = "note",
+                 sprintf("Rating grid version %d. Layers and labels are edited on the Rating grid page.",
+                         rv$grid$version))
+    })
     output$layer_sel <- shiny::renderUI({
       shiny::req(rv$project)
       shiny::radioButtons(session$ns("layer"), "Layer",
@@ -251,6 +264,7 @@ mod_layers_server <- function(id, rv) {
     # Add a custom layer (with a starter label = its name, so it is immediately
     # usable) and make it active.
     shiny::observeEvent(input$add_layer, {
+      shiny::req(is.null(rv$grid))
       event <- .state_event(rv, input$add_layer, fields = c("new_layer"))
       shiny::req(event, rv$project, !identical(rv$display_ready, FALSE))
       nm <- trimws(event$payload$new_layer %||% "")
@@ -267,6 +281,7 @@ mod_layers_server <- function(id, rv) {
     # Add a custom label to the clicked layer's vocabulary, give it a colour,
     # and select it.
     shiny::observeEvent(input$add_label, {
+      shiny::req(is.null(rv$grid))
       event <- .state_event(rv, input$add_label, fields = c("new_label", "layer"))
       shiny::req(event, rv$project, rv$active_layer, !identical(rv$display_ready, FALSE))
       layer <- event$payload$layer
@@ -404,7 +419,8 @@ mod_canvas_server <- function(id, rv) {
         x = list(tileSource = list(width = 1, height = 1, displayError = rv$display_error),
           identity = .state_stamp(rv), annotations = list(features = list()), tool = "pan"),
         package = "hyperannotatR", dependencies = .canvas_dependencies()))
-      at_canvas(rv$project$image, project = rv$project, tool = rv$tool %||% "pan",
+      at_canvas(rv$project$image, project = .display_project(rv$project, rv$hidden_dimensions),
+                tool = rv$tool %||% "pan",
                 view = rv$view,
                 options = list(
                   pointRadius = rv$point_radius %||% 4,
@@ -469,7 +485,10 @@ mod_canvas_server <- function(id, rv) {
     # The widget shows a gesture before the server decides; a refused one
     # must not stay on screen.
     resend <- function() {
-      if (!is.null(rv$project)) try(at_canvas_set_annotations(proxy, rv$project), silent = TRUE)
+      if (!is.null(rv$project)) {
+        try(at_canvas_set_annotations(proxy, .display_project(rv$project, rv$hidden_dimensions)),
+            silent = TRUE)
+      }
       invisible(FALSE)
     }
 
@@ -913,9 +932,7 @@ mod_session_server <- function(id, rv) {
     shiny::observeEvent(input$complete, {
       .state_save(rv, complete = TRUE, event = .state_event(rv, input$complete))
     })
-    shiny::observeEvent(input$flag, {
-      .state_status(rv, "flagged", .state_event(rv, input$flag))
-    })
+    .feedback_server(input, session, rv)
     # Mutations synchronously invoke autosave through the shared state helper.
     # No project/session observer retries a failed write without a new action.
     #

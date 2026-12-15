@@ -463,6 +463,10 @@
   }
   candidate$projects <- st$session$projects
   candidate$meta$calibration_defaults_mm <- st$session$meta$calibration_defaults_mm
+  # Grid, feedback and context reveals are shared by every tab of the app.
+  for (key in c("grid", "feedback", "context_log")) candidate$meta[key] <- list(st$session$meta[[key]])
+  candidate$layer_spec <- st$session$layer_spec
+  candidate$labels <- st$session$labels
   for (col in c("status", "n_rois")) candidate$manifest[[col]] <- st$session$manifest[[col]]
   candidate
 }

@@ -271,6 +271,7 @@ at_tile_source <- function(img, level_max = NULL, tile_size = 512L, embed = TRUE
       if (!is.null(cols) && .is_string(label) && label %in% names(cols)) unname(cols[[label]]) else "#5E2C8E")
     f$properties$fill_alpha <- style$fill_alpha
     f$properties$stroke_width <- style$stroke_width
+    f$properties$pattern <- style$pattern %||% "solid"
     f$properties$locked <- isTRUE(style$locked) || isTRUE(f$properties$attributes$locked)
     f$properties$visible <- TRUE
     f

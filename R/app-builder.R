@@ -121,6 +121,8 @@
     bslib::card(
       bslib::card_header("Layers & labels"),
       mod_layers_ui("layers"),
+      mod_dimensions_ui("dimensions"),
+      mod_context_ui("context"),
       shiny::hr(),
       mod_view_ui("view"),
       shiny::hr(),
@@ -156,6 +158,7 @@
     bslib::nav_panel("Workflow", .page_workflow()),
     bslib::nav_panel("Data", mod_data_ui("data")),
     bslib::nav_panel("Dashboard", mod_dashboard_ui("dashboard")),
+    bslib::nav_panel("Rating grid", mod_grid_ui("grid")),
     bslib::nav_panel("Annotate", annotate_page),
     bslib::nav_panel("Summary", summary_page),
     bslib::nav_panel("Export", bslib::card(bslib::card_header("Export"), mod_export_ui("export"))),
@@ -172,6 +175,7 @@
                        hub = NULL) {
   shiny::reactiveValues(
     session = sess, cursor = sess$cursor, project = NULL, store = store, hub = hub,
+    grid = sess$meta$grid, hidden_dimensions = character(), trigger_flag = NULL,
     controlled = !is.null(hub), tool = "pan", active_layer = NULL, active_label = NULL,
     mask_type = "labelled", overlap = "last", undo = list(), redo = list(), saved = "saved",
     read_only = isTRUE(read_only), view = view, probe = NULL, selection = character(),
@@ -254,7 +258,8 @@
       if (event$payload <= length(labs)) rv$active_label <- labs[event$payload]
     })
     shiny::observeEvent(input$key_flag, {
-      .state_status(rv, "flagged", .state_event(rv, input$key_flag, keyboard = TRUE))
+      shiny::req(.state_event(rv, input$key_flag, keyboard = TRUE))
+      rv$trigger_flag <- Sys.time()
     })
     shiny::observeEvent(input$key_undo, {
       .state_undo(rv, event = .state_event(rv, input$key_undo, keyboard = TRUE))
@@ -301,6 +306,10 @@
     mod_queue_server("queue", rv)
     mod_canvas_server("canvas", rv)
     mod_layers_server("layers", rv)
+    mod_grid_server("grid", rv)
+    mod_dimensions_server("dimensions", rv)
+    mod_context_server("context", rv)
+    .app_grid_watch(rv, session)
     mod_view_server("view", rv)
     mod_mask_server("mask", rv)
     mod_spectrum_server("spectrum", rv)

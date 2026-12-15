@@ -1,0 +1,190 @@
+test_that("the burn grid has a clinical and a technical dimension", {
+  g <- at_grid_burn()
+  expect_s3_class(g, "annot_grid")
+  expect_identical(vapply(g$layers, `[[`, "", "kind"),
+                   c(`Burn areas (ROI)` = "clinical", `Technical aspects` = "technical"))
+  expect_true("unburned reference skin" %in% g$layers[[1]]$labels)
+  expect_true("not captured orthogonally" %in% g$layers[[2]]$labels)
+  tab <- at_grid_table(g)
+  expect_identical(unique(tab$style), c("filled", "hatched"))
+  expect_true(all(grepl("^#[0-9A-F]{6}$", tab$colour)))
+  layers <- at_grid_layers(g)
+  expect_identical(layers[[2]]$style$pattern, "hatched")
+  expect_identical(layers[[1]]$style$pattern, "solid")
+  expect_gt(layers[[2]]$style$z, layers[[1]]$style$z)
+  expect_identical(layers[[2]]$meta$dimension, "technical")
+})
+
+test_that("grids validate their input", {
+  expect_error(at_grid_layer("a", c("x", "x")), class = "at_validation_error")
+  expect_error(at_grid_layer(""), class = "at_validation_error")
+  expect_error(at_grid(list(at_grid_layer("a"), at_grid_layer("a"))), class = "at_validation_error")
+  expect_error(at_grid_question("1x", "q", "a"), class = "at_validation_error")
+  expect_error(at_grid_layer("a", "x", colours = "not-a-colour"), class = "at_validation_error")
+  expect_error(at_style(pattern = "dots"))
+})
+
+test_that("grids round-trip through JSON and XLSX", {
+  g <- at_grid_burn()
+  g$version <- 3L
+  g$modified_by <- "rater a"
+  for (ext in c("json", "xlsx")) {
+    if (ext == "xlsx") skip_if_not_installed("openxlsx")
+    path <- withr::local_tempfile(fileext = paste0(".", ext))
+    at_grid_write(g, path)
+    back <- at_grid_read(path)
+    expect_identical(at_grid_table(back), at_grid_table(g))
+    expect_identical(back$version, 3L)
+    expect_identical(back$modified_by, "rater a")
+    expect_true(back$context$enabled)
+    expect_identical(lapply(back$feedback, unclass), lapply(g$feedback, unclass))
+  }
+})
+
+test_that("an edited XLSX sheet is read back", {
+  skip_if_not_installed("openxlsx")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  at_grid_write(at_grid_burn(), path)
+  tab <- openxlsx::read.xlsx(path, sheet = "labels")
+  tab <- rbind(tab, transform(tab[nrow(tab), ], label = "ink marking", colour = NA, order = 99))
+  wb <- openxlsx::loadWorkbook(path)
+  openxlsx::writeData(wb, "labels", tab)
+  openxlsx::saveWorkbook(wb, path, overwrite = TRUE)
+  g <- at_grid_read(path)
+  expect_identical(utils::tail(g$layers[["Technical aspects"]]$labels, 1), "ink marking")
+})
+
+test_that("label sets import from COCO, Label Studio and CVAT", {
+  coco <- withr::local_tempfile(fileext = ".json")
+  writeLines('{"images": [], "categories": [
+    {"id": 2, "name": "grade 2b", "supercategory": "burn"},
+    {"id": 1, "name": "grade 2a", "supercategory": "burn"},
+    {"id": 3, "name": "glare", "supercategory": "artefact"}]}', coco)
+  g <- at_grid_import(coco, technical = "artefact")
+  expect_identical(g$layers$burn$labels, c("grade 2a", "grade 2b"))
+  expect_identical(g$layers$artefact$kind, "technical")
+
+  ls <- withr::local_tempfile(fileext = ".xml")
+  writeLines('<View><Image name="img" value="$image"/>
+    <PolygonLabels name="burn" toName="img"><Label value="2a" background="#ff8800"/><Label value="2b"/></PolygonLabels>
+    <BrushLabels name="tech" toName="img"><Label value="shadow" background="blue"/></BrushLabels></View>', ls)
+  g <- at_grid_import(ls, technical = "tech")
+  expect_identical(names(g$layers), c("burn", "tech"))
+  expect_identical(unname(g$layers$burn$colours[1]), "#FF8800")
+  expect_identical(unname(g$layers$tech$colours), "#0000FF")
+
+  cvat <- withr::local_tempfile(fileext = ".json")
+  writeLines('[{"name": "wound", "color": "#aa0000", "attributes": []}, {"name": "skin"}]', cvat)
+  g <- at_grid_import(cvat, layer = "tissue")
+  expect_identical(g$layers$tissue$labels, c("wound", "skin"))
+  expect_identical(unname(g$layers$tissue$colours[1]), "#AA0000")
+
+  bad <- withr::local_tempfile(fileext = ".json")
+  writeLines("[]", bad)
+  expect_error(at_grid_import(bad, format = "cvat"), class = "at_error")
+})
+
+test_that("a session takes a grid without losing ROIs", {
+  sess <- at_example_session(2)
+  p <- at_current(sess)
+  p <- at_add_layer(p, at_layer("Burn areas (ROI)", labels = "old label"))
+  p <- at_add_roi(p, at_roi_rect(1, 1, 10, 10, label = "old label"), layer = "Burn areas (ROI)")
+  sess$projects[[1]] <- p
+  sess <- at_session_grid(sess, at_grid_burn())
+  expect_s3_class(at_session_grid(sess), "annot_grid")
+  lyr <- sess$projects[[1]]$layers[["Burn areas (ROI)"]]
+  expect_true("old label" %in% lyr$labels)
+  expect_identical(nrow(at_rois(sess$projects[[1]])), 1L)
+  expect_identical(sess$projects[[1]]$layers[["Technical aspects"]]$style$pattern, "hatched")
+  expect_identical(.canvas_features(sess$projects[[1]])$features[[1]]$properties$pattern, "solid")
+  shown <- .display_project(sess$projects[[1]], "technical")
+  expect_false(shown$layers[["Technical aspects"]]$style$visible)
+})
+
+test_that("feedback and context reveals are recorded per image", {
+  sess <- at_example_session(2)
+  sess <- at_session_grid(sess, at_grid_burn())
+  sess <- at_session_context(sess, stats::setNames("Day 2 after admission", sess$manifest$name[2]))
+  expect_null(.session_context_for(sess, 1))
+  expect_identical(.session_context_for(sess, 2), "Day 2 after admission")
+  sess <- .session_add_feedback(sess, 2, list(reason = c("image quality", "other"), use = "no"),
+                                note = "glare", rater = "r1")
+  sess <- .session_log_context(sess, 2, rater = "r1")
+  fb <- at_feedback(sess)
+  expect_identical(fb$image, sess$manifest$name[2])
+  expect_identical(fb$grid_version, 1L)
+  expect_identical(jsonlite::fromJSON(fb$answers)$reason, c("image quality", "other"))
+  expect_identical(at_context_log(sess)$rater, "r1")
+  expect_identical(nrow(at_feedback(at_example_session(1))), 0L)
+})
+
+test_that("grid versions in a shared folder only move forward", {
+  dir <- withr::local_tempdir()
+  expect_null(at_grid_dir_load(dir))
+  g <- at_grid_burn()
+  at_grid_dir_save(dir, g)
+  expect_error(at_grid_dir_save(dir, g), class = "at_conflict_error")
+  g$version <- 2L
+  at_grid_dir_save(dir, g)
+  expect_identical(at_grid_dir_load(dir)$version, 2L)
+})
+
+app_event <- function(rv, payload = 1) {
+  if (!is.null(rv$project)) rv$display_ready <- TRUE
+  list(entry_id = rv$entry_id, revision = rv$revision, payload = payload)
+}
+
+test_that("the app applies a grid, records flag feedback and context reveals", {
+  sess <- at_example_session(2)
+  sess <- at_session_grid(sess, at_grid_burn())
+  sess <- at_session_context(sess, stats::setNames(c("At admission (day 0)", "Day 2 after admission"),
+                                                   sess$manifest$name))
+  withr::local_options(hyperannotatR.rater = "rater-1")
+  shiny::testServer(.app_server(sess), {
+    session$flushReact()
+    expect_s3_class(rv$grid, "annot_grid")
+    expect_true(all(c("Burn areas (ROI)", "Technical aspects") %in% names(rv$project$layers)))
+    # Free layer editing is refused while a grid is in use.
+    session$setInputs(`layers-add_layer` = app_event(rv, list(new_layer = "free")))
+    expect_false("free" %in% names(rv$project$layers))
+    # Clinical context: logged on reveal.
+    session$setInputs(`context-reveal` = 1)
+    expect_identical(at_context_log(rv$session)$rater, "rater-1")
+    # Flag: answers and note saved with the image, which is flagged.
+    session$setInputs(`session-flag` = app_event(rv))
+    session$setInputs(`session-fb_reason` = c("grade uncertain"), `session-fb_use` = "no",
+                      `session-fb_note` = "edge unclear", `session-fb_submit` = 1)
+    expect_identical(rv$session$manifest$status[1], "flagged")
+    fb <- at_feedback(rv$session)
+    expect_identical(fb$note, "edge unclear")
+    expect_identical(fb$rater, "rater-1")
+    saved <- readRDS(file.path(sess$out_dir, "_session.rds"))
+    expect_identical(nrow(at_feedback(saved)), 1L)
+    expect_identical(nrow(at_context_log(saved)), 1L)
+    expect_identical(saved$manifest$status[1], "flagged")
+    # Hiding the technical dimension is display only.
+    session$setInputs(`dimensions-shown` = "clinical")
+    expect_identical(rv$hidden_dimensions, "technical")
+  })
+})
+
+test_that("a grid saved on the Rating grid page is versioned, shared and applied", {
+  dir <- withr::local_tempdir()
+  withr::local_options(hyperannotatR.rater = "rater-2", hyperannotatR.grid_dir = dir)
+  sess <- at_example_session(2)
+  shiny::testServer(.app_server(sess), {
+    session$flushReact()
+    expect_null(rv$grid)
+    session$setInputs(`grid-template` = 1)
+    session$setInputs(`grid-label_layer_sel` = "Technical aspects", `grid-new_label` = "ink marking",
+                      `grid-new_colour` = "#123456", `grid-add_label` = 1)
+    session$setInputs(`grid-save` = 1)
+    expect_identical(rv$grid$version, 1L)
+    expect_identical(rv$grid$modified_by, "rater-2")
+    expect_true("ink marking" %in% rv$project$layers[["Technical aspects"]]$labels)
+    expect_identical(at_grid_dir_load(dir)$version, 1L)
+    session$setInputs(`grid-save` = 2)
+    expect_identical(rv$grid$version, 2L)
+    expect_identical(length(list.files(dir)), 2L)
+  })
+})

@@ -113,6 +113,23 @@ reference:
       - at_summary_table
       - at_batch_apply
       - at_batch_check_geometry
+  - title: Rating grids
+    desc: Define, version, exchange and apply the annotation scheme of a study.
+    contents:
+      - at_grid
+      - at_grid_layer
+      - at_grid_question
+      - at_grid_feedback_default
+      - at_grid_burn
+      - at_grid_table
+      - at_grid_layers
+      - at_grid_write
+      - at_grid_read
+      - at_grid_import
+      - at_grid_dir_save
+      - at_session_grid
+      - at_session_context
+      - at_feedback
   - title: Masks
     desc: Rasterise annotations and round-trip masks.
     contents:

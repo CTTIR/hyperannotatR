@@ -1,3 +1,33 @@
+# hyperannotatR (development version)
+
+* Rating grids (`at_grid()`) define the annotation scheme of a study in two
+  dimensions: clinical layers drawn as filled areas and technical layers
+  (for example areas not captured orthogonally, reflections, shadows) drawn
+  hatched with a dashed outline on top. `at_grid_burn()` is a ready grid for
+  burn depth assessment. Grids are versioned, written and read as JSON or
+  XLSX (`at_grid_write()`, `at_grid_read()`), and label sets can be imported
+  from COCO categories, Label Studio configurations and CVAT label lists
+  (`at_grid_import()`). `at_session_grid()` applies a grid to a session
+  without removing any ROI; `at_grid_dir_save()` and `at_grid_dir_load()`
+  share grid versions between app instances.
+* `at_style()` gains `pattern = "hatched"`, drawn by the canvas as diagonal
+  hatching with a dashed outline.
+* The app has a new **Rating grid** page between Dashboard and Annotate to
+  build the grid (layers, labels, colours, clinical context setting), save
+  it as a new version, download and upload it as JSON or XLSX, and import
+  labels from other tools. While a grid is in use, the Annotate page only
+  selects layers and labels and can hide a dimension; it no longer adds
+  them.
+* **Flag** opens a structured feedback form (reason, affected area,
+  confidence, use in the analysis, note). The answers are saved with the
+  image, which is marked as flagged; read them with `at_feedback()`.
+* Optional clinical context per image (`at_session_context()`), such as the
+  time of the image relative to admission, is hidden by default on the
+  Annotate page. Each reveal is recorded with rater and time
+  (`at_context_log()`). The app takes the rater's name from the option
+  `hyperannotatR.rater` and a shared grid folder from
+  `hyperannotatR.grid_dir`.
+
 # hyperannotatR 0.4.0
 
 This release collects the unreleased 0.3.1 changes below and prepares the
