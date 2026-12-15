@@ -14,7 +14,8 @@ of the image relative to admission can be revealed.}
 An \code{\link[=at_grid]{at_grid()}}.
 }
 \description{
-The default grid for burn wound images: one clinical layer of burn areas
+The default grid for burn wound images: an object-of-interest layer naming
+the body region (ICD-10 T20 to T25), one clinical layer of burn areas
 (grades 1, 2a, 2b, 3, unclear, and unburned reference skin) and one
 technical layer (areas not captured orthogonally, reflections, shadows,
 blood, ointment, dressings or instruments, hair, blur, saturation).
@@ -26,6 +27,8 @@ at_grid_table(at_grid_burn())
 Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

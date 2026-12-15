@@ -14,9 +14,10 @@ A list of \link{annot_layer} objects, usable as \code{layers} of
 \code{\link[=at_session]{at_session()}} or \code{\link[=at_annotate]{at_annotate()}}.
 }
 \description{
-Clinical layers become filled layers drawn first; technical layers become
-hatched layers with a dashed outline, drawn on top. Each layer records its
-dimension in its metadata.
+Object layers become outlines drawn first (below everything else),
+clinical layers filled layers, and technical layers hatched layers with a
+dashed outline drawn on top. Each layer records its dimension in its
+metadata.
 }
 \examples{
 vapply(at_grid_layers(at_grid_burn()), `[[`, "", "name")
@@ -26,6 +27,8 @@ Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

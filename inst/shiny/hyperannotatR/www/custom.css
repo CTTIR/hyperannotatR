@@ -200,3 +200,8 @@ a, .nav-link.active { color: var(--at-blue-2); }
 .at-tree-labels { margin: .2rem 0 .3rem 1.4rem; }
 .at-tree-labels .radio label { display: flex; align-items: center; gap: .35rem; font-weight: 400; }
 .at-tree-labels .radio input { margin: 0; }
+.at-context-item { margin: .3rem 0; }
+.at-context-label { font-size: .85rem; opacity: .8; }
+.at-context-config td { vertical-align: middle; }
+.at-context-config .form-group { margin-bottom: 0; }
+.at-grid-layer.at-grid-object { border-width: 2px; }

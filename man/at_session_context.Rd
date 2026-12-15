@@ -9,29 +9,39 @@ at_session_context(session, context)
 \arguments{
 \item{session}{An \link{annot_session}.}
 
-\item{context}{A named character vector: names are image names (as in the
-session manifest's \code{name} column, e.g. the file name without extension)
-and values the text to show. Omit to read the stored context.}
+\item{context}{Either a named character vector (one item; names are
+image names as in the session manifest's \code{name} column, values the text
+to show), or a named list of such vectors, one per item, named by the
+item's id (for example \code{list(time = ..., outcome = ...)}). Labels,
+order and confirmation of the items are set in the grid
+(\code{\link[=at_grid_context_item]{at_grid_context_item()}}). Omit to read the stored context.}
 }
 \value{
-The session (or the stored named character vector).
+The session (or the stored named list of items).
 }
 \description{
-Attach optional clinical context, such as the time of an image relative
-to admission, to the images of a session. Raters see it only when the
-session's grid allows it and they reveal it; each reveal is logged.
+Attach optional clinical context to the images of a session, such as the
+time of an image relative to admission or the outcome. Each item has its
+own button in the app, is hidden by default, and every reveal is recorded
+with rater, item and time (\code{\link[=at_context_log]{at_context_log()}}). Raters see context only
+when the session's grid allows it.
 }
 \examples{
 sess <- at_session(at_example_path("cube"))
-sess <- at_session_context(sess, stats::setNames("Day 2 after admission",
-                                                  sess$manifest$name))
-at_session_context(sess)
+img <- sess$manifest$name
+sess <- at_session_context(sess, list(
+  time = stats::setNames("Day 2", img),
+  outcome = stats::setNames("grade 2b", img)
+))
+names(at_session_context(sess))
 }
 \seealso{
 Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

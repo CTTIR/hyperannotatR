@@ -16,7 +16,8 @@ at_context_log(session)
 A tibble. For feedback: \code{entry_id}, \code{image}, \code{rater},
 \code{recorded_at} (ISO 8601, UTC), \code{grid_version}, \code{answers} (JSON object of
 question id to chosen options) and \code{note}. For the context log:
-\code{entry_id}, \code{image}, \code{rater}, \code{revealed_at}.
+\code{entry_id}, \code{image}, \code{rater}, \code{item} (the context item revealed),
+\code{revealed_at}.
 }
 \description{
 \code{at_feedback()} returns the structured feedback raters saved when flagging
@@ -31,6 +32,8 @@ at_context_log(sess)
 Other grids:
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

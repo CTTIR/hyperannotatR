@@ -11,7 +11,8 @@ at_grid_table(grid)
 }
 \value{
 A tibble with one row per label: \code{layer}, \code{layer_kind}, \code{within},
-\code{label}, \code{code}, \code{colour}, \code{style} (\code{"filled"} or \code{"hatched"}) and \code{order}.
+\code{label}, \code{code}, \code{colour}, \code{style} (\code{"filled"}, \code{"hatched"} or
+\code{"outline"}) and \code{order}.
 }
 \description{
 A rating grid as a table
@@ -24,6 +25,8 @@ Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

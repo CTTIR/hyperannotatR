@@ -75,7 +75,13 @@ mod_grid_ui <- function(id) {
       shiny::div(class = "at-add-row",
         shiny::textInput(ns("new_layer"), "Layer name", placeholder = "e.g. Technical aspects"),
         shiny::selectInput(ns("new_kind"), "Dimension",
-                           choices = c("clinical (filled)" = "clinical", "technical (hatched)" = "technical")),
+                           choices = c("clinical (filled)" = "clinical", "technical (hatched)" = "technical",
+                                       "object of interest (outline)" = "object")),
+        shiny::selectInput(ns("new_catalogue"), "Labels from catalogue",
+                           choices = c("none (add labels below)" = "",
+                                       stats::setNames(names(.grid_catalogues),
+                                                       vapply(.grid_catalogues, `[[`, "", "title")))),
+        shiny::selectInput(ns("new_lang"), "Catalogue language", choices = c(English = "en", Deutsch = "de")),
         shiny::actionButton(ns("add_layer"), "+ Layer")),
       shiny::h5("Add label"),
       shiny::div(class = "at-add-row",
@@ -88,8 +94,10 @@ mod_grid_ui <- function(id) {
                             onchange = sprintf("Shiny.setInputValue('%s', this.value)", ns("new_colour")))),
         shiny::actionButton(ns("add_label"), "+ Label")),
       shiny::hr(),
+      shiny::h5("Clinical context"),
       shiny::checkboxInput(ns("context_enabled"), "Raters may reveal clinical context per image (logged)"),
       shiny::textInput(ns("context_title"), "Clinical context heading"),
+      shiny::uiOutput(ns("context_items")),
       shiny::div(class = "at-add-row",
         shiny::actionButton(ns("save"), "Save as new version", class = "btn-primary"),
         shiny::actionButton(ns("discard"), "Discard changes"),
@@ -176,7 +184,8 @@ mod_grid_server <- function(id, rv) {
           shiny::div(class = "at-grid-layer-head",
             shiny::strong(l$name), " ",
             shiny::span(class = "badge bg-light text-dark",
-                        if (l$kind == "technical") "technical \u00b7 hatched" else "clinical \u00b7 filled"),
+                        switch(l$kind, technical = "technical \u00b7 hatched",
+                               object = "object of interest \u00b7 outline", "clinical \u00b7 filled")),
             shiny::tags$button(type = "button", class = "btn btn-link btn-sm",
               onclick = sprintf("Shiny.setInputValue('%s', %d, {priority: 'event'})", session$ns("move_up"), i),
               title = "Move up", `aria-label` = paste("Move layer up:", l$name), "\u2191"),
@@ -193,6 +202,54 @@ mod_grid_server <- function(id, rv) {
       shiny::selectInput(session$ns("label_layer_sel"), "Layer", choices = names(draft()$layers),
                          selected = shiny::isolate(input$label_layer_sel))
     })
+    # Context items: those configured in the draft plus those with data in
+    # this session. Each gets a "show" switch, a label and a confirmation flag.
+    ctx_ids <- shiny::reactive({
+      conf <- vapply(draft()$context$items %||% list(), `[[`, "", "id")
+      data <- names(rv$session$meta$context %||% list())
+      if (is.character(rv$session$meta$context)) data <- "context"
+      unique(c(conf, data))
+    })
+    output$context_items <- shiny::renderUI({
+      ids <- ctx_ids()
+      if (!length(ids)) {
+        return(shiny::div(class = "at-progress", role = "note",
+                          "This session has no clinical context data."))
+      }
+      items <- draft()$context$items %||% list()
+      conf <- stats::setNames(items, vapply(items, `[[`, "", "id"))
+      shiny::tags$table(class = "table table-sm at-context-config",
+        shiny::tags$thead(shiny::tags$tr(shiny::tags$th("Offer"), shiny::tags$th("Item"),
+          shiny::tags$th("Button label"), shiny::tags$th("Confirm before showing"))),
+        shiny::tags$tbody(lapply(seq_along(ids), function(k) {
+          id <- ids[k]; it <- conf[[id]]
+          shiny::tags$tr(
+            shiny::tags$td(shiny::checkboxInput(session$ns(paste0("ctx_on_", k)), NULL,
+                                                value = !is.null(it) || !length(items))),
+            shiny::tags$td(shiny::code(id)),
+            shiny::tags$td(shiny::textInput(session$ns(paste0("ctx_label_", k)), NULL,
+                                            value = it$label %||% id)),
+            shiny::tags$td(shiny::checkboxInput(session$ns(paste0("ctx_confirm_", k)), NULL,
+                                                value = isTRUE(it$confirm))))
+        })))
+    })
+    # The draft with the context items as currently set in the table.
+    with_context <- function(g = draft()) {
+      ids <- shiny::isolate(ctx_ids())
+      if (!length(ids)) return(g)
+      items <- list()
+      for (k in seq_along(ids)) {
+        on <- shiny::isolate(input[[paste0("ctx_on_", k)]])
+        if (is.null(on)) return(g)
+        if (isTRUE(on)) {
+          items[[length(items) + 1L]] <- at_grid_context_item(
+            ids[k], shiny::isolate(input[[paste0("ctx_label_", k)]]) %||% ids[k],
+            isTRUE(shiny::isolate(input[[paste0("ctx_confirm_", k)]])))
+        }
+      }
+      g$context$items <- items
+      g
+    }
     output$feedback <- shiny::renderUI({
       fb <- draft()$feedback
       shiny::tags$ol(lapply(fb, function(q) shiny::tags$li(
@@ -211,7 +268,7 @@ mod_grid_server <- function(id, rv) {
     rebuild <- function(layers, g = draft()) {
       tryCatch(set_draft(at_grid(layers, name = g$name, version = g$version, feedback = g$feedback,
                                  context_enabled = isTRUE(g$context$enabled), context_title = g$context$title,
-                                 modified_by = g$modified_by, modified_at = g$modified_at)),
+                                 context_items = g$context$items %||% list(), modified_by = g$modified_by, modified_at = g$modified_at)),
                error = function(e) shiny::showNotification(.app_error_text(e), type = "error"))
     }
     shiny::observeEvent(input$add_layer, {
@@ -222,7 +279,12 @@ mod_grid_server <- function(id, rv) {
         shiny::showNotification("A layer of that name exists.", type = "warning")
         return()
       }
-      rebuild(c(unname(draft()$layers), list(at_grid_layer(nm, kind = input$new_kind %||% "clinical"))))
+      cat <- input$new_catalogue %||% ""
+      labs <- if (nzchar(cat)) at_grid_catalogue(cat, lang = input$new_lang %||% "en") else character()
+      layer <- at_grid_layer(nm, labs, kind = input$new_kind %||% "clinical")
+      # Object layers come first, as the region the other layers lie in.
+      layers <- unname(draft()$layers)
+      rebuild(if (identical(layer$kind, "object")) c(list(layer), layers) else c(layers, list(layer)))
       shiny::updateTextInput(session, "new_layer", value = "")
     })
     shiny::observeEvent(input$add_label, {
@@ -274,7 +336,8 @@ mod_grid_server <- function(id, rv) {
       en <- isTRUE(input$context_enabled); ti <- input$context_title %||% g$context$title
       if (!nzchar(ti)) ti <- g$context$title
       if (identical(en, isTRUE(g$context$enabled)) && identical(ti, g$context$title)) return()
-      g$context <- list(enabled = en, title = ti)
+      g$context$enabled <- en
+      g$context$title <- ti
       draft(g); dirty(TRUE)
     }, ignoreInit = TRUE)
     shiny::observeEvent(input$discard, {
@@ -291,7 +354,7 @@ mod_grid_server <- function(id, rv) {
     })
     shiny::observeEvent(input$save, {
       shiny::req(guard())
-      g <- draft()
+      g <- with_context()
       dir <- .app_grid_dir()
       newest <- if (!is.null(dir)) tryCatch(at_grid_dir_load(dir), error = function(e) NULL) else NULL
       base <- max(rv$grid$version %||% 0L, newest$version %||% 0L)
@@ -320,10 +383,10 @@ mod_grid_server <- function(id, rv) {
     stem <- function() sprintf("rating-grid-v%d", draft()$version)
     output$dl_json <- shiny::downloadHandler(
       filename = function() paste0(stem(), ".json"),
-      content = function(file) at_grid_write(draft(), file, format = "json"))
+      content = function(file) at_grid_write(with_context(), file, format = "json"))
     output$dl_xlsx <- shiny::downloadHandler(
       filename = function() paste0(stem(), ".xlsx"),
-      content = function(file) at_grid_write(draft(), file, format = "xlsx"))
+      content = function(file) at_grid_write(with_context(), file, format = "xlsx"))
 
     shiny::observeEvent(input$upload, {
       shiny::req(guard())
@@ -407,8 +470,9 @@ mod_dimensions_server <- function(id, rv) {
       kinds <- unique(vapply(rv$grid$layers, `[[`, "", "kind"))
       if (!length(kinds)) return(NULL)
       shiny::checkboxGroupInput(session$ns("shown"), "Show",
-        choices = stats::setNames(kinds, ifelse(kinds == "technical", "technical aspects (hatched)",
-                                                "clinical findings (filled)")),
+        choices = stats::setNames(kinds, unname(c(object = "object of interest (outline)",
+                                                  clinical = "clinical findings (filled)",
+                                                  technical = "technical aspects (hatched)")[kinds])),
         selected = setdiff(kinds, shiny::isolate(rv$hidden_dimensions)), inline = TRUE)
     })
     shiny::observeEvent(input$mode, {
@@ -431,41 +495,76 @@ mod_context_ui <- function(id) {
 mod_context_server <- function(id, rv) {
   shiny::moduleServer(id, function(input, output, session) {
     .state_init(rv)
-    shown <- shiny::reactiveVal(NULL)
-    shiny::observeEvent(rv$entry_id, shown(NULL), ignoreNULL = FALSE)
-    text <- shiny::reactive({
-      g <- rv$grid
-      if (is.null(g) || !isTRUE(g$context$enabled)) return(NULL)
-      .session_context_for(rv$session, rv$cursor)
-    })
+    # Items revealed on the current image (reset when the image changes).
+    shown <- shiny::reactiveVal(character())
+    pending <- shiny::reactiveVal(NULL)
+    shiny::observeEvent(rv$entry_id, shown(character()), ignoreNULL = FALSE)
+    offered <- shiny::reactive(.context_offered(rv$session, rv$cursor, rv$grid))
     output$panel <- shiny::renderUI({
       g <- rv$grid
       shiny::req(g, isTRUE(g$context$enabled))
-      txt <- text()
-      open <- identical(shown(), rv$entry_id)
+      items <- offered()
+      open <- shown()
+      btn <- function(input_id, id, text, cls) shiny::tags$button(
+        type = "button", class = paste("btn btn-sm", cls),
+        onclick = sprintf("Shiny.setInputValue('%s', '%s', {priority: 'event'})",
+                          session$ns(input_id), id), text)
       shiny::div(class = "at-context",
         shiny::h5(g$context$title),
-        if (is.null(txt)) shiny::div(class = "at-progress", "No clinical context for this image.")
-        else if (open) shiny::tagList(
-          shiny::div(class = "at-context-text", txt),
-          shiny::div(class = "at-progress", role = "note", "Your reveal of this information was recorded."),
-          shiny::actionButton(session$ns("hide"), "Hide", class = "btn-sm"))
+        if (!length(items)) shiny::div(class = "at-progress", "No clinical context for this image.")
         else shiny::tagList(
           shiny::div(class = "at-progress", role = "note",
-                     "Hidden by default. Revealing it is recorded with your name and the time."),
-          shiny::actionButton(session$ns("reveal"), "Show clinical context", class = "btn-sm")))
+                     "Hidden by default. Each item you reveal is recorded with your name and the time."),
+          lapply(items, function(it) {
+            if (it$id %in% open) {
+              shiny::div(class = "at-context-item",
+                shiny::div(class = "at-context-label", it$label),
+                shiny::div(class = "at-context-text", it$text),
+                btn("hide", it$id, "Hide", "btn-outline-secondary"))
+            } else {
+              shiny::div(class = "at-context-item",
+                btn("reveal", it$id, paste("Show", it$label),
+                    if (it$confirm) "btn-outline-danger" else "btn-outline-primary"),
+                if (it$confirm) shiny::span(class = "at-progress", " (asks for confirmation)"))
+            }
+          })))
     })
-    shiny::observeEvent(input$reveal, {
-      shiny::req(rv$entry_id, text())
+    do_reveal <- function(id) {
+      items <- offered()
+      it <- Filter(function(x) identical(x$id, id), items)
+      shiny::req(length(it) == 1L, rv$entry_id)
       if (!isTRUE(rv$read_only)) {
-        log <- .session_log_context(rv$session, rv$cursor, rater = .app_rater())
+        log <- .session_log_context(rv$session, rv$cursor, rater = .app_rater(), item = id)
         .app_set_meta(rv, "context_log", log$meta$context_log)
         rv$dirty[[rv$entry_id]] <- TRUE
         if (isTRUE(rv$session$autosave) && is.function(rv$save_callback)) .state_save(rv)
       }
-      shown(rv$entry_id)
+      shown(union(shown(), id))
+    }
+    shiny::observeEvent(input$reveal, {
+      it <- Filter(function(x) identical(x$id, input$reveal), offered())
+      shiny::req(length(it) == 1L)
+      if (isTRUE(it[[1]]$confirm)) {
+        pending(list(id = it[[1]]$id, entry = rv$entry_id))
+        shiny::showModal(shiny::modalDialog(
+          title = paste("Show", it[[1]]$label, "?"),
+          shiny::p("This information may unblind you for this image. Showing it is recorded",
+                   "with your name and the time, and cannot be undone."),
+          footer = shiny::tagList(shiny::modalButton("Cancel"),
+            shiny::actionButton(session$ns("confirm"), paste("Show", it[[1]]$label),
+                                class = "btn-danger"))))
+      } else {
+        do_reveal(it[[1]]$id)
+      }
     })
-    shiny::observeEvent(input$hide, shown(NULL))
+    shiny::observeEvent(input$confirm, {
+      p <- pending()
+      shiny::removeModal()
+      pending(NULL)
+      shiny::req(p, identical(p$entry, rv$entry_id))
+      do_reveal(p$id)
+    })
+    shiny::observeEvent(input$hide, shown(setdiff(shown(), input$hide)))
   })
 }
 

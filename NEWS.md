@@ -10,6 +10,18 @@
   (`at_grid_import()`). `at_session_grid()` applies a grid to a session
   without removing any ROI; `at_grid_dir_save()` and `at_grid_dir_load()`
   share grid versions between app instances.
+* Grid layers come in three kinds: the object of interest (drawn as an
+  outline below the rest, for example the body region), clinical findings
+  and technical aspects. `at_grid_catalogue()` provides standard labels for
+  body regions: ICD-10 burns by region (T20 to T25) and the AO/OTA bones and
+  regions 1 to 9, in English or German; the Rating grid page can fill a new
+  layer from them. `at_grid_burn()` starts with such an object layer.
+* Clinical context can hold several items per image (for example the time
+  after admission and the outcome). Which items raters may reveal, their
+  labels and whether a reveal needs confirmation (for unblinding
+  information) are set in the grid (`at_grid_context_item()`) and on the
+  Rating grid page; each reveal is recorded with rater, item and time.
+* Flag feedback can carry attachments.
 * `at_style()` gains `pattern = "hatched"`, drawn by the canvas as diagonal
   hatching with a dashed outline.
 * The app has a new **Rating grid** page between Dashboard and Annotate to

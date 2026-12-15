@@ -5,13 +5,16 @@
 # context setting. Grids are versioned and travel as JSON or XLSX; label sets
 # from COCO, Label Studio and CVAT can be imported.
 
-.grid_kinds <- c("clinical", "technical")
+.grid_kinds <- c("object", "clinical", "technical")
 .grid_schema_id <- "hyperannotatR-grid-v1"
 
 # Colours for technical labels: hues that differ in lightness, drawn hatched.
 .grid_technical_palette <- c("#0072B2", "#56B4E9", "#009E73", "#CC79A7",
                              "#5E3C99", "#1B7F79", "#666666", "#B2577A",
                              "#3D7A2E", "#2C5F8A")
+# Colours for object-of-interest labels (drawn as outlines).
+.grid_object_palette <- c("#1F4E79", "#2E75B6", "#7030A0", "#00788A", "#385723", "#7F6000",
+                          "#C00000", "#404040", "#8E5B00")
 # Colours for clinical labels without a colour: a light-to-dark ramp.
 .grid_clinical_palette <- c("#F2D7B6", "#E0B48F", "#C98E6E", "#A96B57",
                             "#7E4A44", "#56303A")
@@ -20,8 +23,10 @@
 #'
 #' @param name Single string; the layer name, unique within the grid.
 #' @param labels Character vector of label names (the layer's vocabulary).
-#' @param kind `"clinical"` (drawn as filled areas) or `"technical"` (drawn
-#'   hatched with a dashed outline, on top of clinical layers).
+#' @param kind `"clinical"` (drawn as filled areas), `"technical"` (drawn
+#'   hatched with a dashed outline, on top of clinical layers) or `"object"`
+#'   (the object of interest, such as the body region, drawn as an outline
+#'   below the others; see [at_grid_catalogue()] for standard labels).
 #' @param colours `NULL`, or a character vector of colours, one per label or
 #'   named by label. Missing colours are filled from a palette for the kind.
 #' @param within `NULL`, or a single string `"layer > label"` naming the region
@@ -35,7 +40,7 @@
 #' @examples
 #' at_grid_layer("Technical aspects", c("specular reflection", "shadow"),
 #'               kind = "technical")
-at_grid_layer <- function(name, labels = character(), kind = c("clinical", "technical"),
+at_grid_layer <- function(name, labels = character(), kind = c("clinical", "technical", "object"),
                           colours = NULL, within = NULL, call = rlang::caller_env()) {
   .check_string(name, call = call)
   name <- trimws(name)
@@ -72,7 +77,8 @@ at_grid_layer <- function(name, labels = character(), kind = c("clinical", "tech
       if (n > 0L) out[seq_len(n)] <- colours[seq_len(n)]
     }
   }
-  pal <- if (identical(kind, "technical")) .grid_technical_palette else .grid_clinical_palette
+  pal <- switch(kind, technical = .grid_technical_palette, object = .grid_object_palette,
+                .grid_clinical_palette)
   miss <- which(is.na(out) | !nzchar(out))
   if (length(miss)) out[miss] <- pal[((miss - 1L) %% length(pal)) + 1L]
   vapply(names(out), function(l) .grid_hex(out[[l]], call = call), character(1))
@@ -116,6 +122,33 @@ at_grid_question <- function(id, text, options, multiple = FALSE,
             class = "annot_grid_question")
 }
 
+#' Define a clinical context item
+#'
+#' One kind of clinical context raters may reveal per image, such as the time
+#' after admission or the outcome. Each item gets its own button in the app;
+#' every reveal is recorded with rater, item and time.
+#'
+#' @param id Single string; the item's key in the session's context data
+#'   (see [at_session_context()]).
+#' @param label The button and heading text; defaults to `id`.
+#' @param confirm Logical; whether the rater must confirm before the item is
+#'   shown (for information that unblinds, such as the outcome).
+#' @param call The calling environment, for error reporting.
+#' @return A list of class `annot_grid_context_item`.
+#' @family grids
+#' @export
+#' @examples
+#' at_grid_context_item("outcome", "Outcome (unblinds)", confirm = TRUE)
+at_grid_context_item <- function(id, label = id, confirm = FALSE, call = rlang::caller_env()) {
+  .check_string(id, call = call)
+  if (!nzchar(id)) .check_abort("{.arg id} must not be empty.", call = call)
+  .check_string(label, call = call)
+  if (!nzchar(trimws(label))) label <- id
+  .check_flag(confirm, call = call)
+  structure(list(id = id, label = trimws(label), confirm = confirm),
+            class = "annot_grid_context_item")
+}
+
 #' The default feedback questionnaire
 #'
 #' @return A list of [at_grid_question()] objects: reason (several allowed),
@@ -151,6 +184,10 @@ at_grid_feedback_default <- function() {
 #' @param context_enabled Logical; whether raters may reveal clinical context
 #'   per image (collapsed by default; each reveal is logged).
 #' @param context_title Heading of the clinical context panel.
+#' @param context_items A list of [at_grid_context_item()] objects: which
+#'   context items are offered, in which order, with which labels, and which
+#'   need a confirmation. When empty, every item in the session's context
+#'   data is offered under its own name, without confirmation.
 #' @param modified_by,modified_at Who saved this version and when (string and
 #'   POSIXct or ISO 8601 string); `NULL` when unknown.
 #' @param call The calling environment, for error reporting.
@@ -166,7 +203,7 @@ at_grid_feedback_default <- function() {
 #' g
 at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
                     feedback = at_grid_feedback_default(), context_enabled = FALSE,
-                    context_title = "Clinical context", modified_by = NULL,
+                    context_title = "Clinical context", context_items = list(), modified_by = NULL,
                     modified_at = NULL, call = rlang::caller_env()) {
   if (inherits(layers, "annot_grid_layer")) layers <- list(layers)
   if (!is.list(layers) || !all(vapply(layers, inherits, logical(1), "annot_grid_layer"))) {
@@ -188,11 +225,20 @@ at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
   if (anyDuplicated(ids)) .check_abort("Feedback question ids must be unique.", call = call)
   .check_flag(context_enabled, call = call)
   .check_string(context_title, call = call)
+  if (inherits(context_items, "annot_grid_context_item")) context_items <- list(context_items)
+  if (!is.list(context_items) ||
+      !all(vapply(context_items, inherits, logical(1), "annot_grid_context_item"))) {
+    .check_abort("{.arg context_items} must be a list of {.fn at_grid_context_item} objects.", call = call)
+  }
+  if (anyDuplicated(vapply(context_items, `[[`, "", "id"))) {
+    .check_abort("Context item ids must be unique.", call = call)
+  }
   .check_string(modified_by, allow_null = TRUE, call = call)
   structure(
     list(schema = .grid_schema_id, name = name, version = as.integer(version),
          layers = stats::setNames(layers, nms), feedback = stats::setNames(feedback, ids),
-         context = list(enabled = context_enabled, title = context_title),
+         context = list(enabled = context_enabled, title = context_title,
+                        items = unname(context_items)),
          modified_by = modified_by, modified_at = .grid_time(modified_at)),
     class = "annot_grid"
   )
@@ -210,7 +256,8 @@ at_grid <- function(layers = list(), name = "Rating grid", version = 1L,
 
 #' A rating grid for burn depth assessment
 #'
-#' The default grid for burn wound images: one clinical layer of burn areas
+#' The default grid for burn wound images: an object-of-interest layer naming
+#' the body region (ICD-10 T20 to T25), one clinical layer of burn areas
 #' (grades 1, 2a, 2b, 3, unclear, and unburned reference skin) and one
 #' technical layer (areas not captured orthogonally, reflections, shadows,
 #' blood, ointment, dressings or instruments, hair, blur, saturation).
@@ -226,6 +273,8 @@ at_grid_burn <- function(context_enabled = TRUE) {
   at_grid(
     name = "Burn depth",
     layers = list(
+      at_grid_layer("Object of interest", kind = "object",
+                    labels = at_grid_catalogue("icd10_burn_regions")),
       at_grid_layer("Burn areas (ROI)", kind = "clinical",
                     labels = c("grade 1", "grade 2a", "grade 2b", "grade 3",
                                "grade unclear", "unburned reference skin"),
@@ -265,11 +314,14 @@ print.annot_grid <- function(x, ...) {
   gsub("^_+|_+$", "", x)
 }
 
+.grid_kind_style <- function(kind) switch(kind, technical = "hatched", object = "outline", "filled")
+
 #' A rating grid as a table
 #'
 #' @param grid An [at_grid()].
 #' @return A tibble with one row per label: `layer`, `layer_kind`, `within`,
-#'   `label`, `code`, `colour`, `style` (`"filled"` or `"hatched"`) and `order`.
+#'   `label`, `code`, `colour`, `style` (`"filled"`, `"hatched"` or
+#'   `"outline"`) and `order`.
 #' @family grids
 #' @export
 #' @examples
@@ -280,12 +332,12 @@ at_grid_table <- function(grid) {
     if (!length(l$labels)) {
       return(tibble::tibble(layer = l$name, layer_kind = l$kind, within = l$within %||% NA_character_,
                             label = NA_character_, code = NA_character_, colour = NA_character_,
-                            style = if (l$kind == "technical") "hatched" else "filled",
+                            style = .grid_kind_style(l$kind),
                             order = NA_integer_))
     }
     tibble::tibble(layer = l$name, layer_kind = l$kind, within = l$within %||% NA_character_,
                    label = l$labels, code = .grid_code(l$labels), colour = unname(l$colours),
-                   style = if (l$kind == "technical") "hatched" else "filled",
+                   style = .grid_kind_style(l$kind),
                    order = seq_along(l$labels))
   })
   if (!length(rows)) {
@@ -298,9 +350,10 @@ at_grid_table <- function(grid) {
 
 #' Turn a rating grid into annotation layers
 #'
-#' Clinical layers become filled layers drawn first; technical layers become
-#' hatched layers with a dashed outline, drawn on top. Each layer records its
-#' dimension in its metadata.
+#' Object layers become outlines drawn first (below everything else),
+#' clinical layers filled layers, and technical layers hatched layers with a
+#' dashed outline drawn on top. Each layer records its dimension in its
+#' metadata.
 #'
 #' @param grid An [at_grid()].
 #' @return A list of [annot_layer] objects, usable as `layers` of
@@ -313,9 +366,12 @@ at_grid_layers <- function(grid) {
   .check_grid(grid)
   lapply(unname(grid$layers), function(l) {
     tech <- identical(l$kind, "technical")
+    obj <- identical(l$kind, "object")
     at_layer(l$name, labels = l$labels,
-             style = at_style(colour = l$colours, fill_alpha = if (tech) 0.35 else 0.4,
-                              stroke_width = 2, z = if (tech) 2L else 1L,
+             style = at_style(colour = l$colours,
+                              fill_alpha = if (obj) 0.06 else if (tech) 0.35 else 0.4,
+                              stroke_width = if (obj) 3 else 2,
+                              z = if (obj) 0L else if (tech) 2L else 1L,
                               pattern = if (tech) "hatched" else "solid"),
              dimension = l$kind, within = l$within)
   })
@@ -327,7 +383,9 @@ at_grid_layers <- function(grid) {
   list(
     schema = .grid_schema_id, name = grid$name, version = grid$version,
     modified_by = grid$modified_by, modified_at = grid$modified_at,
-    context = list(enabled = isTRUE(grid$context$enabled), title = grid$context$title),
+    context = list(enabled = isTRUE(grid$context$enabled), title = grid$context$title,
+                   items = lapply(grid$context$items %||% list(), function(it) list(
+                     id = it$id, label = it$label, confirm = isTRUE(it$confirm)))),
     layers = lapply(unname(grid$layers), function(l) list(
       name = l$name, kind = l$kind, within = l$within,
       labels = lapply(seq_along(l$labels), function(i) list(
@@ -359,6 +417,8 @@ at_grid_layers <- function(grid) {
   at_grid(layers, name = x$name %||% "Rating grid", version = x$version %||% 1L,
           feedback = feedback, context_enabled = isTRUE(x$context$enabled),
           context_title = x$context$title %||% "Clinical context",
+          context_items = lapply(x$context$items %||% list(), function(it)
+            at_grid_context_item(it$id, it$label %||% it$id, isTRUE(it$confirm), call = call)),
           modified_by = x$modified_by, modified_at = x$modified_at, call = call)
 }
 
@@ -380,8 +440,9 @@ at_grid_layers <- function(grid) {
 #' @param format `NULL`, `"json"` or `"xlsx"`.
 #' @param call The calling environment, for error reporting.
 #' @return `path`, invisibly.
-#' @details The XLSX file has three sheets: `labels` (one row per label, as
-#'   [at_grid_table()]), `feedback` (one row per answer option) and `grid`
+#' @details The XLSX file has four sheets: `labels` (one row per label, as
+#'   [at_grid_table()]), `feedback` (one row per answer option), `context`
+#'   (one row per clinical context item) and `grid`
 #'   (name, version, clinical context and provenance). It can be edited in a
 #'   spreadsheet and read back with [at_grid_read()]. XLSX needs the
 #'   `openxlsx` package.
@@ -414,8 +475,12 @@ at_grid_write <- function(grid, path, format = NULL, call = rlang::caller_env())
             "modified_by", "modified_at"),
     value = c(.grid_schema_id, grid$name, grid$version, isTRUE(grid$context$enabled),
               grid$context$title, grid$modified_by %||% "", grid$modified_at %||% ""))
+  items <- grid$context$items %||% list()
+  ctx <- data.frame(id = vapply(items, `[[`, "", "id"), label = vapply(items, `[[`, "", "label"),
+                    confirm = vapply(items, function(it) isTRUE(it$confirm), logical(1)),
+                    order = seq_along(items))
   wb <- openxlsx::createWorkbook()
-  for (sh in list(list("labels", tab), list("feedback", fb), list("grid", meta))) {
+  for (sh in list(list("labels", tab), list("feedback", fb), list("context", ctx), list("grid", meta))) {
     openxlsx::addWorksheet(wb, sh[[1]])
     openxlsx::writeData(wb, sh[[1]], sh[[2]])
     openxlsx::freezePane(wb, sh[[1]], firstRow = TRUE)
@@ -485,9 +550,20 @@ at_grid_read <- function(path, format = NULL, call = rlang::caller_env()) {
       })
     }
   }
+  items <- list()
+  if ("context" %in% sheets) {
+    ctx <- openxlsx::read.xlsx(path, sheet = "context")
+    if (!is.null(ctx) && nrow(ctx)) {
+      if (!"order" %in% names(ctx)) ctx$order <- seq_len(nrow(ctx))
+      ctx <- ctx[order(ctx$order), , drop = FALSE]
+      items <- lapply(seq_len(nrow(ctx)), function(k) at_grid_context_item(
+        as.character(ctx$id[k]), as.character(ctx$label[k] %||% ctx$id[k]),
+        isTRUE(as.logical(ctx$confirm[k])), call = call))
+    }
+  }
   at_grid(layers, name = mv("name", "Rating grid"), version = as.integer(mv("version", 1L)),
           feedback = feedback, context_enabled = isTRUE(as.logical(mv("context_enabled", FALSE))),
-          context_title = mv("context_title", "Clinical context"),
+          context_title = mv("context_title", "Clinical context"), context_items = items,
           modified_by = mv("modified_by"), modified_at = mv("modified_at"), call = call)
 }
 
@@ -660,40 +736,75 @@ at_session_grid <- function(session, grid) {
 
 #' Clinical context for the images of a session
 #'
-#' Attach optional clinical context, such as the time of an image relative
-#' to admission, to the images of a session. Raters see it only when the
-#' session's grid allows it and they reveal it; each reveal is logged.
+#' Attach optional clinical context to the images of a session, such as the
+#' time of an image relative to admission or the outcome. Each item has its
+#' own button in the app, is hidden by default, and every reveal is recorded
+#' with rater, item and time ([at_context_log()]). Raters see context only
+#' when the session's grid allows it.
 #'
 #' @param session An [annot_session].
-#' @param context A named character vector: names are image names (as in the
-#'   session manifest's `name` column, e.g. the file name without extension)
-#'   and values the text to show. Omit to read the stored context.
-#' @return The session (or the stored named character vector).
+#' @param context Either a named character vector (one item; names are
+#'   image names as in the session manifest's `name` column, values the text
+#'   to show), or a named list of such vectors, one per item, named by the
+#'   item's id (for example `list(time = ..., outcome = ...)`). Labels,
+#'   order and confirmation of the items are set in the grid
+#'   ([at_grid_context_item()]). Omit to read the stored context.
+#' @return The session (or the stored named list of items).
 #' @family grids
 #' @export
 #' @examples
 #' sess <- at_session(at_example_path("cube"))
-#' sess <- at_session_context(sess, stats::setNames("Day 2 after admission",
-#'                                                   sess$manifest$name))
-#' at_session_context(sess)
+#' img <- sess$manifest$name
+#' sess <- at_session_context(sess, list(
+#'   time = stats::setNames("Day 2", img),
+#'   outcome = stats::setNames("grade 2b", img)
+#' ))
+#' names(at_session_context(sess))
 at_session_context <- function(session, context) {
   .check_session(session)
-  if (missing(context)) return(session$meta$context %||% character())
-  if (!is.character(context) || is.null(names(context))) {
-    .check_abort("{.arg context} must be a named character vector.", call = rlang::current_env())
+  if (missing(context)) return(session$meta$context %||% list())
+  call <- rlang::current_env()
+  if (is.character(context)) context <- list(context = context)
+  ok <- is.list(context) && length(context) > 0L && !is.null(names(context)) &&
+    all(nzchar(names(context))) && !anyDuplicated(names(context)) &&
+    all(vapply(context, function(x) is.character(x) && !is.null(names(x)), logical(1)))
+  if (!ok) {
+    .check_abort("{.arg context} must be a named character vector or a named list of them.",
+                 call = call)
   }
   session$meta$context <- context
   session
 }
 
+# The context items offered for queue entry i under `grid`: a list of
+# list(id, label, confirm, text). Items configured in the grid come in its
+# order; without configured items every item with data is offered.
+.context_offered <- function(session, i, grid) {
+  if (is.null(grid) || !isTRUE(grid$context$enabled)) return(list())
+  data <- .session_context_for(session, i)
+  items <- grid$context$items %||% list()
+  if (!length(items)) items <- lapply(names(data), at_grid_context_item)
+  out <- lapply(items, function(it) {
+    if (!it$id %in% names(data)) return(NULL)
+    list(id = it$id, label = it$label, confirm = isTRUE(it$confirm), text = unname(data[[it$id]]))
+  })
+  Filter(Negate(is.null), out)
+}
+
+# The context items available for queue entry i: a named character vector
+# (item label -> text), possibly empty. A single unnamed item from older
+# sessions is labelled "context".
 .session_context_for <- function(session, i) {
   ctx <- session$meta$context
-  if (!length(ctx)) return(NULL)
+  if (!length(ctx)) return(character())
+  if (is.character(ctx)) ctx <- list(context = ctx)
   m <- session$manifest
-  for (key in c(m$name[i], m$entry_id[i], basename(m$path[i]))) {
-    if (!is.na(key) && key %in% names(ctx)) return(unname(ctx[[key]]))
-  }
-  NULL
+  keys <- c(m$name[i], m$entry_id[i], basename(m$path[i]))
+  out <- vapply(ctx, function(item) {
+    hit <- intersect(keys[!is.na(keys)], names(item))
+    if (length(hit)) unname(item[[hit[1]]]) else NA_character_
+  }, character(1))
+  out[!is.na(out)]
 }
 
 .empty_feedback <- function() {
@@ -704,7 +815,7 @@ at_session_context <- function(session, context) {
 
 .empty_context_log <- function() {
   tibble::tibble(entry_id = character(), image = character(), rater = character(),
-                 revealed_at = character())
+                 item = character(), revealed_at = character())
 }
 
 #' Feedback and clinical context reveals recorded in a session
@@ -716,7 +827,8 @@ at_session_context <- function(session, context) {
 #' @return A tibble. For feedback: `entry_id`, `image`, `rater`,
 #'   `recorded_at` (ISO 8601, UTC), `grid_version`, `answers` (JSON object of
 #'   question id to chosen options) and `note`. For the context log:
-#'   `entry_id`, `image`, `rater`, `revealed_at`.
+#'   `entry_id`, `image`, `rater`, `item` (the context item revealed),
+#'   `revealed_at`.
 #' @family grids
 #' @export
 #' @examples
@@ -762,7 +874,12 @@ at_feedback <- function(session) {
 #' @export
 at_context_log <- function(session) {
   .check_session(session)
-  session$meta$context_log %||% .empty_context_log()
+  log <- session$meta$context_log %||% .empty_context_log()
+  if (!"item" %in% names(log)) {
+    log$item <- rep("context", nrow(log))
+    log <- log[, names(.empty_context_log())]
+  }
+  log
 }
 
 .utc_now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%OS3Z", tz = "UTC")
@@ -781,10 +898,10 @@ at_context_log <- function(session) {
   session
 }
 
-.session_log_context <- function(session, i, rater = NULL) {
+.session_log_context <- function(session, i, rater = NULL, item = "context") {
   m <- session$manifest
   row <- tibble::tibble(entry_id = m$entry_id[i], image = m$name[i],
-                        rater = rater %||% NA_character_, revealed_at = .utc_now())
+                        rater = rater %||% NA_character_, item = item, revealed_at = .utc_now())
   session$meta$context_log <- rbind(at_context_log(session), row)
   session
 }

@@ -7,7 +7,7 @@
 at_grid_layer(
   name,
   labels = character(),
-  kind = c("clinical", "technical"),
+  kind = c("clinical", "technical", "object"),
   colours = NULL,
   within = NULL,
   call = rlang::caller_env()
@@ -18,8 +18,10 @@ at_grid_layer(
 
 \item{labels}{Character vector of label names (the layer's vocabulary).}
 
-\item{kind}{\code{"clinical"} (drawn as filled areas) or \code{"technical"} (drawn
-hatched with a dashed outline, on top of clinical layers).}
+\item{kind}{\code{"clinical"} (drawn as filled areas), \code{"technical"} (drawn
+hatched with a dashed outline, on top of clinical layers) or \code{"object"}
+(the object of interest, such as the body region, drawn as an outline
+below the others; see \code{\link[=at_grid_catalogue]{at_grid_catalogue()}} for standard labels).}
 
 \item{colours}{\code{NULL}, or a character vector of colours, one per label or
 named by label. Missing colours are filled from a palette for the kind.}
@@ -45,6 +47,8 @@ Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},

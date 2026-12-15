@@ -23,8 +23,9 @@ at_grid_write(grid, path, format = NULL, call = rlang::caller_env())
 Write a rating grid to JSON or XLSX
 }
 \details{
-The XLSX file has three sheets: \code{labels} (one row per label, as
-\code{\link[=at_grid_table]{at_grid_table()}}), \code{feedback} (one row per answer option) and \code{grid}
+The XLSX file has four sheets: \code{labels} (one row per label, as
+\code{\link[=at_grid_table]{at_grid_table()}}), \code{feedback} (one row per answer option), \code{context}
+(one row per clinical context item) and \code{grid}
 (name, version, clinical context and provenance). It can be edited in a
 spreadsheet and read back with \code{\link[=at_grid_read]{at_grid_read()}}. XLSX needs the
 \code{openxlsx} package.
@@ -40,6 +41,8 @@ Other grids:
 \code{\link[=at_feedback]{at_feedback()}},
 \code{\link[=at_grid]{at_grid()}},
 \code{\link[=at_grid_burn]{at_grid_burn()}},
+\code{\link[=at_grid_catalogue]{at_grid_catalogue()}},
+\code{\link[=at_grid_context_item]{at_grid_context_item()}},
 \code{\link[=at_grid_dir_save]{at_grid_dir_save()}},
 \code{\link[=at_grid_feedback_default]{at_grid_feedback_default()}},
 \code{\link[=at_grid_import]{at_grid_import()}},
