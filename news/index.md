@@ -31,6 +31,10 @@
   import labels from other tools. While a grid is in use, the Annotate
   page only selects layers and labels and can hide a dimension; it no
   longer adds them.
+- On the Annotate page the layers form a list: selecting a layer opens
+  its labels directly below it. A display option shows the annotations
+  of all layers, of the current layer only, or of the current and the
+  previous layer.
 - **Flag** opens a structured feedback form (reason, affected area,
   confidence, use in the analysis, note). The answers are saved with the
   image, which is marked as flagged; read them with
