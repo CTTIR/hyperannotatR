@@ -47,6 +47,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="hyperannotatr-development-version">hyperannotatR (development version)<a class="anchor" aria-label="anchor" href="#hyperannotatr-development-version"></a></h2>
+<ul><li>Rating grids (<code><a href="../reference/at_grid.html">at_grid()</a></code>) define the annotation scheme of a study in two dimensions: clinical layers drawn as filled areas and technical layers (for example areas not captured orthogonally, reflections, shadows) drawn hatched with a dashed outline on top. <code><a href="../reference/at_grid_burn.html">at_grid_burn()</a></code> is a ready grid for burn depth assessment. Grids are versioned, written and read as JSON or XLSX (<code><a href="../reference/at_grid_write.html">at_grid_write()</a></code>, <code><a href="../reference/at_grid_read.html">at_grid_read()</a></code>), and label sets can be imported from COCO categories, Label Studio configurations and CVAT label lists (<code><a href="../reference/at_grid_import.html">at_grid_import()</a></code>). <code><a href="../reference/at_session_grid.html">at_session_grid()</a></code> applies a grid to a session without removing any ROI; <code><a href="../reference/at_grid_dir_save.html">at_grid_dir_save()</a></code> and <code><a href="../reference/at_grid_dir_save.html">at_grid_dir_load()</a></code> share grid versions between app instances.</li>
+<li>
+<code><a href="../reference/at_style.html">at_style()</a></code> gains <code>pattern = "hatched"</code>, drawn by the canvas as diagonal hatching with a dashed outline.</li>
+<li>The app has a new <strong>Rating grid</strong> page between Dashboard and Annotate to build the grid (layers, labels, colours, clinical context setting), save it as a new version, download and upload it as JSON or XLSX, and import labels from other tools. While a grid is in use, the Annotate page only selects layers and labels and can hide a dimension; it no longer adds them.</li>
+<li>
+<strong>Flag</strong> opens a structured feedback form (reason, affected area, confidence, use in the analysis, note). The answers are saved with the image, which is marked as flagged; read them with <code><a href="../reference/at_feedback.html">at_feedback()</a></code>.</li>
+<li>Optional clinical context per image (<code><a href="../reference/at_session_context.html">at_session_context()</a></code>), such as the time of the image relative to admission, is hidden by default on the Annotate page. Each reveal is recorded with rater and time (<code><a href="../reference/at_feedback.html">at_context_log()</a></code>). The app takes the rater’s name from the option <code>hyperannotatR.rater</code> and a shared grid folder from <code>hyperannotatR.grid_dir</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="hyperannotatr-040">hyperannotatR 0.4.0<a class="anchor" aria-label="anchor" href="#hyperannotatr-040"></a></h2>
 <p>This release collects the unreleased 0.3.1 changes below and prepares the package for a first CRAN submission.</p>
 <ul><li><p>The maintainer address is now <a href="mailto:raban.heller@uni-ulm.de" class="email">raban.heller@uni-ulm.de</a>, and the package declares British English (<code>Language: en-GB</code>), which its documentation uses.</p></li>

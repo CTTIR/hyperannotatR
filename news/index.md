@@ -1,5 +1,49 @@
 # Changelog
 
+## hyperannotatR (development version)
+
+- Rating grids
+  ([`at_grid()`](https://cttir.github.io/hyperannotatR/reference/at_grid.md))
+  define the annotation scheme of a study in two dimensions: clinical
+  layers drawn as filled areas and technical layers (for example areas
+  not captured orthogonally, reflections, shadows) drawn hatched with a
+  dashed outline on top.
+  [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md)
+  is a ready grid for burn depth assessment. Grids are versioned,
+  written and read as JSON or XLSX
+  ([`at_grid_write()`](https://cttir.github.io/hyperannotatR/reference/at_grid_write.md),
+  [`at_grid_read()`](https://cttir.github.io/hyperannotatR/reference/at_grid_read.md)),
+  and label sets can be imported from COCO categories, Label Studio
+  configurations and CVAT label lists
+  ([`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md)).
+  [`at_session_grid()`](https://cttir.github.io/hyperannotatR/reference/at_session_grid.md)
+  applies a grid to a session without removing any ROI;
+  [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md)
+  and
+  [`at_grid_dir_load()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md)
+  share grid versions between app instances.
+- [`at_style()`](https://cttir.github.io/hyperannotatR/reference/at_style.md)
+  gains `pattern = "hatched"`, drawn by the canvas as diagonal hatching
+  with a dashed outline.
+- The app has a new **Rating grid** page between Dashboard and Annotate
+  to build the grid (layers, labels, colours, clinical context setting),
+  save it as a new version, download and upload it as JSON or XLSX, and
+  import labels from other tools. While a grid is in use, the Annotate
+  page only selects layers and labels and can hide a dimension; it no
+  longer adds them.
+- **Flag** opens a structured feedback form (reason, affected area,
+  confidence, use in the analysis, note). The answers are saved with the
+  image, which is marked as flagged; read them with
+  [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md).
+- Optional clinical context per image
+  ([`at_session_context()`](https://cttir.github.io/hyperannotatR/reference/at_session_context.md)),
+  such as the time of the image relative to admission, is hidden by
+  default on the Annotate page. Each reveal is recorded with rater and
+  time
+  ([`at_context_log()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md)).
+  The app takes the rater’s name from the option `hyperannotatR.rater`
+  and a shared grid folder from `hyperannotatR.grid_dir`.
+
 ## hyperannotatR 0.4.0
 
 This release collects the unreleased 0.3.1 changes below and prepares

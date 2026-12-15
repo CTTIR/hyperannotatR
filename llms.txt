@@ -419,6 +419,41 @@ Resumable queues and whole-session operations.
 - [`at_batch_check_geometry()`](https://cttir.github.io/hyperannotatR/reference/at_batch_check_geometry.md)
   : Check geometry across a whole session
 
+## Rating grids
+
+Define, version, exchange and apply the annotation scheme of a study.
+
+- [`at_grid()`](https://cttir.github.io/hyperannotatR/reference/at_grid.md)
+  : Create a rating grid
+- [`at_grid_layer()`](https://cttir.github.io/hyperannotatR/reference/at_grid_layer.md)
+  : Define one layer of a rating grid
+- [`at_grid_question()`](https://cttir.github.io/hyperannotatR/reference/at_grid_question.md)
+  : Define a feedback question
+- [`at_grid_feedback_default()`](https://cttir.github.io/hyperannotatR/reference/at_grid_feedback_default.md)
+  : The default feedback questionnaire
+- [`at_grid_burn()`](https://cttir.github.io/hyperannotatR/reference/at_grid_burn.md)
+  : A rating grid for burn depth assessment
+- [`at_grid_table()`](https://cttir.github.io/hyperannotatR/reference/at_grid_table.md)
+  : A rating grid as a table
+- [`at_grid_layers()`](https://cttir.github.io/hyperannotatR/reference/at_grid_layers.md)
+  : Turn a rating grid into annotation layers
+- [`at_grid_write()`](https://cttir.github.io/hyperannotatR/reference/at_grid_write.md)
+  : Write a rating grid to JSON or XLSX
+- [`at_grid_read()`](https://cttir.github.io/hyperannotatR/reference/at_grid_read.md)
+  : Read a rating grid from JSON or XLSX
+- [`at_grid_import()`](https://cttir.github.io/hyperannotatR/reference/at_grid_import.md)
+  : Import a label set from a standard format
+- [`at_grid_dir_save()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md)
+  [`at_grid_dir_load()`](https://cttir.github.io/hyperannotatR/reference/at_grid_dir_save.md)
+  : Save and load grid versions in a shared folder
+- [`at_session_grid()`](https://cttir.github.io/hyperannotatR/reference/at_session_grid.md)
+  : Use a rating grid in a session
+- [`at_session_context()`](https://cttir.github.io/hyperannotatR/reference/at_session_context.md)
+  : Clinical context for the images of a session
+- [`at_feedback()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md)
+  [`at_context_log()`](https://cttir.github.io/hyperannotatR/reference/at_feedback.md)
+  : Feedback and clinical context reveals recorded in a session
+
 ## Masks
 
 Rasterise annotations and round-trip masks.

@@ -13,6 +13,7 @@ at_style(
   visible = TRUE,
   locked = FALSE,
   z = 1L,
+  pattern = c("solid", "hatched"),
   call = rlang::caller_env()
 )
 ```
@@ -48,6 +49,12 @@ at_style(
 
   Integer draw order (higher is drawn later, on top). Affects mask
   overlap resolution. Default `1`.
+
+- pattern:
+
+  `"solid"` (default) fills ROIs with their colour; `"hatched"` fills
+  them with diagonal lines and draws a dashed outline, so they stay
+  readable on top of filled layers (technical layers of a rating grid).
 
 - call:
 
