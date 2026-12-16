@@ -6,7 +6,7 @@
 #   * a bare TIVITA "SpecCube" (`*_SpecCube.dat`) read ONLY through an explicit
 #     profile: dimensions, number of leading header values, value width,
 #     endianness, axis order, wavelengths and value unit. The known layout
-#     (640 x 480 x 100, three leading big-endian float32 header values,
+#     (640 x 480 x 100, three leading big-endian int32 header values,
 #     500-995 nm in 5 nm steps, numpy C-order with the band axis varying
 #     fastest, then rows y, then columns x) is shipped as a named, overridable
 #     profile -- not as a universal device claim. A `<cube>.tivita.json`
@@ -110,6 +110,10 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     return(if (all(c("header", "payload") %in% names(d[["files"]]))) "available" else "unresolved")
   }
   if (file.exists(.envi_paths(d[["path"]])$hdr)) return("changed")
+  if (isTRUE(img$meta$standard_header)) {
+    exists_now <- file.exists(sub("_SpecCube[.]dat$", "_meta.log", d$path))
+    if (exists_now != ("metadata" %in% names(d$files))) return("changed")
+  }
   if (is.null(img[["meta"]][["profile_digest"]])) return("unresolved")
   source <- img[["meta"]][["profile_source"]]
   if (isTRUE(source %in% c("explicit", "arguments"))) return("available")
@@ -190,16 +194,46 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     details = list(profile = profile$name, expected_bytes = expected, actual_bytes = size),
     call = call)
   }
+  standard <- identical(profile$name, .TIVITA_DEFAULT_PROFILE)
   files <- c(.persisted_source_files(c(payload = path)), profile_files)
-  con <- file(path, "rb")
-  header_vals <- if (profile$header_values > 0L) {
-    raw <- .window_read_raw(con, profile$header_values * profile$value_bytes, call = call)
-    readBin(raw, "double", n = profile$header_values, size = profile$value_bytes,
-            endian = profile$endian)
+  strict <- NULL
+  qc <- NULL
+  if (standard) {
+    if (profile$endian != "big" || profile$header_values != 3L ||
+        profile$value_bytes != 4L) {
+      .at_abort("Incompatible standard SpecCube layout.", code = "PROFILE_MISMATCH")
+    }
+    header_vals <- readBin(path, "integer", n = 3L, size = 4L, endian = "big")
+    dims <- c(profile$width, profile$height, profile$bands)
+    if (!identical(header_vals, dims)) {
+      .at_abort("Integer dimensions disagree with the SpecCube profile.",
+                code = "PROFILE_MISMATCH", call = call)
+    }
+    log_path <- sub("_SpecCube[.]dat$", "_meta.log", path)
+    if (file.exists(log_path)) {
+      files <- c(files, .persisted_source_files(c(metadata = log_path)))
+    }
+    # The companion package is optional for native display-only reads.
+    companion <- tryCatch(getExportedValue("tivis.r", "tivis_profile"),
+                          error = function(e) NULL)
+    if (!is.null(companion)) {
+      declaration <- unclass(profile)[c("width", "height", "bands", "row_order")]
+      strict <- companion(path, declaration)
+      qc <- getExportedValue("tivis.r", "tivis_read_window")(
+        path, 1, 1, 1, strict)$qc
+    }
+    if (source_of_profile == "default_profile") {
+      profile$value_unit <- strict$value_unit %||% "unknown"
+    }
   } else {
-    numeric(0)
+    con <- file(path, "rb")
+    on.exit(close(con))
+    header_vals <- if (profile$header_values > 0L) {
+      raw <- .window_read_raw(con, profile$header_values * profile$value_bytes, call = call)
+      readBin(raw, "double", n = profile$header_values, size = profile$value_bytes,
+              endian = profile$endian)
+    } else numeric(0)
   }
-  close(con)
   spectral <- !is.null(profile$wavelengths)
   new_annot_image(
     source = path, backend = "tivita",
@@ -210,10 +244,14 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     wavelength_unit = if (spectral) profile$wavelength_unit else NULL,
     pixel_size = c(1, 1), pixel_unit = "px",
     dtype = if (profile$value_bytes == 4L) "float32" else "float64",
-    handle = list(dat = normalizePath(path), profile = unclass(profile), files = files),
+    handle = list(dat = normalizePath(path), profile = unclass(profile), strict = strict, files = files),
     meta = list(
       vendor = "Diaspective Vision Tivita", format = "SpecCube",
       profile = profile$name, profile_source = source_of_profile,
+      standard_header = standard, row_order = profile$row_order, acquisition_qc = qc,
+      wavelength_evidence = if (source_of_profile == "default_profile") "nominal" else source_of_profile,
+      unit_evidence = if (is.null(value_unit) && source_of_profile == "default_profile")
+        strict$evidence$value_unit %||% "unavailable" else "declared",
       header_bytes = profile$header_values * profile$value_bytes,
       header_values = as.list(header_vals),
       byte_order = profile$endian, interleave = "tivita_x_y_band",
@@ -283,6 +321,13 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
 .tivita_tile <- function(img, level, xrange, yrange, bands) {
   if (!is.null(img$handle$profile)) {
     bs <- if (is.null(bands)) seq_len(img$n_bands) else bands
+    if (!is.null(img$handle$strict)) {
+      window <- getExportedValue("tivis.r", "tivis_read_window")
+      w <- window(img$handle$dat, seq.int(yrange[1], yrange[2]),
+                  seq.int(xrange[1], xrange[2]), bs, img$handle$strict, "display")
+      attr(w$data, "file_bytes") <- w$bytes_read
+      return(w$data)
+    }
     return(.tivita_read_window(img$handle$dat, img$handle$profile, xrange, yrange, bs))
   }
   .envi_tile(img, level, xrange, yrange, bands)

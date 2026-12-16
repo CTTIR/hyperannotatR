@@ -1,5 +1,13 @@
 # hyperannotatR (development version)
 
+* Validate the three integer dimensions of standard SpecCube files, preserve
+  row direction in the spatial identity and distinguish missing mode evidence.
+* Use `at_read_slot()` for bounded Cubert reads with quality planes and
+  `at_physical_tile()` for a verified one-time conversion of native values.
+* Registered proposals now support explicit review, stale revision refusal,
+  dependent invalidation, review export and a local registration record.
+  Sequence training requires subject grouping.
+
 * Rating grids (`at_grid()`) define the annotation scheme of a study in two
   dimensions: clinical layers drawn as filled areas and technical layers
   (for example areas not captured orthogonally, reflections, shadows) drawn

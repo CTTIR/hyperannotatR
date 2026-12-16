@@ -200,6 +200,28 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
     .check_split_names(names(split), "split", call)
   }
   entries <- .training_entries(x, call)
+  recordings <- vapply(entries, function(entry) {
+    project <- entry$project
+    obs <- .observations(project)
+    if (length(obs)) {
+      if (length(at_review_export(project)) != length(obs)) {
+        .at_abort("Remove rejected observations from the training copy.",
+                  code = "REVIEW_REQUIRED")
+      }
+      if (any(vapply(obs, function(r) isTRUE(r$record$held_out), logical(1)))) {
+        .at_abort("Held-out observations cannot return to training.", code = "SPLIT_LEAKAGE")
+      }
+      return(project$meta$observation_target$recording_id)
+    }
+    if (identical(project$image$backend, "cuvis")) {
+      return(.sha256_file(project$image$source))
+    }
+    NA_character_
+  }, character(1))
+  sequence <- !is.na(recordings)
+  if (any(sequence) && (group_by != "subject_id" || is.null(groups))) {
+    .at_abort("Sequence export requires explicit subject groups.", code = "GROUP_MISSING")
+  }
   if (!is.null(bands)) {
     if (!is.numeric(bands) || length(bands) == 0L || anyNA(bands) || any(bands != round(bands))) {
       .at_abort("{.arg bands} must be integer band indices.", code = "BAND_OUT_OF_RANGE", call = call)
@@ -235,6 +257,7 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
       } else {
         groups[["name"]] %in% e$name
       }
+      if (sum(key) > 1L) .at_abort("Ambiguous group mapping.", code = "GROUP_AMBIGUOUS")
       row <- groups[which(key)[1], , drop = FALSE]
     }
     get <- function(col) {
@@ -280,6 +303,14 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
                 call = call)
     }
     s
+  }
+
+  if (any(sequence)) {
+    component <- split(group_ids[sequence], recordings[sequence])
+    if (any(!nzchar(trimws(group_ids))) ||
+        any(vapply(component, function(ids) length(unique(ids)) != 1L, logical(1)))) {
+      .at_abort("Recording spans multiple subject groups.", code = "SPLIT_LEAKAGE")
+    }
   }
 
   # Global class codes.
