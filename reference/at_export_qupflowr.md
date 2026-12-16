@@ -108,7 +108,7 @@ Other interop:
 dest <- file.path(tempdir(), "handoff-example")
 rc <- at_export_qupflowr(at_example_project(), dest, overwrite = TRUE)
 rc$handoff_digest
-#> [1] "ec1dc0690b3d64199e2aae2395f03b08293cb54561c53bd57baa36afc92ee1a5"
+#> [1] "fec2dc052420e8b887d0bfb6ec0abdd37b09e26c818e589b67d653ee3891c108"
 rc$files[, c("path", "format")]
 #> # A tibble: 5 × 2
 #>   path                                   format        

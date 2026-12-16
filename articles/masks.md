@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 A *mask* is the artefact that turns hand-drawn regions into something a
 segmentation or classification pipeline can consume: an integer raster
 on the same pixel grid as the image, where each pixel carries the
@@ -363,7 +367,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797433654
+#>           "mtime": 1797446138
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -399,7 +403,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-16T15:09:12+0000",
+#>   "created": "2026-12-16T18:37:18+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],

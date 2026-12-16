@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 hyperannotatR helps you draw, organise and export regions of interest
 (ROIs) across ordinary images, whole-slide microscopy and hyperspectral
 data cubes. Every annotation is stored as a validated simple-feature

@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 ## Image handles and windowed readers
 
 Reading an image returns an `annot_image` with dimensions, pyramid
@@ -392,7 +396,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file326158cecf52.const
+#> <annot_image> file32ee3b91fbfd.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

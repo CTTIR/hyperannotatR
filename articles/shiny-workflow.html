@@ -103,6 +103,7 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="hyperannotatR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="hyperannotatR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
+<p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
 <p>Annotating one image is a job for <code><a href="../reference/at_project.html">at_project()</a></code> and the
 ROI constructors. Annotating a <em>queue</em> of images — repeated
 acquisitions, a time series, a folder of hyperspectral cubes — is what
@@ -114,6 +115,23 @@ Save a checkpoint to preserve them after the app closes.
 <code>shiny.appobj</code> from explicit arguments (for embedding or
 testing), and <code><a href="../reference/at_annotate.html">at_annotate()</a></code> launches it.</p>
 <div class="section level2">
+<h2 id="try-a-spectral-image">Try a spectral image<a class="anchor" aria-label="anchor" href="#try-a-spectral-image"></a>
+</h2>
+<p>The bundled ENVI cube has 40 bands. Open it in
+<strong>Annotate</strong>, select <strong>Rectangle</strong> and draw
+around one feature. Choose <strong>Inspect spectrum</strong> and click
+inside the region. Use <strong>Summary</strong> to compare the pixel
+spectrum with the region. The label names here are illustrative.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a></span><span class="op">)</span></span>
+<span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/at_annotate.html">at_annotate</a></span><span class="op">(</span><span class="va">cube</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"target"</span>, <span class="st">"reference"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The example saves to a temporary directory. For a study, set
+<code>out_dir</code> to a dedicated persistent folder before drawing and
+test <strong>Save</strong> and resume on a copy. Check the original grid
+and band metadata before comparing any frames.</p>
+</div>
+<div class="section level2">
 <h2 id="building-a-session">Building a session<a class="anchor" aria-label="anchor" href="#building-a-session"></a>
 </h2>
 <p>A session is a queue of image paths plus a shared annotation
@@ -121,12 +139,12 @@ template. Build one explicitly with <code><a href="../reference/at_session.html"
 ready-made one for experimentation with
 <code><a href="../reference/at_example_session.html">at_example_session()</a></code>, which copies the bundled tissue image
 into a temporary directory so the queue has real files to iterate.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_session.html">at_example_session</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">sess</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 0  |  cursor: 1</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpqzKCFf/hyperannotatR-example-session-37256dcf01a4</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/Rtmp5q5kJZ/hyperannotatR-example-session-379440eb24f2</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>Every image starts with status <code>"pending"</code>, the cursor
 sits on the first image, and per-image projects are materialised lazily
 — nothing is read from disk until you visit it.</p>
@@ -141,7 +159,7 @@ template</strong> is a list of <code><a href="../reference/at_layer.html">at_lay
 styles from <code><a href="../reference/at_style.html">at_style()</a></code> — stamped onto every image the first
 time you open it, so each slide starts with the same empty layers ready
 to receive ROIs.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"regions"</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumour"</span>, <span class="st">"necrosis"</span>, <span class="st">"stroma"</span><span class="op">)</span>,</span>
 <span>                    style <span class="op">=</span> <span class="fu"><a href="../reference/at_style.html">at_style</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#E64B35"</span>, fill_alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">lesions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"lesions"</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"focus"</span>, <span class="st">"margin"</span><span class="op">)</span>,</span>
@@ -165,7 +183,7 @@ to receive ROIs.</p>
 </h2>
 <p>With a session in hand, launch the application. This opens a browser
 and blocks, so it is never run inside a vignette:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_annotate.html">at_annotate</a></span><span class="op">(</span><span class="va">templated</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/at_annotate.html">at_annotate()</a></code> is forgiving about its first argument:
 pass a session, a project, an image, a vector of paths, a directory, or
@@ -173,7 +191,7 @@ pass a session, a project, an image, a vector of paths, a directory, or
 <p>To embed the app, or to exercise it in tests without a browser, build
 the app object instead. The session and read-only setting are explicit
 arguments:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_app.html">at_app</a></span><span class="op">(</span>session <span class="op">=</span> <span class="va">templated</span>, read_only <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">app</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "shiny.appobj"</span></span></code></pre></div>
@@ -203,7 +221,7 @@ dimension in each image. Create it with
 dimension you intend to measure. An optional
 <code>reference_assumptions_mm</code> list gives an initial assumed
 length in millimetres for each label:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Reference"</span>, labels <span class="op">=</span> <span class="st">"reference dimension"</span>,</span>
 <span>  role <span class="op">=</span> <span class="st">"calibration_reference"</span>,</span>
@@ -377,6 +395,22 @@ protections apply in the app; the R functions can still edit
 everything.</p>
 </div>
 <div class="section level2">
+<h2 id="frame-review">Frame review<a class="anchor" aria-label="anchor" href="#frame-review"></a>
+</h2>
+<p>Copying a region between images assumes compatible coordinates. For
+Cubert video, retain the original slot, frame and recording identifiers.
+Use <code><a href="../reference/at_read_slot.html">at_read_slot()</a></code> for a selected window and check its
+status and quality before analysis. A missing slot must stay
+missing.</p>
+<p>Use <code><a href="../reference/at_import_proposals.html">at_import_proposals()</a></code> with a verified transform for
+the target frame. Review each proposed region with
+<code><a href="../reference/at_import_proposals.html">at_review_observation()</a></code> against the current annotation
+revision before calling <code><a href="../reference/at_import_proposals.html">at_review_export()</a></code>. This review
+happens in R. Marking a queue entry complete in the browser cannot
+approve a track. A TIVITA scan stays a single acquisition unless a real
+sequence is documented.</p>
+</div>
+<div class="section level2">
 <h2 id="copy-forward-for-serial-sections">Copy-forward for serial sections<a class="anchor" aria-label="anchor" href="#copy-forward-for-serial-sections"></a>
 </h2>
 <p>Adjacent serial sections often share most of their anatomy. Rather
@@ -443,7 +477,7 @@ readers, or prevent another process from replacing files between a path
 check and a read. Keep the app local and use operating-system
 permissions and trusted readers when access must be restricted. A shared
 deployment needs its own access controls.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_set_status.html">at_set_status</a></span><span class="op">(</span><span class="va">sess</span>, <span class="fl">1</span>, <span class="st">"complete"</span><span class="op">)</span></span>
 <span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_next.html">at_next</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>
 <span></span>
@@ -452,7 +486,7 @@ deployment needs its own access controls.</p>
 <span><span class="va">recovered</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 1  |  cursor: 2</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpqzKCFf/hyperannotatR-example-session-37256dcf01a4</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/Rtmp5q5kJZ/hyperannotatR-example-session-379440eb24f2</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>The cursor, statuses, materialised projects, and templates all come
 back intact.</p>
 <p>File-backed images are saved as a versioned source descriptor (the
@@ -460,7 +494,7 @@ canonical source path, backend and reader options), not as pixels, and
 are reopened when needed; keep the original source files available.
 In-memory images keep their only pixel copy. A session whose sources are
 unavailable still loads, with its annotations intact.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_inspect_saved.html">at_inspect_saved</a></span><span class="op">(</span><span class="st">"annotations/_session.rds"</span><span class="op">)</span></span>
 <span><span class="va">project</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_current.html">at_current</a></span><span class="op">(</span><span class="va">recovered</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_inspect_source.html">at_inspect_source</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
@@ -510,14 +544,14 @@ the queue with <code><a href="../reference/at_session_status.html">at_session_st
 <code><a href="../reference/at_next.html">at_next()</a></code> / <code><a href="../reference/at_prev.html">at_prev()</a></code> /
 <code><a href="../reference/at_goto.html">at_goto()</a></code>, and read a richer progress report — one column
 per label — with <code><a href="../reference/at_manifest.html">at_manifest()</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_session_status.html">at_session_status</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 9</span></span></span>
 <span><span class="co">#&gt;     idx entry_id              export_stem path  name  status project_path n_rois</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_37254e13db9… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_37254e13db9… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_37254e13db9… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_3794635bbdc… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_3794635bbdc… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_3794635bbdc… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: modified &lt;dttm&gt;</span></span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/at_manifest.html">at_manifest</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>

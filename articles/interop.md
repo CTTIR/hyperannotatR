@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 Annotations are only useful if they can leave the tool that made them.
 hyperannotatR stores every region of interest as a validated
 simple-feature geometry in image pixel coordinates, with an explicit

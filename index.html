@@ -81,6 +81,7 @@
 <!-- badges: start -->
 
 <p>Zenodo DOI reserved for the release: <code>10.5281/zenodo.21889921</code> (not yet published).</p>
+<p><a href="https://cttir.github.io/website/" class="external-link">CTTIR</a> · <a href="https://cttir.github.io/website/projects/hsi-tissue-characterization/" class="external-link">Hyperspectral imaging</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">hyperloom</a></p>
 <p><strong>hyperannotatR</strong> provides multi-layer region-of-interest annotation for hyperspectral imaging (HSI), including spectral cubes, band views, spectral extraction, and associated display rasters. ROI geometries, masks, resumable sessions and exports support HSI annotation and classification.</p>
 <p>Cell and nucleus annotation, segmentation, correction, training and review for microscopy belong to <strong>segmantR</strong>. Its independent drawing canvas and mask workflow do not require hyperannotatR. Generic raster and geometry APIs remain available for HSI previews and interchange compatibility.</p>
 <p>The R package was renamed from <code>annotatR</code> to <code>hyperannotatR</code>; load it with <code><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">library(hyperannotatR)</a></code>. The <code>at_*</code> function names and saved object classes are retained. The hosted source repository is <code>CTTIR/hyperannotatR</code>.</p>
@@ -96,9 +97,82 @@
 <p>The GitHub command installs the published branch. To test a locally prepared source package, use <code>R CMD INSTALL hyperannotatR_0.4.0.tar.gz</code> after installing its dependencies. OME-TIFF additionally needs Java and the Bioconductor package <code>RBioFormats</code>; see <code><a href="articles/images-and-backends.html">vignette("images-and-backends")</a></code> for backend requirements.</p>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="quickstart">Quickstart<a class="anchor" aria-label="anchor" href="#quickstart"></a>
 </h2>
+<p>Measure three bands in one rectangular region of a synthetic 40-band ENVI cube. The region uses image pixel coordinates. <code>n_valid</code> counts finite samples contributing to each mean.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a></span><span class="op">)</span></span>
+<span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"regions"</span>, labels <span class="op">=</span> <span class="st">"target"</span><span class="op">)</span></span>
+<span><span class="va">project</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_project.html">at_project</a></span><span class="op">(</span><span class="va">cube</span>, <span class="va">region</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"regions"</span>, <span class="fu"><a href="reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">24</span>, <span class="fl">52</span>, <span class="fl">52</span>, label <span class="op">=</span> <span class="st">"target"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_extract.html">at_extract</a></span><span class="op">(</span><span class="va">project</span>, bands <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">samples</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"band"</span>, <span class="st">"wavelength"</span>, <span class="st">"unit"</span>, <span class="st">"value"</span>, <span class="st">"n_valid"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span><span class="co">#&gt;    band wavelength unit   value n_valid</span></span>
+<span><span class="co">#&gt;   &lt;int&gt;      &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;   &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1     1       450  nm    13499.     784</span></span>
+<span><span class="co">#&gt; 2    20       669. nm    13276.     784</span></span>
+<span><span class="co">#&gt; 3    40       900  nm    13693.     784</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="reference/at_annotate.html">at_annotate</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span></code></pre></div>
+<p>In <strong>Annotate</strong>, select <strong>Inspect spectrum</strong> and click inside the rectangle. Compare the pixel and region spectra in <strong>Summary</strong>. Use a persistent <code>out_dir</code> for work you want to keep after R exits.</p>
+</div>
+<div class="section level2">
+<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Guide</th>
+<th>What you will learn</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/hyperannotatR.Rmd" class="external-link">First project</a></td>
+<td>Create layers, draw regions and rasterise a mask.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/shiny-workflow.Rmd" class="external-link">Annotation app</a></td>
+<td>Inspect a spectrum, save a queue and resume work.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/images-and-backends.Rmd" class="external-link">Image readers</a></td>
+<td>Check band metadata, window sizes and acquisition profiles.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/annotation-model.Rmd" class="external-link">Annotation model</a></td>
+<td>Connect pixel coordinates, labels and pyramid levels.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/masks.Rmd" class="external-link">Masks</a></td>
+<td>Choose an overlap rule and read the label legend.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/interop.Rmd" class="external-link">File exchange</a></td>
+<td>Carry regions between R, GeoJSON and QuPath.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/partner-interop.Rmd" class="external-link">Partner workflows</a></td>
+<td>Stage imports and check training exports.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/reproducible-analysis.Rmd" class="external-link">Reproducible analysis</a></td>
+<td>Trace pixel samples and regional spectra to saved annotations.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd" class="external-link">Video workflows</a></td>
+<td>Keep original slots, validity and timing with image windows.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="draw-and-export-a-labelled-mask">Draw and export a labelled mask<a class="anchor" aria-label="anchor" href="#draw-and-export-a-labelled-mask"></a>
+</h2>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Read a bundled example image and build a project with one annotation layer.</span></span>
@@ -110,18 +184,16 @@
 <span>  <span class="fu"><a href="reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"regions"</span>, <span class="fu"><a href="reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">150</span>, <span class="fl">260</span>, <span class="fl">290</span>, label <span class="op">=</span> <span class="st">"tumour"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"regions"</span>, <span class="fu"><a href="reference/at_roi_circle.html">at_roi_circle</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">120</span>, <span class="fl">60</span>, label <span class="op">=</span> <span class="st">"stroma"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"roi_id"</span>, <span class="st">"label"</span>, <span class="st">"area_px"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 2 × 3</span></span>
-<span><span class="co">#&gt;   roi_id        label  area_px</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;         &lt;chr&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 roi_000000001 tumour  19600 </span></span>
-<span><span class="co">#&gt; 2 roi_000000002 stroma  11292.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"roi_id"</span>, <span class="st">"label"</span>, <span class="st">"area_px"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          roi_id  label  area_px</span></span>
+<span><span class="co">#&gt; 1 roi_000000002 tumour 19600.00</span></span>
+<span><span class="co">#&gt; 2 roi_000000003 stroma 11291.57</span></span>
 <span></span>
 <span><span class="co"># Rasterise to a labelled mask (the "Schablone") and write it with a legend.</span></span>
 <span><span class="va">mask</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">proj</span>, type <span class="op">=</span> <span class="st">"labelled"</span><span class="op">)</span></span>
 <span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".tif"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">mask</span>, <span class="va">path</span><span class="op">)</span>             <span class="co"># also writes &lt;path&gt;.legend.json</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/at_plot_overlay.html">at_plot_overlay</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-overlay-1.png" alt="Tissue image with a tumour rectangle and a stroma circle outlined on top, each in its label colour." width="100%"></p>
 </div>
@@ -190,7 +262,8 @@
 </tbody>
 </table>
 <p>A TIFF is treated as spectral only when wavelengths are declared. <code><a href="reference/at_bands.html">at_bands()</a></code>, <code><a href="reference/at_hsi_meta.html">at_hsi_meta()</a></code> and <code><a href="reference/at_read_stats.html">at_read_stats()</a></code> report band wavelengths and gaps, value units, calibration and transform digests, and the bytes actually read. The ENVI, TIVITA and OME readers read windows from the file; the raster, TIFF and Cubert backends decode the whole image when it is opened, so it must fit in memory. <code><a href="reference/at_image_capabilities.html">at_image_capabilities()</a></code> reports which applies to an image. <code>hyperannotatR.max_read_bytes</code> limits window/NPY array allocations and mask grids; it does not bound eager TIFF decoding or total process memory.</p>
-<p>For a bundled spectral example, <code>at_example_image("cube")</code> opens a 40-band ENVI cube without a vendor SDK. Saved file-backed projects retain references to their source files. Keep the header, payload and any TIVITA profile sidecar together; changed or ambiguous inputs need deliberate <code><a href="reference/at_relink_source.html">at_relink_source()</a></code> revalidation. File signatures use size and modification time, not content hashes.</p>
+<p>For Cubert recordings, <code><a href="reference/at_read_slot.html">at_read_slot()</a></code> requests selected rows, columns and bands from one original slot through cuvis.r. Check status and quality before using a frame. For TIVITA, confirm the acquisition profile and row direction before transferring any ROI. Review registered proposals before training and keep repeated frames from the same subject in one split.</p>
+<p>Saved file-backed projects retain references to their source files. Keep the header, payload and any TIVITA profile sidecar together; changed or ambiguous inputs need deliberate <code><a href="reference/at_relink_source.html">at_relink_source()</a></code> revalidation. File signatures use size and modification time, not content hashes.</p>
 <p>The <code>raster</code> backend converts samples to a 0–255 display convention and does not preserve original high-bit-depth intensities. The quantitative TIFF, OME and ENVI readers keep raw samples; format and optional-reader limits are documented in <code><a href="articles/images-and-backends.html">vignette("images-and-backends")</a></code>. Extraction never applies plot contrast stretches. It reports selected, finite and nonfinite counts, with an explicit <code>nonfinite</code> policy and declared spectral units.</p>
 </div>
 <div class="section level2">
@@ -202,7 +275,7 @@
 <div class="section level2">
 <h2 id="the-annotation-app">The annotation app<a class="anchor" aria-label="anchor" href="#the-annotation-app"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Launch the batch annotation app over a queue of images:</span></span>
 <span><span class="fu"><a href="reference/at_annotate.html">at_annotate</a></span><span class="op">(</span><span class="fu"><a href="reference/at_example_session.html">at_example_session</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Iterate through an image queue, draw multi-layer ROIs, watch the mask render live, and export everything in one pass — with resumable sessions and keyboard-first throughput. <code><a href="reference/at_app.html">at_app()</a></code> returns the same app as a <code>shiny.appobj</code> for embedding and testing.</p>
@@ -212,7 +285,7 @@
 <h2 id="working-with-qupflowr">Working with qupflowR<a class="anchor" aria-label="anchor" href="#working-with-qupflowr"></a>
 </h2>
 <p>hyperannotatR exchanges annotations with the qupflowR package through a versioned, hash-inventoried contract. <code><a href="reference/at_interop_capabilities.html">at_interop_capabilities()</a></code> reports which profiles this installation supports; the file (I0) and R API (I1) profiles are supported, while direct app control (I2) and embedding (I3) stay <em>planned</em> until they are qualified against a real qupflowR client.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"handoff"</span><span class="op">)</span></span>
 <span><span class="va">receipt</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_export_qupflowr.html">at_export_qupflowr</a></span><span class="op">(</span><span class="va">proj</span>, <span class="va">dest</span><span class="op">)</span>            <span class="co"># QuPath GeoJSON, masks, manifest, integrity</span></span>
 <span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/at_import_qupflowr.html">at_import_qupflowr</a></span><span class="op">(</span><span class="va">dest</span><span class="op">)</span>                    <span class="co"># verified, namespaced, never runs analysis</span></span>

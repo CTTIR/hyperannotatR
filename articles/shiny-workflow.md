@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 Annotating one image is a job for
 [`at_project()`](https://cttir.github.io/hyperannotatR/reference/at_project.md)
 and the ROI constructors. Annotating a *queue* of images — repeated
@@ -16,6 +20,25 @@ builds the app as an ordinary `shiny.appobj` from explicit arguments
 (for embedding or testing), and
 [`at_annotate()`](https://cttir.github.io/hyperannotatR/reference/at_annotate.md)
 launches it.
+
+## Try a spectral image
+
+The bundled ENVI cube has 40 bands. Open it in **Annotate**, select
+**Rectangle** and draw around one feature. Choose **Inspect spectrum**
+and click inside the region. Use **Summary** to compare the pixel
+spectrum with the region. The label names here are illustrative.
+
+``` r
+
+library(hyperannotatR)
+cube <- at_example_image("cube")
+at_annotate(cube, labels = c("target", "reference"))
+```
+
+The example saves to a temporary directory. For a study, set `out_dir`
+to a dedicated persistent folder before drawing and test **Save** and
+resume on a copy. Check the original grid and band metadata before
+comparing any frames.
 
 ## Building a session
 
@@ -33,7 +56,7 @@ sess <- at_example_session(3)
 sess
 #> <annot_session>
 #> images: 3  |  complete: 0  |  cursor: 1
-#> out_dir: /tmp/RtmpqzKCFf/hyperannotatR-example-session-37256dcf01a4  |  autosave: TRUE
+#> out_dir: /tmp/Rtmp5q5kJZ/hyperannotatR-example-session-379440eb24f2  |  autosave: TRUE
 ```
 
 Every image starts with status `"pending"`, the cursor sits on the first
@@ -236,6 +259,26 @@ cannot be edited or removed through the canvas, the keyboard, the ROI
 table or undo/redo, and labels cannot be added to a locked layer. These
 protections apply in the app; the R functions can still edit everything.
 
+## Frame review
+
+Copying a region between images assumes compatible coordinates. For
+Cubert video, retain the original slot, frame and recording identifiers.
+Use
+[`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+for a selected window and check its status and quality before analysis.
+A missing slot must stay missing.
+
+Use
+[`at_import_proposals()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md)
+with a verified transform for the target frame. Review each proposed
+region with
+[`at_review_observation()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md)
+against the current annotation revision before calling
+[`at_review_export()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md).
+This review happens in R. Marking a queue entry complete in the browser
+cannot approve a track. A TIVITA scan stays a single acquisition unless
+a real sequence is documented.
+
 ## Copy-forward for serial sections
 
 Adjacent serial sections often share most of their anatomy. Rather than
@@ -317,7 +360,7 @@ recovered <- at_resume(file.path(sess$out_dir, "_session.rds"))
 recovered
 #> <annot_session>
 #> images: 3  |  complete: 1  |  cursor: 2
-#> out_dir: /tmp/RtmpqzKCFf/hyperannotatR-example-session-37256dcf01a4  |  autosave: TRUE
+#> out_dir: /tmp/Rtmp5q5kJZ/hyperannotatR-example-session-379440eb24f2  |  autosave: TRUE
 ```
 
 The cursor, statuses, materialised projects, and templates all come back
@@ -398,9 +441,9 @@ at_session_status(sess)
 #> # A tibble: 3 × 9
 #>     idx entry_id              export_stem path  name  status project_path n_rois
 #>   <int> <chr>                 <chr>       <chr> <chr> <chr>  <chr>         <int>
-#> 1     1 entry_at_37254e13db9… entry_at_3… /tmp… imag… compl… NA                0
-#> 2     2 entry_at_37254e13db9… entry_at_3… /tmp… imag… pendi… NA                0
-#> 3     3 entry_at_37254e13db9… entry_at_3… /tmp… imag… pendi… NA                0
+#> 1     1 entry_at_3794635bbdc… entry_at_3… /tmp… imag… compl… NA                0
+#> 2     2 entry_at_3794635bbdc… entry_at_3… /tmp… imag… pendi… NA                0
+#> 3     3 entry_at_3794635bbdc… entry_at_3… /tmp… imag… pendi… NA                0
 #> # ℹ 1 more variable: modified <dttm>
 
 at_manifest(sess)

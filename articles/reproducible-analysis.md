@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 This example follows persisted annotations through masks, raw pixel
 records, ROI spectra, image summaries, and agreement tables. It uses the
 small synthetic reference bundle in the source repository at

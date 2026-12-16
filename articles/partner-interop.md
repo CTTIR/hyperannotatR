@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 hyperannotatR and the qupflowR package (a QuPath bridge, analysis and
 workflow package) exchange annotations, masks, hyperspectral metadata
 and deep-learning datasets through a small, versioned contract. qupflowR
@@ -72,7 +76,7 @@ receipt$files[, c("path", "size_bytes", "format")]
 #> 4 masks/regions_labelled.tif                   2936 mask_tiff     
 #> 5 masks/regions_labelled.tif.legend.json       1811 legend_json
 receipt$handoff_digest
-#> [1] "731b7dac4ab78f287caa00ce5a0f40795ed7fa16c217b30c6492279f4236986e"
+#> [1] "e16e37080c09b0a5294a09c1ccb1a44e499c4319c3b3953ac0cb401fa636d8c5"
 ```
 
 - `annotations_qupath.geojson` uses the QuPath 0.4+ dialect with a
@@ -426,7 +430,7 @@ state$state_revision
 #> [1] "0"
 at_control_command(handle, list(operation = "context.goto", payload = list(queue_index = 2),
                                 expected_revision = state$state_revision))$entry_id
-#> [1] "entry_at_3344270f4507_000000005"
+#> [1] "entry_at_33d17e8ffda7_000000005"
 vapply(at_control_events(handle)$events, `[[`, character(1), "type")
 #> [1] "service.started" "image.changed"
 at_control_stop(handle)

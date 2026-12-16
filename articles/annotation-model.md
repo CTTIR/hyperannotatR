@@ -3,6 +3,10 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+**CTTIR · Hyperspectral imaging** ·
+[hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
 hyperannotatR represents an annotation as a small hierarchy of plain R
 objects, each a validated layer built on the one below. This vignette
 describes that model: the pixel coordinate system every object shares,
