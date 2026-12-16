@@ -1,5 +1,9 @@
 # hyperannotatR (development version)
 
+* Training export refuses unresolved vendor, propagated and predicted ROIs
+  before writing files. Explicit review states must be reviewed. Existing
+  manual ROIs without a review state remain eligible.
+
 * Validate the three integer dimensions of standard SpecCube files, preserve
   row direction in the spatial identity and distinguish missing mode evidence.
 * Use `at_read_slot()` for bounded Cubert reads with quality planes and

@@ -98,6 +98,29 @@
   out
 }
 
+# Review is required for predictions and third-party labels even when a
+# legacy importer omitted the review field. A manual ROI without an explicit
+# review workflow keeps its existing semantics.
+.training_review <- function(project, call) {
+  origins <- c("vendor", "vendor_annotation", "model_proposal", "dnn_prediction",
+               "prediction", "propagated")
+  for (layer in project$layers) {
+    for (r in layer$rois) {
+      status <- r$attributes[["review_status"]]
+      required <- !is.null(status) || isTRUE(r$source %in% origins) ||
+        !is.null(r$attributes[["prediction"]])
+      if (required && !identical(status, "reviewed")) {
+        .at_abort(
+          c("Training requires reviewed labels.",
+            "i" = "Resolve pending ROIs and remove rejected ones from a training copy."),
+          code = "REVIEW_REQUIRED", call = call
+        )
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 #' Export a DNN training dataset
 #'
 #' Tile annotated images into a portable training dataset with integer masks,
@@ -114,6 +137,11 @@
 #' mask (hyperannotatR `"multiclass"`), `"instance"` has one id per ROI (hyperannotatR
 #' `"labelled"`), `"binary"` marks foreground. The mapping is recorded in the
 #' manifest.
+#'
+#' Vendor annotations, predictions, propagated ROIs and entries with any
+#' explicit review status must have `review_status = "reviewed"` before
+#' export. Ordinary manual ROIs without a review status remain eligible.
+#' Registered sequences require explicit subject grouping.
 #'
 #' @param x An [annot_session] (materialised entries) or [annot_project].
 #' @param destination New dataset directory.
@@ -202,6 +230,7 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
   entries <- .training_entries(x, call)
   recordings <- vapply(entries, function(entry) {
     project <- entry$project
+    .training_review(project, call)
     obs <- .observations(project)
     if (length(obs)) {
       if (length(at_review_export(project)) != length(obs)) {
