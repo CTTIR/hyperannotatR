@@ -69,7 +69,8 @@ The legacy image backend still materialises a single measurement.</p>
 <span>  xrange <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  yrange <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bands <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  calibration <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  calibration <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  policy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"strict"</span>, <span class="st">"exploratory"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,6 +102,14 @@ reads. For an annotation image bands defaults to all bands.</p></dd>
 <dt id="arg-calibration">calibration<a class="anchor" aria-label="anchor" href="#arg-calibration"></a></dt>
 <dd><p>List with positive scale multiplier, optional offset,
 value_unit (reflectance or radiance), verified flag and evidence string.</p></dd>
+
+
+<dt id="arg-policy">policy<a class="anchor" aria-label="anchor" href="#arg-policy"></a></dt>
+<dd><p>Strict conversion requires a clear Cubert frame and a quality
+plane. It masks unsupported pixels. Exploratory conversion preserves all
+scaled values for inspection, including flagged counts. Inspect the
+<code>valid</code> attribute for three-state Cubert support. Both policies require
+verified calibration. TIVITA acquisition warnings block strict conversion.</p></dd>
 
 </dl></div>
     <div class="section level2">

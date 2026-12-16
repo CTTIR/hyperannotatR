@@ -86,5 +86,5 @@ sess <- at_session(rep(at_example_path("cube"), 3), labels = c("tumour", "stroma
 sess
 #> <annot_session>
 #> images: 3  |  complete: 0  |  cursor: 1
-#> out_dir: /tmp/RtmpFy3MYv/hyperannotatR-session-26f58a2a4e1  |  autosave: TRUE
+#> out_dir: /tmp/RtmpWYJCJt/hyperannotatR-session-21fa54bd8693  |  autosave: TRUE
 ```

@@ -48,7 +48,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="hyperannotatr-development-version">hyperannotatR (development version)<a class="anchor" aria-label="anchor" href="#hyperannotatr-development-version"></a></h2>
-<ul><li><p>The annotation app groups the queue, drawing surface and layer settings into named regions. The queue moves above the canvas on smaller screens. The quickstart now measures three bands in the bundled ENVI cube.</p></li>
+<ul><li><p><code><a href="../reference/at_read_slot.html">at_physical_tile()</a></code> now requires a clear Cubert frame and a quality plane by default. It masks unsupported pixels and retains the quality codes. Use <code>policy = "exploratory"</code> to inspect flagged values after verified scaling. TIVITA tiles retain their original acquisition evidence.</p></li>
+<li><p>The annotation app groups the queue, drawing surface and layer settings into named regions. The queue moves above the canvas on smaller screens. The quickstart now measures three bands in the bundled ENVI cube.</p></li>
 <li><p>Training export refuses unresolved vendor, propagated and predicted ROIs before writing files. Explicit review states must be reviewed. Existing manual ROIs without a review state remain eligible.</p></li>
 <li><p>Validate the three integer dimensions of standard SpecCube files, preserve row direction in the spatial identity and distinguish missing mode evidence.</p></li>
 <li><p>Use <code><a href="../reference/at_read_slot.html">at_read_slot()</a></code> for bounded Cubert reads with quality planes and <code><a href="../reference/at_read_slot.html">at_physical_tile()</a></code> for a verified one-time conversion of native values.</p></li>

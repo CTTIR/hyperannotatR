@@ -2,6 +2,12 @@
 
 ## hyperannotatR (development version)
 
+- [`at_physical_tile()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+  now requires a clear Cubert frame and a quality plane by default. It
+  masks unsupported pixels and retains the quality codes. Use
+  `policy = "exploratory"` to inspect flagged values after verified
+  scaling. TIVITA tiles retain their original acquisition evidence.
+
 - The annotation app groups the queue, drawing surface and layer
   settings into named regions. The queue moves above the canvas on
   smaller screens. The quickstart now measures three bands in the
