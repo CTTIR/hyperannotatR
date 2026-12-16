@@ -12,7 +12,8 @@ at_physical_tile(
   xrange = NULL,
   yrange = NULL,
   bands = NULL,
-  calibration = NULL
+  calibration = NULL,
+  policy = c("strict", "exploratory")
 )
 }
 \arguments{
@@ -29,6 +30,12 @@ reads. For an annotation image bands defaults to all bands.}
 
 \item{calibration}{List with positive scale multiplier, optional offset,
 value_unit (reflectance or radiance), verified flag and evidence string.}
+
+\item{policy}{Strict conversion requires a clear Cubert frame and a quality
+plane. It masks unsupported pixels. Exploratory conversion preserves all
+scaled values for inspection, including flagged counts. Inspect the
+\code{valid} attribute for three-state Cubert support. Both policies require
+verified calibration. TIVITA acquisition warnings block strict conversion.}
 }
 \value{
 A stored slot record including status and quality, or a calibrated

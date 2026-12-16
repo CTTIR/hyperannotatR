@@ -67,10 +67,53 @@ test_that("count units require an evidenced single scaling operation", {
   expect_error(at_physical_tile(s), "calibration")
   cal <- list(verified = TRUE, value_unit = "reflectance", scale = 1 / 10000,
               evidence = "fixture")
-  y <- at_physical_tile(s, calibration = cal)
+  y <- at_physical_tile(s, calibration = cal, policy = "exploratory")
   expect_identical(y[1], 0.5)
   expect_identical(attr(y, "quality"), matrix(3L))
   expect_equal(at_convert_values(y, to = "absorbance")[1], 0.30103, tolerance = 1e-6)
   expect_error(at_convert_values(y, "raw", calibration = cal), "Repeated")
   expect_error(at_read_slot(NULL, 1, 1, 1, 18.9), "whole")
+})
+
+test_that("strict physical conversion requires explicit Cubert support", {
+  s <- structure(list(status = "ok", values = array(5000, c(1, 2, 1)),
+                      after = list(processing_mode = 2L),
+                      quality = matrix(c(0L, 24L), 1), frame_flags = 0L,
+                      provenance = list(mode = "stored")), class = "annot_slot")
+  cal <- list(verified = TRUE, value_unit = "reflectance", scale = 1 / 10000,
+              evidence = "fixture")
+  y <- at_physical_tile(s, calibration = cal)
+  expect_identical(as.vector(y), c(0.5, NA_real_))
+  expect_identical(attr(y, "valid"), matrix(c(TRUE, FALSE), 1))
+  expect_identical(attr(y, "source_provenance"), s$provenance)
+  s$frame_flags <- 80L
+  err <- tryCatch(at_physical_tile(s, calibration = cal), error = identity)
+  expect_identical(err$code, "QUALITY_UNRESOLVED")
+  y <- at_physical_tile(s, calibration = cal, policy = "exploratory")
+  expect_identical(as.vector(y), c(0.5, 0.5))
+  expect_identical(attr(y, "valid"), matrix(c(NA, FALSE), 1))
+  expect_identical(attr(y, "quality_policy"), "exploratory")
+  s$frame_flags <- 0L
+  s$quality <- NULL
+  err <- tryCatch(at_physical_tile(s, calibration = cal), error = identity)
+  expect_identical(err$code, "QUALITY_UNRESOLVED")
+})
+
+test_that("TIVITA context and pixel counts independently block strict scaling", {
+  x <- at_example_image("cube")
+  x$meta$quantity <- "reflectance"
+  cal <- list(verified = TRUE, value_unit = "reflectance", scale = 1,
+              evidence = "test reference")
+  for (reason in c("ambient_warning", "conflict", "malformed", "ambient_clear")) {
+    x$meta$acquisition_qc <- list(context = reason, ambient = FALSE,
+      ambient_pixels = as.integer(reason == "ambient_clear"))
+    err <- tryCatch(at_physical_tile(x, calibration = cal), error = identity)
+    expect_identical(err$code, "QUALITY_UNRESOLVED")
+  }
+  x$meta$acquisition_qc <- list(context = "missing")
+  y <- at_physical_tile(x, calibration = cal)
+  expect_identical(attr(y, "acquisition_qc"), x$meta$acquisition_qc)
+  cal$evidence <- " "
+  err <- tryCatch(at_physical_tile(x, calibration = cal), error = identity)
+  expect_identical(err$code, "CALIBRATION_REQUIRED")
 })
