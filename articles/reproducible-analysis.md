@@ -7,33 +7,27 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-This example follows persisted annotations through masks, raw pixel
-records, ROI spectra, image summaries, and agreement tables. It uses the
-small synthetic reference bundle in the source repository at
-`tests/testthat/fixtures/analytical/`. Its NumPy generator computes the
-numerical reference independently of hyperannotatR. The workflow never
-reads the expected JSON to calculate its results; the regression test
-uses that JSON only for comparison.
+This example follows saved annotations through masks, raw pixel records,
+ROI spectra, image summaries and agreement tables. You can run it from
+any working directory after installing hyperannotatR.
 
-The example functions are installed at
-`examples/reproducible-analysis.R`. They are reusable source code, not
-exported package APIs. The fixture bundle is kept in the repository
-tests rather than duplicated in the installed package. To reproduce this
-vignette, use a source checkout with the reviewed package code
-installed, or use
-[`pkgload::load_all()`](https://pkgload.r-lib.org/reference/load_all.html)
-from that checkout first. Run the following code from the repository
-root (the vignette build uses the equivalent relative path from its own
-directory).
+The package ships a synthetic ENVI cube, two regions in one GeoJSON file
+and five agreement masks. The [independent NumPy
+generator](https://github.com/CTTIR/hyperannotatR/tree/main/tests/testthat/fixtures/analytical)
+defines the inputs and expected results. A regression test compares all
+eight installed inputs with those reference files. Only the tests read
+the expected results.
 
 ``` r
 
-source(system.file("examples", "reproducible-analysis.R", package = "hyperannotatR"))
-```
-
-``` r
-
-fixture_dir <- normalizePath("tests/testthat/fixtures/analytical")
+library(hyperannotatR)
+source(system.file(
+  "examples", "reproducible-analysis.R", package = "hyperannotatR",
+  mustWork = TRUE
+))
+fixture_dir <- system.file(
+  "extdata", "analytical", package = "hyperannotatR", mustWork = TRUE
+)
 ```
 
 Create the input once, then reopen it for every analysis. The synthetic

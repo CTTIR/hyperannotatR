@@ -104,26 +104,23 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>This example follows persisted annotations through masks, raw pixel
-records, ROI spectra, image summaries, and agreement tables. It uses the
-small synthetic reference bundle in the source repository at
-<code>tests/testthat/fixtures/analytical/</code>. Its NumPy generator
-computes the numerical reference independently of hyperannotatR. The
-workflow never reads the expected JSON to calculate its results; the
-regression test uses that JSON only for comparison.</p>
-<p>The example functions are installed at
-<code>examples/reproducible-analysis.R</code>. They are reusable source
-code, not exported package APIs. The fixture bundle is kept in the
-repository tests rather than duplicated in the installed package. To
-reproduce this vignette, use a source checkout with the reviewed package
-code installed, or use <code><a href="https://pkgload.r-lib.org/reference/load_all.html" class="external-link">pkgload::load_all()</a></code> from that
-checkout first. Run the following code from the repository root (the
-vignette build uses the equivalent relative path from its own
-directory).</p>
+<p>This example follows saved annotations through masks, raw pixel
+records, ROI spectra, image summaries and agreement tables. You can run
+it from any working directory after installing hyperannotatR.</p>
+<p>The package ships a synthetic ENVI cube, two regions in one GeoJSON
+file and five agreement masks. The <a href="https://github.com/CTTIR/hyperannotatR/tree/main/tests/testthat/fixtures/analytical" class="external-link">independent
+NumPy generator</a> defines the inputs and expected results. A
+regression test compares all eight installed inputs with those reference
+files. Only the tests read the expected results.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"reproducible-analysis.R"</span>, package <span class="op">=</span> <span class="st">"hyperannotatR"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fixture_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"tests/testthat/fixtures/analytical"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
+<span>  <span class="st">"examples"</span>, <span class="st">"reproducible-analysis.R"</span>, package <span class="op">=</span> <span class="st">"hyperannotatR"</span>,</span>
+<span>  mustWork <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fixture_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
+<span>  <span class="st">"extdata"</span>, <span class="st">"analytical"</span>, package <span class="op">=</span> <span class="st">"hyperannotatR"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Create the input once, then reopen it for every analysis. The
 synthetic entry ID is <code>analytical-image-001</code>; the two
 imported ROI IDs are preserved. The settings record
@@ -133,7 +130,7 @@ persisted annotations records the same revision, and any change to the
 annotations records a different one. For an adapted study, retain its
 actual entry IDs and analyse the persisted project rather than
 reimporting annotations into a fresh project for every run.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">work</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"analytical-example-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">work</span><span class="op">)</span></span>
 <span><span class="va">project_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">work</span>, <span class="st">"annotations.rds"</span><span class="op">)</span></span>
@@ -165,7 +162,7 @@ share two pixels. The bitfield mask assigns A=1, B=2, overlap=3 and
 background=0. Membership is determined at polygon pixel centres at level
 zero with <code>touches=FALSE</code>, <code>engine="stars"</code> and
 <code>overlap="bitor"</code>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">counts</span></span>
 <span><span class="co">#&gt;               entry_id n_image n_roi n_unique_selected n_roi_memberships</span></span>
 <span><span class="co">#&gt; 1 analytical-image-001       1     2                16                18</span></span>
@@ -240,7 +237,7 @@ its mean is <code>1937/15</code>. Pooling repeated ROI records would use
 17 finite contributors and sum 2193. Averaging ROI means would weight
 the two ROIs equally. Those are different estimands and neither is
 silently substituted for the unique-pixel image summary.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">image_statistics</span></span>
 <span><span class="co">#&gt;               entry_id band wavelength unit                            estimand</span></span>
 <span><span class="co">#&gt; 1 analytical-image-001    1        450   nm unique selected pixels within image</span></span>
@@ -265,7 +262,7 @@ infinite values. Sample SD uses denominator <code>n_valid - 1</code>; it
 is undefined for a singleton. All-invalid summaries, including sum, are
 NA. Empty selections have zero contributors; the example retains an
 image-band row with NA statistics.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">spectra</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"band"</span>, <span class="st">"wavelength"</span>, <span class="st">"unit"</span>, <span class="st">"value"</span>,</span>
 <span>                      <span class="st">"n_px"</span>, <span class="st">"n_valid"</span>, <span class="st">"n_invalid"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   label band wavelength unit    value n_px n_valid n_invalid</span></span>
@@ -298,7 +295,7 @@ an image-wide mean, choose whether to weight pixels once or weight each
 membership. Here the intended denominator is the number of unique,
 finite observations per band. Rebuild that denominator from coordinates,
 without reading back the summary values.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
@@ -321,7 +318,7 @@ without reading back the summary values.</p>
 <span><span class="co">#&gt; 1    1         16      15         1 129.1333</span></span>
 <span><span class="co">#&gt; 2    2         16      15         1 228.3333</span></span>
 <span><span class="co">#&gt; 3    3         16      14         2 326.3571</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.7</span>, <span class="fl">4.5</span>, <span class="fl">2.7</span>, <span class="fl">0.5</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
@@ -361,7 +358,7 @@ label codebooks. Ordinary comparisons use
 categorical codes use <code>code_alignment="by-label"</code>, preserving
 original codebooks in settings. An absent class remains a table row with
 undefined Dice/IoU, and macro means exclude such undefined rows.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">agreement</span></span>
 <span><span class="co">#&gt;             comparison value  label n_true n_pred tp fp fn dice       iou</span></span>
 <span><span class="co">#&gt; 1          categorical     1      A      4      4  3  1  1 0.75 0.6000000</span></span>
@@ -406,7 +403,7 @@ plugin-version metadata is explicitly <code>"unknown"</code>. MD5 checks
 exact-byte integrity, not authenticity. The source tree or build
 artefact used for a study should also be archived with these
 outputs.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">settings</span><span class="op">$</span><span class="va">sampling_units</span></span>
 <span><span class="co">#&gt; $unique_selected_pixels</span></span>
 <span><span class="co">#&gt; [1] 16</span></span>
