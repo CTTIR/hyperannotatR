@@ -72,7 +72,7 @@ receipt$files[, c("path", "size_bytes", "format")]
 #> 4 masks/regions_labelled.tif                   2936 mask_tiff     
 #> 5 masks/regions_labelled.tif.legend.json       1811 legend_json
 receipt$handoff_digest
-#> [1] "f06518eac9ef1c5ba40c21be02e285098fe11294d44958dec3865154ad2e23b7"
+#> [1] "821226164b6fe851861b6cfec2e24a1437c01e72b06183a7d9a2b4c12c2dae42"
 ```
 
 - `annotations_qupath.geojson` uses the QuPath 0.4+ dialect with a
@@ -141,7 +141,7 @@ man$images[[1]][c("image_id", "source_name", "width", "height", "n_bands", "tran
 #> [1] 3
 #> 
 #> $transform_digest
-#> [1] "9f3c4f1dfe0d1f127c2bd93ea92428bda102adc29cd80fd85cd936144e71c2dc"
+#> [1] "b6cdfd6a0972071b88d8705e79bacc7c84edee30f2f908df87cac6e7e976c0a3"
 man$annotations$annotation_revision
 #> [1] "sha256:6b91babfc88f9fa8593075b60d31a11fb82d3fdb8c368c99e0fe76cffc065321"
 ```
@@ -426,7 +426,7 @@ state$state_revision
 #> [1] "0"
 at_control_command(handle, list(operation = "context.goto", payload = list(queue_index = 2),
                                 expected_revision = state$state_revision))$entry_id
-#> [1] "entry_at_334216eb9236_000000005"
+#> [1] "entry_at_33034c2ac109_000000005"
 vapply(at_control_events(handle)$events, `[[`, character(1), "type")
 #> [1] "service.started" "image.changed"
 at_control_stop(handle)

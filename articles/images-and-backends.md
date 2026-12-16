@@ -323,6 +323,8 @@ at_convert_values(c(100, 550, 1000), from = "raw", to = "reflectance",
 #> [1] 0.0 0.5 1.0
 #> attr(,"value_unit")
 #> [1] "reflectance"
+#> attr(,"scale_applied")
+#> [1] TRUE
 #> attr(,"conversion")
 #> [1] "raw->reflectance"
 ```
@@ -390,7 +392,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file32612457a3a8.const
+#> <annot_image> file3220172cd0e1.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

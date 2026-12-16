@@ -234,6 +234,9 @@ Read images and register formats.
 
 - [`at_read_image()`](https://cttir.github.io/hyperannotatR/reference/at_read_image.md)
   : Read an image
+- [`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+  [`at_physical_tile()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+  : Read a bounded stored Cubert slot or explicitly scale a native tile
 - [`at_tile()`](https://cttir.github.io/hyperannotatR/reference/at_tile.md)
   : Read a tile from an image
 - [`at_dims()`](https://cttir.github.io/hyperannotatR/reference/at_dims.md)
@@ -581,6 +584,12 @@ staging and commits.
   : Build a partner interop manifest
 - [`at_annotation_revision()`](https://cttir.github.io/hyperannotatR/reference/at_annotation_revision.md)
   : Annotation revision token
+- [`at_import_proposals()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md)
+  [`at_review_observation()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md)
+  [`at_review_export()`](https://cttir.github.io/hyperannotatR/reference/at_import_proposals.md)
+  : Import registered observations and review individual proposals
+- [`at_registered_record()`](https://cttir.github.io/hyperannotatR/reference/at_registered_record.md)
+  : Create a local registration record for a reviewed observation
 - [`at_export_qupflowr()`](https://cttir.github.io/hyperannotatR/reference/at_export_qupflowr.md)
   : Export annotations as a qupflowR handoff directory
 - [`at_import_qupflowr()`](https://cttir.github.io/hyperannotatR/reference/at_import_qupflowr.md)

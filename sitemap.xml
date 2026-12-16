@@ -83,6 +83,7 @@
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_grid_write.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_hsi_meta.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_image_capabilities.html</loc></url>
+<url><loc>https://cttir.github.io/hyperannotatR/reference/at_import_proposals.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_import_qupflowr.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_inspect_saved.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_inspect_source.html</loc></url>
@@ -127,7 +128,9 @@
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_read_npy.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_read_qupath.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_read_rois_csv.html</loc></url>
+<url><loc>https://cttir.github.io/hyperannotatR/reference/at_read_slot.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_read_stats.html</loc></url>
+<url><loc>https://cttir.github.io/hyperannotatR/reference/at_registered_record.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_relink_source.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_remove_layer.html</loc></url>
 <url><loc>https://cttir.github.io/hyperannotatR/reference/at_remove_roi.html</loc></url>

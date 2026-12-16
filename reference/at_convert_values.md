@@ -77,6 +77,8 @@ at_convert_values(c(100, 550, 1000), from = "raw", to = "reflectance",
 #> [1] 0.0 0.5 1.0
 #> attr(,"value_unit")
 #> [1] "reflectance"
+#> attr(,"scale_applied")
+#> [1] TRUE
 #> attr(,"conversion")
 #> [1] "raw->reflectance"
 ```
