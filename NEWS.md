@@ -1,5 +1,9 @@
 # hyperannotatR (development version)
 
+* The annotation app groups the queue, drawing surface and layer settings
+  into named regions. The queue moves above the canvas on smaller screens.
+  The quickstart now measures three bands in the bundled ENVI cube.
+
 * Training export refuses unresolved vendor, propagated and predicted ROIs
   before writing files. Explicit review states must be reviewed. Existing
   manual ROIs without a review state remain eligible.

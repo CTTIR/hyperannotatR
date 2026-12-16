@@ -1,6 +1,8 @@
 ---
 title: "The batch annotation app"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{The batch annotation app}
   %\VignetteEngine{knitr::rmarkdown}
@@ -42,7 +44,26 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height
 library(hyperannotatR)
 ```
 
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
+
 Annotating one image is a job for `at_project()` and the ROI constructors. Annotating a *queue* of images — repeated acquisitions, a time series, a folder of hyperspectral cubes — is what the annotation app is for. It wraps a Shiny app and a self-contained HTML5 canvas around a resumable **session**, so you can work through many images while retaining your place, labels and edits. Save a checkpoint to preserve them after the app closes. `at_app()` builds the app as an ordinary `shiny.appobj` from explicit arguments (for embedding or testing), and `at_annotate()` launches it.
+
+## Try a spectral image
+
+The bundled ENVI cube has 40 bands. Open it in **Annotate**, select
+**Rectangle** and draw around one feature. Choose **Inspect spectrum** and
+click inside the region. Use **Summary** to compare the pixel spectrum with
+the region. The label names here are illustrative.
+
+```{r spectral-app, eval = FALSE}
+library(hyperannotatR)
+cube <- at_example_image("cube")
+at_annotate(cube, labels = c("target", "reference"))
+```
+
+The example saves to a temporary directory. For a study, set `out_dir` to a
+dedicated persistent folder before drawing and test **Save** and resume on a
+copy. Check the original grid and band metadata before comparing any frames.
 
 ## Building a session
 
@@ -141,6 +162,19 @@ Drawing also works without a mouse. Tab to the canvas: the arrow keys move a cur
 The canvas shows a downsampled overview of the image (at most 2048 pixels on its longest side) with pan and zoom; it does not stream pyramid tiles. Drawing coordinates are always level-0 image pixels. Encoding the canvas image needs `magick`: TIFF reading can use `tiff`, but PNG images, including the tissue example, need `magick`. A missing capability or an image that fails to decode is reported before drawing is enabled, and navigation keeps working when the current image fails.
 
 Label colours, layer visibility, opacity, stroke width and z-order control the display. Hidden layers are neither drawn nor hit-tested on the canvas, but they still take part in masks and exports: visibility is not an analytical filter. Locked layers and protected imported ROIs cannot be edited or removed through the canvas, the keyboard, the ROI table or undo/redo, and labels cannot be added to a locked layer. These protections apply in the app; the R functions can still edit everything.
+
+## Frame review
+
+Copying a region between images assumes compatible coordinates. For Cubert
+video, retain the original slot, frame and recording identifiers. Use
+`at_read_slot()` for a selected window and check its status and quality
+before analysis. A missing slot must stay missing.
+
+Use `at_import_proposals()` with a verified transform for the target frame.
+Review each proposed region with `at_review_observation()` against the current
+annotation revision before calling `at_review_export()`. This review happens
+in R. Marking a queue entry complete in the browser cannot approve a track.
+A TIVITA scan stays a single acquisition unless a real sequence is documented.
 
 ## Copy-forward for serial sections
 

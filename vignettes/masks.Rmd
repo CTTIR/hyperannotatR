@@ -1,6 +1,8 @@
 ---
 title: "Masks"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Masks}
   %\VignetteEngine{knitr::rmarkdown}
@@ -41,6 +43,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height
                       eval = has_deps)
 library(hyperannotatR)
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 A *mask* is the artefact that turns hand-drawn regions into something a
 segmentation or classification pipeline can consume: an integer raster on the

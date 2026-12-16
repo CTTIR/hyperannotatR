@@ -83,8 +83,8 @@
   )
 }
 
-# Suite accent colour (Hugo Coder blue; the gold is used for ROI handles).
-.app_accent <- "#1f6feb"
+# Keep plot and ROI colours separate from the interface palette.
+.app_accent <- "#1565c0"
 
 # Bootstrap 5 theme with local/system fonts only (no CDN).
 .app_theme <- function() {
@@ -106,19 +106,27 @@
   shiny::addResourcePath("hyperannotatR-www", .app_www())
   css_hash <- digest::digest(file = file.path(.app_www(), "custom.css"),
                              algo = "sha256")
+  region <- function(title, ...) {
+    htmltools::tagAppendAttributes(
+      bslib::card(...), role = "region", `aria-label` = title
+    )
+  }
   annotate_page <- bslib::layout_columns(
-    col_widths = c(2, 7, 3),
-    bslib::card(
+    class = "at-workspace", col_widths = c(2, 7, 3),
+    region(
+      "Image queue",
       class = "at-queue",
       bslib::card_header("Queue"),
       mod_queue_ui("queue")
     ),
-    bslib::card(
+    region(
+      "Drawing tools and image",
       bslib::card_header(class = "at-canvas-header", mod_session_ui("session")),
       mod_staging_ui("staging"),
       mod_canvas_ui("canvas")
     ),
-    bslib::card(
+    region(
+      "Layer and label settings",
       bslib::card_header("Layers & labels"),
       mod_layers_ui("layers"),
       mod_dimensions_ui("dimensions"),
@@ -145,13 +153,14 @@
     selected = "Annotate",
     title = shiny::span(
       class = "at-brand",
-      .cttir_brand_logo(),
+      .cttir_brand_logo(height = 54, mode = "dark"),
       shiny::span("hyperannotatR", class = "at-brandname")
     ),
     header = shiny::tagList(
       shinyjs::useShinyjs(),
       shiny::tags$link(rel = "stylesheet", type = "text/css",
         href = paste0("hyperannotatR-www/custom.css?v=", substr(css_hash, 1, 12))),
+      shiny::tags$style(shiny::HTML(.cttir_brand_text("hsi-app.css"))),
       shiny::tags$script(src = "hyperannotatR-www/keys.js")
     ),
     bslib::nav_panel("About", .page_about()),

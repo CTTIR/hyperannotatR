@@ -1,48 +1,73 @@
-/* hyperannotatR app chrome — Hugo Coder colour language (dark navy + blue accent,
-   JetBrains Mono display type). System/local fonts only, no CDN. */
-
-:root {
-  --at-ui-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --at-mono-font: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --at-blue: #1f6feb;
-  --at-blue-2: #388bfd;
-  --at-gold: #e3a008;
-}
-
-/* ---- Palette: light (default) and dark, toggled via data-bs-theme -------- */
-:root, [data-bs-theme="light"] {
-  --bs-body-bg: #f6f8fb;
-  --bs-body-color: #14202e;
-  --bs-emphasis-color: #0c1420;
-  --bs-primary: var(--at-blue);
-  --at-surface: #ffffff;
-  --at-surface-2: #eef2f7;
-  --at-border: #d7e0ea;
-  --at-muted: #5b7085;
+/* Keep the annotation controls aligned with the suite in both themes. */
+:root, [data-bs-theme] {
+  --at-ui-font: var(--hsi-font);
+  --at-mono-font: var(--hsi-mono);
+  --at-blue: var(--hsi-blue);
+  --at-blue-2: #1056a0;
+  --at-gold: #865500;
+  --at-surface: var(--hsi-paper);
+  --at-surface-2: var(--hsi-soft);
+  --at-muted: var(--hsi-muted);
+  --at-border: var(--hsi-line);
+  --bs-body-bg: var(--hsi-soft);
+  --bs-body-color: var(--hsi-ink);
+  --bs-emphasis-color: var(--hsi-ink);
+  --bs-primary: var(--hsi-blue);
 }
 [data-bs-theme="dark"] {
-  --bs-body-bg: #0c1420;
-  --bs-body-color: #c9d6e4;
-  --bs-emphasis-color: #ffffff;
-  --at-surface: #121b28;
-  --at-surface-2: #1e2c3f;
-  --at-border: #24344a;
-  --at-muted: #7f93a8;
+  --at-blue-2: #9dcaff;
+  --at-gold: #ffc966;
   color-scheme: dark;
 }
-
-body { font-family: var(--at-ui-font); background: var(--bs-body-bg); }
-
-/* ---- Navbar / brand ------------------------------------------------------ */
-.navbar { border-bottom: 1px solid var(--at-border); }
-.at-brand { display: inline-flex; align-items: center; gap: 10px; }
-.at-brand .at-logo { height: 30px; width: auto; display: block; }
-.at-brand .at-brandname {
-  font-family: var(--at-mono-font); font-weight: 700; letter-spacing: .5px;
-  font-size: 1.15rem;
+.at-brand { display: inline-flex; align-items: center; }
+.at-brand .at-brandname { font: inherit; }
+.navbar .nav-link { font: 550 .92rem/1.35 var(--hsi-font); }
+.navbar .navbar-toggler-icon { filter: brightness(0) invert(1); }
+.navbar #dark_mode {
+  --text-1: #fff !important;
+  --text-2: #99d9ff !important;
+  color: white;
 }
-.navbar .nav-link { font-family: var(--at-mono-font); font-size: .92rem; }
-
+body .navbar .navbar-toggle { border-color: #92acbf; }
+body .navbar .navbar-toggle:is(:focus, :hover) { background: #2a5071; }
+body .navbar .navbar-toggle .icon-bar { background-color: white; }
+body .navbar .navbar-nav > .nav-item > .nav-link { border-bottom-color: transparent; }
+.at-workspace { gap: .9rem !important; }
+.at-workspace .card { min-width: 0; }
+.at-workspace .card-body { gap: .45rem; padding: .8rem; }
+.at-workspace .card-header { font-size: .98rem; letter-spacing: 0; text-transform: none; }
+.at-workspace .card-header .btn { padding: .4rem .8rem; font-size: .88rem; }
+.at-workspace .card-body > :empty { margin: 0; }
+.at-workspace .card-body > .atcanvas-status {
+  overflow-wrap: anywhere; background: var(--hsi-navy); color: white;
+  padding: .32rem .55rem; border-radius: 5px;
+}
+.at-workspace .at-queue .table { font-size: .78rem; }
+.at-workspace .at-queue .table :is(th,td) { padding: .25rem; }
+.at-workspace .at-queue-controls button { padding: .42rem .25rem; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .at-workspace { grid-template-columns: minmax(0, 1fr) 17.5rem !important; }
+  .at-workspace > * { grid-column: auto !important; }
+  .at-workspace > :first-child { grid-column: 1 / -1 !important; }
+  .at-workspace .at-queue .card-body {
+    display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr);
+    gap: .5rem 1rem; align-items: start;
+  }
+  .at-workspace #queue-list { max-height: 9rem; overflow: auto; }
+}
+@media (max-width: 767px) {
+  .at-workspace { grid-template-columns: minmax(0, 1fr) !important; }
+  .at-workspace > * { grid-column: 1 !important; }
+  .at-workspace #queue-list { max-height: 9rem; overflow: auto; }
+  .at-workspace .card-body { padding: .65rem; }
+  .at-workspace .at-queue-controls {
+    grid-template-columns: minmax(0, 1fr) 2.7rem 2.7rem !important;
+    align-items: end;
+  }
+  .at-workspace .at-queue-controls > .form-group { grid-column: 1; }
+  .at-workspace .at-tool-group { grid-template-columns: 1fr; }
+  .at-workspace #canvas-canvas { min-height: 340px; height: 56vh !important; }
+}
 /* ---- Cards / headers ----------------------------------------------------- */
 .card { background: var(--at-surface); border-color: var(--at-border); }
 .card-header {
@@ -166,7 +191,7 @@ a, .nav-link.active { color: var(--at-blue-2); }
 .at-badge-read_only { border-color: var(--at-muted); color: var(--at-muted); }
 .at-badge-unsaved { border-color: var(--at-gold); color: var(--at-gold); }
 .at-badge-staged { border-color: var(--at-blue-2); color: var(--at-blue-2); }
-.at-badge-committed { border-color: #2da44e; color: #2da44e; }
+.at-badge-committed { border-color: var(--at-muted); color: var(--at-muted); }
 .at-staged { border-color: var(--at-blue-2); margin-bottom: 8px; }
 .at-control { margin: 6px 0; }
 
@@ -255,3 +280,8 @@ a, .nav-link.active { color: var(--at-blue-2); }
 .at-grid-swatch.at-grid-outline { background: transparent; border: 2px solid var(--sw); }
 .at-grid-preview { margin: .5rem 0; }
 .at-grid-preview summary { cursor: pointer; font-weight: 600; }
+
+/* The queue contains full paths. Keep long, unbroken names inside the table. */
+#data-table, #queue-list { display: block; max-width: 100%; overflow-x: auto; }
+#data-table td { min-width: 6rem; overflow-wrap: anywhere; }
+#data-table td:first-child { min-width: 12rem; }

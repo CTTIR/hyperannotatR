@@ -1,6 +1,8 @@
 ---
 title: "Get started with hyperannotatR"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Get started with hyperannotatR}
   %\VignetteEngine{knitr::rmarkdown}
@@ -41,6 +43,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height
 library(hyperannotatR)
 ```
 
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 hyperannotatR helps you draw, organise and export regions of interest (ROIs) across
 ordinary images, whole-slide microscopy and hyperspectral data cubes. Every

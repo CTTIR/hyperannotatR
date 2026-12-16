@@ -24,8 +24,11 @@ if (requireNamespace("ragg", quietly = TRUE)) knitr::opts_chunk$set(dev = "ragg_
 [![Codecov test coverage](https://codecov.io/gh/CTTIR/hyperannotatR/graph/badge.svg)](https://app.codecov.io/gh/CTTIR/hyperannotatR)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21889921.svg)](https://doi.org/10.5281/zenodo.21889921)
 <!-- badges: end -->
+
+Zenodo DOI reserved for the release: `10.5281/zenodo.21889921` (not yet published).
+
+[CTTIR](https://cttir.github.io/website/) · [Hyperspectral imaging](https://cttir.github.io/website/projects/hsi-tissue-characterization/) · [hyperloom](https://github.com/CTTIR/hyperloom)
 
 **hyperannotatR** provides multi-layer region-of-interest annotation for
 hyperspectral imaging (HSI), including spectral cubes, band views, spectral
@@ -61,7 +64,42 @@ source package, use `R CMD INSTALL hyperannotatR_0.4.0.tar.gz` after installing
 its dependencies. OME-TIFF additionally needs Java and the Bioconductor package
 `RBioFormats`; see `vignette("images-and-backends")` for backend requirements.
 
-## Quick start
+## Quickstart
+
+Measure three bands in one rectangular region of a synthetic 40-band
+ENVI cube. The region uses image pixel coordinates. `n_valid` counts
+finite samples contributing to each mean.
+
+```{r cube-quickstart, message = FALSE}
+library(hyperannotatR)
+cube <- at_example_image("cube")
+region <- at_layer("regions", labels = "target")
+project <- at_project(cube, region) |>
+  at_add_roi("regions", at_roi_rect(24, 24, 52, 52, label = "target"))
+samples <- at_extract(project, bands = c(1, 20, 40))
+samples[, c("band", "wavelength", "unit", "value", "n_valid")]
+if (interactive()) at_annotate(project)
+```
+
+In **Annotate**, select **Inspect spectrum** and click inside the rectangle.
+Compare the pixel and region spectra in **Summary**. Use a persistent
+`out_dir` for work you want to keep after R exits.
+
+## Guides
+
+| Guide | What you will learn |
+| --- | --- |
+| [First project](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/hyperannotatR.Rmd) | Create layers, draw regions and rasterise a mask. |
+| [Annotation app](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/shiny-workflow.Rmd) | Inspect a spectrum, save a queue and resume work. |
+| [Image readers](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/images-and-backends.Rmd) | Check band metadata, window sizes and acquisition profiles. |
+| [Annotation model](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/annotation-model.Rmd) | Connect pixel coordinates, labels and pyramid levels. |
+| [Masks](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/masks.Rmd) | Choose an overlap rule and read the label legend. |
+| [File exchange](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/interop.Rmd) | Carry regions between R, GeoJSON and QuPath. |
+| [Partner workflows](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/partner-interop.Rmd) | Stage imports and check training exports. |
+| [Reproducible analysis](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/reproducible-analysis.Rmd) | Trace pixel samples and regional spectra to saved annotations. |
+| [Video workflows](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd) | Keep original slots, validity and timing with image windows. |
+
+## Draw and export a labelled mask
 
 ```{r quickstart, message = FALSE}
 library(hyperannotatR)
@@ -75,7 +113,7 @@ proj <- proj |>
   at_add_roi("regions", at_roi_rect(120, 150, 260, 290, label = "tumour")) |>
   at_add_roi("regions", at_roi_circle(400, 120, 60, label = "stroma"))
 
-at_rois(proj)[, c("roi_id", "label", "area_px")]
+as.data.frame(at_rois(proj)[, c("roi_id", "label", "area_px")])
 
 # Rasterise to a labelled mask (the "Schablone") and write it with a legend.
 mask <- at_mask(proj, type = "labelled")
@@ -107,8 +145,13 @@ memory. `at_image_capabilities()` reports which applies to an image.
 `hyperannotatR.max_read_bytes` limits window/NPY array allocations and mask
 grids; it does not bound eager TIFF decoding or total process memory.
 
-For a bundled spectral example, `at_example_image("cube")` opens a 40-band
-ENVI cube without a vendor SDK. Saved file-backed projects retain references
+For Cubert recordings, `at_read_slot()` requests selected rows, columns and
+bands from one original slot through cuvis.r. Check status and quality before
+using a frame. For TIVITA, confirm the acquisition profile and row direction
+before transferring any ROI. Review registered proposals before training and
+keep repeated frames from the same subject in one split.
+
+Saved file-backed projects retain references
 to their source files. Keep the header, payload and any TIVITA profile sidecar
 together; changed or ambiguous inputs need deliberate `at_relink_source()`
 revalidation. File signatures use size and modification time, not content hashes.
