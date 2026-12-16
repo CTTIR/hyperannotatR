@@ -204,6 +204,10 @@ downstream (recorded, not applied).</p></dd>
 mask (hyperannotatR <code>"multiclass"</code>), <code>"instance"</code> has one id per ROI (hyperannotatR
 <code>"labelled"</code>), <code>"binary"</code> marks foreground. The mapping is recorded in the
 manifest.</p>
+<p>Vendor annotations, predictions, propagated ROIs and entries with any
+explicit review status must have <code>review_status = "reviewed"</code> before
+export. Ordinary manual ROIs without a review status remain eligible.
+Registered sequences require explicit subject grouping.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

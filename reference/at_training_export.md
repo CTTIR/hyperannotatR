@@ -142,6 +142,11 @@ class-code mask (hyperannotatR `"multiclass"`), `"instance"` has one id
 per ROI (hyperannotatR `"labelled"`), `"binary"` marks foreground. The
 mapping is recorded in the manifest.
 
+Vendor annotations, predictions, propagated ROIs and entries with any
+explicit review status must have `review_status = "reviewed"` before
+export. Ordinary manual ROIs without a review status remain eligible.
+Registered sequences require explicit subject grouping.
+
 ## See also
 
 [`at_training_check()`](https://cttir.github.io/hyperannotatR/reference/at_training_check.md),
