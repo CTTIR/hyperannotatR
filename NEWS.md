@@ -1,5 +1,8 @@
 # hyperannotatR (development version)
 
+* Run the reproducible analysis guide from any working directory. All eight
+  synthetic inputs are installed and checked against independent fixtures.
+
 * `at_read_slot()` accepts a reviewed Cubert quality layout for one
   recording and SDK version. The default keeps SDK order.
 * Registered observations now invalidate every descendant across layers.
