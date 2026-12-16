@@ -262,6 +262,64 @@ confine a single ROI to the image without the other repairs, use
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 variables: roi_id &lt;chr&gt;, issue &lt;chr&gt;, severity &lt;chr&gt;, fixable &lt;lgl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="check-a-reflected-frame-against-pixel-edges">Check a reflected frame against pixel edges<a class="anchor" aria-label="anchor" href="#check-a-reflected-frame-against-pixel-edges"></a>
+</h2>
+<p>Suppose a viewer mirrors a 128-column source. A source pixel centre
+at <code>x</code> maps to <code>127 - x</code> in zero-based centre
+coordinates. A rectangle uses pixel <em>edges</em>, so its left and
+right edges instead map through <code>128 - x</code>. Use a deliberately
+asymmetric rectangle to expose a one-pixel discrepancy.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">image</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">width</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_dims.html">at_dims</a></span><span class="op">(</span><span class="va">image</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">mirror</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  recording_id <span class="op">=</span> <span class="st">"demo"</span>, frame_id <span class="op">=</span> <span class="st">"frame-7"</span>, slot <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  revision <span class="op">=</span> <span class="st">"mirror-1"</span>, verified <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="va">width</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">record</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">"tip"</span>, recording_id <span class="op">=</span> <span class="st">"demo"</span>, frame_id <span class="op">=</span> <span class="st">"frame-7"</span>, slot <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  model_id <span class="op">=</span> <span class="st">"fixture"</span>, transform_id <span class="op">=</span> <span class="st">"mirror"</span>, track_id <span class="op">=</span> <span class="st">"branch"</span>,</span>
+<span>  visibility <span class="op">=</span> <span class="st">"visible"</span>, layer <span class="op">=</span> <span class="st">"review"</span>,</span>
+<span>  roi <span class="op">=</span> <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">9</span>, <span class="fl">14</span>, <span class="fl">14</span>, <span class="st">"tip"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">mirrored</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_import_proposals.html">at_import_proposals</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_project.html">at_project</a></span><span class="op">(</span><span class="va">image</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">record</span><span class="op">)</span>,</span>
+<span>                                <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mirror <span class="op">=</span> <span class="va">mirror</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Test the transformed mask against manually calculated indices. It has
+five rows and nine columns, with no pixels outside the rectangle. This
+verifies geometry only. The proposal is still pending review.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">actual</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">mirrored</span>, type <span class="op">=</span> <span class="st">"binary"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">128</span>, <span class="fl">128</span><span class="op">)</span></span>
+<span><span class="va">expected</span><span class="op">[</span><span class="fl">10</span><span class="op">:</span><span class="fl">14</span>, <span class="op">(</span><span class="va">width</span> <span class="op">-</span> <span class="fl">13</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">width</span> <span class="op">-</span> <span class="fl">5</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">actual</span><span class="op">)</span> <span class="op">==</span> <span class="fl">45L</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="op">(</span><span class="va">actual</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">==</span> <span class="va">expected</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>selected <span class="op">=</span> <span class="va">actual</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; selected</span></span>
+<span><span class="co">#&gt; FALSE  TRUE </span></span>
+<span><span class="co">#&gt; 16339    45</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.6</span>, <span class="fl">4.7</span>, <span class="fl">0.8</span>, <span class="fl">0.5</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NA</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">width</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">0</span><span class="op">)</span>, xaxs <span class="op">=</span> <span class="st">"i"</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
+<span>       xlab <span class="op">=</span> <span class="st">"Column edge"</span>, ylab <span class="op">=</span> <span class="st">"Row edge"</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">width</span> <span class="op">/</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#697787"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/rect.html" class="external-link">rect</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">9</span>, <span class="fl">14</span>, <span class="fl">14</span>, border <span class="op">=</span> <span class="st">"#00796b"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/rect.html" class="external-link">rect</a></span><span class="op">(</span><span class="va">width</span> <span class="op">-</span> <span class="fl">14</span>, <span class="fl">9</span>, <span class="va">width</span> <span class="op">-</span> <span class="fl">5</span>, <span class="fl">14</span>, col <span class="op">=</span> <span class="st">"#1565c0"</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">11.5</span>, <span class="va">width</span> <span class="op">-</span> <span class="fl">16</span>, <span class="fl">11.5</span>, length <span class="op">=</span> <span class="fl">0.08</span>, col <span class="op">=</span> <span class="st">"#173451"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="annotation-model_files/figure-html/mirror-map-1.png" class="r-plt" alt="An outlined source rectangle near column five is reflected across the centre to a blue rectangle near the opposite edge." width="576"><p class="caption">
+The dotted line is the mirror axis. Rows remain unchanged.
+</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="pyramid-levels-and-coordinate-transforms">Pyramid levels and coordinate transforms<a class="anchor" aria-label="anchor" href="#pyramid-levels-and-coordinate-transforms"></a>
 </h2>
 <p>Whole-slide and multiplex images are pyramids: the same scene stored
@@ -274,7 +332,7 @@ coordinate unambiguous and every transform reversible.</p>
 <code><a href="../reference/at_roi_rescale.html">at_roi_rescale()</a></code> assumes an exact power-of-two pyramid and
 needs no image: going from level 0 to level 2 divides coordinates by
 four.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">100</span>, <span class="fl">100</span>, label <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span></span>
 <span><span class="va">r2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_roi_rescale.html">at_roi_rescale</a></span><span class="op">(</span><span class="va">r0</span>, from_level <span class="op">=</span> <span class="fl">0</span>, to_level <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_roi_bbox.html">at_roi_bbox</a></span><span class="op">(</span><span class="va">r2</span><span class="op">)</span></span>
@@ -283,7 +341,7 @@ four.</p>
 dimensions of an image, so it is exact for pyramids with any
 downsampling ratio. For the bundled multiplex example, whose levels
 measure 512, 256, and 128 pixels, the two approaches agree:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mimg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"multiplex"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_dims.html">at_dims</a></span><span class="op">(</span><span class="va">mimg</span>, level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 512 512</span></span>

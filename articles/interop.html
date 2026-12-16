@@ -181,6 +181,61 @@ original image and check that the labels came through intact.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span><span class="op">$</span><span class="va">label</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">imported</span><span class="op">)</span><span class="op">$</span><span class="va">label</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <div class="section level3">
+<h3 id="check-object-identity-and-membership-after-exchange">Check object identity and membership after exchange<a class="anchor" aria-label="anchor" href="#check-object-identity-and-membership-after-exchange"></a>
+</h3>
+<p>Matching labels alone would miss a swapped object or a one-pixel
+shift. Compare the original and returned masks on the same image, then
+deliberately shift one synthetic rectangle to see the failure signal.
+This check concerns the declared pixel grid. Establish the identity of
+the source image before comparing geometries.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">original_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span><span class="op">$</span><span class="va">roi_id</span><span class="op">)</span></span>
+<span><span class="va">returned_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">imported</span><span class="op">)</span><span class="op">$</span><span class="va">roi_id</span><span class="op">)</span></span>
+<span><span class="va">raster</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">p</span>, type <span class="op">=</span> <span class="st">"binary"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">original_ids</span>, <span class="va">returned_ids</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">raster</span><span class="op">(</span><span class="va">proj</span><span class="op">)</span> <span class="op">==</span> <span class="fu">raster</span><span class="op">(</span><span class="va">imported</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reference_box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">11</span>, <span class="fl">9</span>, <span class="st">"focus"</span><span class="op">)</span></span>
+<span><span class="va">shifted_box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">12</span>, <span class="fl">9</span>, <span class="st">"focus"</span><span class="op">)</span></span>
+<span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">r</span>, type <span class="op">=</span> <span class="st">"binary"</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">old_cells</span> <span class="op">&lt;-</span> <span class="fu">cells</span><span class="op">(</span><span class="va">reference_box</span><span class="op">)</span></span>
+<span><span class="va">new_cells</span> <span class="op">&lt;-</span> <span class="fu">cells</span><span class="op">(</span><span class="va">shifted_box</span><span class="op">)</span></span>
+<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  lost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">old_cells</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">new_cells</span><span class="op">)</span>,</span>
+<span>  retained <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">old_cells</span> <span class="op">&amp;</span> <span class="va">new_cells</span><span class="op">)</span>,</span>
+<span>  gained <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">old_cells</span> <span class="op">&amp;</span> <span class="va">new_cells</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">28</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">change</span></span>
+<span><span class="co">#&gt;     lost retained   gained </span></span>
+<span><span class="co">#&gt;        4       28        4</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0.6</span>, <span class="fl">6</span><span class="op">)</span>, xpd <span class="op">=</span> <span class="cn">NA</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">change_map</span> <span class="op">&lt;-</span> <span class="va">old_cells</span> <span class="op">+</span> <span class="fl">2L</span> <span class="op">*</span> <span class="va">new_cells</span></span>
+<span>  <span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#edf2f7"</span>, <span class="st">"#cb5a2c"</span>, <span class="st">"#1565c0"</span>, <span class="st">"#00796b"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">change_map</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">change_map</span><span class="op">)</span><span class="op">:</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">colours</span>,</span>
+<span>        axes <span class="op">=</span> <span class="cn">FALSE</span>, asp <span class="op">=</span> <span class="fl">11</span> <span class="op">/</span> <span class="fl">15</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"right"</span>, inset <span class="op">=</span> <span class="op">-</span><span class="fl">0.22</span>, bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.8</span>, border <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>         fill <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Lost"</span>, <span class="st">"Gained"</span>, <span class="st">"Shared"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="interop_files/figure-html/shift-map-1.png" class="r-plt" alt="An eight-column rectangle shifts by one pixel. The lost left and gained right edges each contain four cells." width="528"><p class="caption">
+The area is unchanged. Eight pixels change membership.
+</p>
+</div>
+</div>
+<div class="section level3">
 <h3 id="coordinate-levels-and-legacy-imports">Coordinate levels and legacy imports<a class="anchor" aria-label="anchor" href="#coordinate-levels-and-legacy-imports"></a>
 </h3>
 <p>An ROI can be stored at any level of a pyramidal image, and the
@@ -195,7 +250,7 @@ scale factors; no power-of-two pyramid is inferred. Vector geometry
 round trips use floating-point precision (relative tolerance
 <code>1e-12</code>), so a region drawn on an overview level comes back
 with the same level-0 area whichever format carried it:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"multiplex"</span><span class="op">)</span></span>
 <span><span class="va">lp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_project.html">at_project</a></span><span class="op">(</span><span class="va">mx</span>, <span class="fu"><a href="../reference/at_layer_add.html">at_layer_add</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"regions"</span><span class="op">)</span>,</span>
 <span>                                  <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">40</span>, label <span class="op">=</span> <span class="st">"a"</span>, level <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -237,7 +292,7 @@ expect <em>y</em> to increase upward. Set <code>flip_y = TRUE</code> to
 write coordinates in that upward convention; the y-axis is mirrored
 about the image height. If you write flipped, you must read flipped,
 supplying the same <code>height</code> so the inversion is undone:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_dims.html">at_dims</a></span><span class="op">(</span><span class="va">proj</span><span class="op">$</span><span class="va">image</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span><span class="va">gj_flip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".geojson"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_geojson.html">at_write_geojson</a></span><span class="op">(</span><span class="va">proj</span>, <span class="va">gj_flip</span>, flip_y <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -290,7 +345,7 @@ dropped. Input is validated strictly: malformed structure, contradictory
 repeated fields (identical repeats, which QuPath 0.7.0 emits, are
 accepted), conflicting colours or object types, and repeated ROI ids are
 refused with an <code>INVALID_GEOJSON</code> error.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">qp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".geojson"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_qupath.html">at_write_qupath</a></span><span class="op">(</span><span class="va">proj</span>, <span class="va">qp</span><span class="op">)</span></span>
 <span><span class="va">feature</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/read_json.html" class="external-link">read_json</a></span><span class="op">(</span><span class="va">qp</span><span class="op">)</span><span class="op">$</span><span class="va">features</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
@@ -321,7 +376,7 @@ in both directions. QuPath keeps a single colour per classification
 name, so identical labels with different layer colours collapse to the
 first colour it sees. Reading the file back recovers the hex colours
 onto the layer style:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lyr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_qupath.html">at_read_qupath</a></span><span class="op">(</span><span class="va">qp</span><span class="op">)</span></span>
 <span><span class="va">lyr</span><span class="op">$</span><span class="va">style</span><span class="op">$</span><span class="va">colour</span></span>
 <span><span class="co">#&gt;    tumour  necrosis    stroma </span></span>
@@ -340,7 +395,7 @@ records the mask type, level, dimensions, and one entry per class
 sidecar is what turns an anonymous grid of integers into something a
 downstream model can interpret without guessing which value meant which
 class, and it travels with the raster so the mapping is never lost.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">proj</span>, type <span class="op">=</span> <span class="st">"labelled"</span><span class="op">)</span></span>
 <span><span class="va">mp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".tiff"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">mp</span><span class="op">)</span></span>
@@ -366,17 +421,17 @@ one integer per label. Whichever you choose, the legend describes
 exactly what the pixels mean. On the Python side, read the TIFF as an
 integer array and load the legend to map values back to labels. This
 chunk is illustrative and is not run when the vignette is built.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="im">import</span> json</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="im">import</span> tifffile</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>mask <span class="op">=</span> tifffile.imread(<span class="st">"mask.tiff"</span>)</span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"mask.tiff.legend.json"</span>) <span class="im">as</span> f:</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>    legend <span class="op">=</span> json.load(f)</span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>labels <span class="op">=</span> {e[<span class="st">"value"</span>]: e[<span class="st">"label"</span>] <span class="cf">for</span> e <span class="kw">in</span> legend[<span class="st">"legend"</span>]}</span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="cf">for</span> value, label <span class="kw">in</span> labels.items():</span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>    <span class="bu">print</span>(label, <span class="bu">int</span>(np.<span class="bu">sum</span>(mask <span class="op">==</span> value)), <span class="st">"px"</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="im">import</span> tifffile</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>mask <span class="op">=</span> tifffile.imread(<span class="st">"mask.tiff"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"mask.tiff.legend.json"</span>) <span class="im">as</span> f:</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    legend <span class="op">=</span> json.load(f)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>labels <span class="op">=</span> {e[<span class="st">"value"</span>]: e[<span class="st">"label"</span>] <span class="cf">for</span> e <span class="kw">in</span> legend[<span class="st">"legend"</span>]}</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="cf">for</span> value, label <span class="kw">in</span> labels.items():</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>    <span class="bu">print</span>(label, <span class="bu">int</span>(np.<span class="bu">sum</span>(mask <span class="op">==</span> value)), <span class="st">"px"</span>)</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="csv-and-wkt">CSV and WKT<a class="anchor" aria-label="anchor" href="#csv-and-wkt"></a>
@@ -387,7 +442,7 @@ geometry in a Well-Known Text <code>geometry</code> column, plus the
 metadata fields. <code><a href="../reference/at_read_rois_csv.html">at_read_rois_csv()</a></code> parses any CSV with at
 least <code>label</code> and <code>geometry</code> columns back into a
 layer.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_rois_csv.html">at_write_rois_csv</a></span><span class="op">(</span><span class="va">proj</span>, <span class="va">csv</span><span class="op">)</span></span>
 <span><span class="va">lyr_csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_rois_csv.html">at_read_rois_csv</a></span><span class="op">(</span><span class="va">csv</span>, layer_name <span class="op">=</span> <span class="st">"regions"</span><span class="op">)</span></span>

@@ -216,6 +216,69 @@ table(as.integer(m))
 #> 231248  19600  11296
 ```
 
+## Compare two regions in a spectral cube
+
+A single display band can hide spectral differences. In the bundled
+40-band cube, draw two nonoverlapping rectangles of equal area. The
+first covers columns and rows 25 through 52 in R. The second uses the
+same rows and columns 65 through 92. These are synthetic data. Both
+regions share one acquisition.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+spectral <- at_example_image("cube")
+paired <- at_project(spectral, at_layer("targets")) |>
+  at_add_roi("targets", at_roi_rect(24, 24, 52, 52, "left")) |>
+  at_add_roi("targets", at_roi_rect(64, 24, 92, 52, "right"))
+curves <- at_extract(paired, bands = 1:40)
+check_roi(nrow(curves) == 80L, curves$n_valid == 28L * 28L)
+left <- curves[curves$label == "left", ]
+right <- curves[curves$label == "right", ]
+check_roi(identical(left$band, right$band))
+```
+
+Independently verify one plotted point with a direct window read. The
+`xrange` and `yrange` arguments take inclusive, one-based indices.
+
+``` r
+
+patch <- at_tile(spectral, xrange = c(25, 52), yrange = c(25, 52),
+                 bands = 20L)
+check_roi(abs(mean(patch) - left$value[left$band == 20L]) < 1e-8)
+```
+
+``` r
+
+local({
+  old <- par(mar = c(4.6, 6.0, 2.7, 0.6), bg = "white")
+  on.exit(par(old))
+  colours <- c("#1565c0", "#00796b")
+  matplot(left$wavelength, cbind(left$value, right$value), type = "l",
+          col = colours, lwd = 2, lty = 1:2, xlab = "Wavelength (nm)",
+          ylab = "", las = 1)
+  mtext("Mean stored value", side = 2, line = 4.6)
+  legend("top", c("Left", "Right"), col = colours, lty = 1:2,
+         inset = -0.18, xpd = NA,
+         lwd = 2, bty = "n", horiz = TRUE)
+})
+```
+
+![Two spectra across 40 synthetic bands with different responses in the
+left and right
+rectangles.](hyperannotatR_files/figure-html/paired-spectra-1.png)
+
+Mean stored values for two equal areas. The horizontal axis uses the
+fixture’s own band table.
+
+A wavelength label describes the horizontal axis. A physical vertical
+axis requires independent value calibration. Keep the two region means
+paired when comparing repeated observations from the same acquisition.
+
 ## Writing the mask to disk
 
 Finally we write the mask out.

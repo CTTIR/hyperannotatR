@@ -440,6 +440,89 @@ numbers. A zero white-minus-dark denominator yields <code>NA</code>.</p>
 <span><span class="co">#&gt; [1] "raw-&gt;reflectance"</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="reconstruct-a-spectral-window-from-two-tiles">Reconstruct a spectral window from two tiles<a class="anchor" aria-label="anchor" href="#reconstruct-a-spectral-window-from-two-tiles"></a>
+</h2>
+<p>A backend must preserve both the band sequence and the seam between
+adjacent tiles. Test a non-square crop with three widely separated
+bands. The two halves meet between columns 17 and 18.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">source_cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">20L</span>, <span class="fl">40L</span><span class="op">)</span></span>
+<span><span class="va">read_piece</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">source_cube</span>, xrange <span class="op">=</span> <span class="va">x</span>, yrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7L</span>, <span class="fl">18L</span><span class="op">)</span>, bands <span class="op">=</span> <span class="va">selected</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu">read_piece</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">31L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">first_half</span> <span class="op">&lt;-</span> <span class="fu">read_piece</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">17L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">second_half</span> <span class="op">&lt;-</span> <span class="fu">read_piece</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18L</span>, <span class="fl">31L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">full</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12L</span>, <span class="fl">28L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">seams</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">selected</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">piece</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">first_half</span><span class="op">[</span>, , <span class="va">k</span><span class="op">]</span>, <span class="va">second_half</span><span class="op">[</span>, , <span class="va">k</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">piece</span> <span class="op">-</span> <span class="va">full</span><span class="op">[</span>, , <span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="va">seams</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>band <span class="op">=</span> <span class="va">selected</span>, maximum_error <span class="op">=</span> <span class="va">seams</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   band maximum_error</span></span>
+<span><span class="co">#&gt; 1    1             0</span></span>
+<span><span class="co">#&gt; 2   20             0</span></span>
+<span><span class="co">#&gt; 3   40             0</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="keep-unsupported-ratios-explicit">Keep unsupported ratios explicit<a class="anchor" aria-label="anchor" href="#keep-unsupported-ratios-explicit"></a>
+</h3>
+<p>These three artificial channels have the same measured counts. The
+middle channel has no white-minus-dark range. Its reflectance must stay
+missing. The last measurement lies above its white reference. Keep that
+value visible for review.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">55</span>, <span class="fl">55</span>, <span class="fl">55</span><span class="op">)</span></span>
+<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>white <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">10</span>, <span class="fl">40</span><span class="op">)</span>, dark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_convert_values.html">at_convert_values</a></span><span class="op">(</span><span class="va">counts</span>, from <span class="op">=</span> <span class="st">"raw"</span>, to <span class="op">=</span> <span class="st">"reflectance"</span>,</span>
+<span>                           calibration <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="va">ratio</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ratio</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="va">ratio</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>channel <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, counts <span class="op">=</span> <span class="va">counts</span>, fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">ratio</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   channel counts fraction</span></span>
+<span><span class="co">#&gt; 1       1     55      0.5</span></span>
+<span><span class="co">#&gt; 2       2     55       NA</span></span>
+<span><span class="co">#&gt; 3       3     55      1.5</span></span></code></pre></div>
+<p>This arithmetic example assumes matched linear measurements. Never
+apply the operation to an already processed reflectance export. For a
+TIVITA scan retain the log and band evidence with the original source.
+For a Cubert recording, use <code><a href="../reference/at_read_slot.html">at_read_slot()</a></code> and inspect the
+slot status, frame flags and quality plane before conversion.</p>
+</div>
+<div class="section level3">
+<h3 id="check-the-quality-plane-in-the-same-grid">Check the quality plane in the same grid<a class="anchor" aria-label="anchor" href="#check-the-quality-plane-in-the-same-grid"></a>
+</h3>
+<p>A matching matrix size does not establish that a flag belongs to a
+given pixel. The default read uses the SDK order. If an independent
+comparison for this specific stored recording has established a
+column-major quality plane, reuse the reviewed source from
+<code>hypervideoR::hv_quality_layout()</code>. Its declaration names the
+SDK version and file digest. Each opt-in call hashes the full recording.
+Use the block reader for repeated windows on long recordings.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reviewed_window</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">session</span>, <span class="va">source</span>, <span class="va">slot</span>, <span class="va">rows</span>, <span class="va">cols</span>, <span class="va">bands</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">declaration</span> <span class="op">&lt;-</span> <span class="va">source</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">layout</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">declaration</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span>  <span class="va">tile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_slot.html">at_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="va">slot</span>, <span class="va">rows</span>, <span class="va">cols</span>, <span class="va">bands</span>,</span>
+<span>                       quality_layout <span class="op">=</span> <span class="va">declaration</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">status</span>, <span class="st">"ok"</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">values</span>, quality <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">quality</span>,</span>
+<span>       frame_flags <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">frame_flags</span>, layout <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">layout_evidence</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="fu">reviewed_window</span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1L</span>, <span class="fl">1L</span>, <span class="fl">1L</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>With a reviewed recording, compare the selected codes to the matching
+video block and inspect the frame flags as a separate observation.
+Reordering an already cropped quality plane can assign a flag to the
+wrong spectrum. A missing declaration leaves this example
+unresolved.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="registering-a-custom-backend">Registering a custom backend<a class="anchor" aria-label="anchor" href="#registering-a-custom-backend"></a>
 </h2>
 <p>Adding support for a new format means supplying the four functions
@@ -450,7 +533,7 @@ turns a request into a <code>[y, x, band]</code> array. Here is a
 complete, self-contained backend for a toy “constant image” format that
 stores only a size and a fill value, and synthesises pixels on
 demand.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">const_read</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">path</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span>                 <span class="co"># list(width, height, bands, value)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span>
@@ -491,13 +574,13 @@ demand.</p>
 <p>The new backend now behaves like any other — it appears in the
 registry, is auto-detected from the file, and serves tiles through
 <code><a href="../reference/at_tile.html">at_tile()</a></code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".const"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">64L</span>, height <span class="op">=</span> <span class="fl">48L</span>, bands <span class="op">=</span> <span class="fl">2L</span>, value <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cimg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_image.html">at_read_image</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="va">cimg</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2df26b9c7ee3.const</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2eb910fc444b.const</span></span></span>
 <span><span class="co">#&gt; backend: <span style="color: #0000BB;">"const"</span>  |  dtype: <span style="color: #0000BB;">"double"</span></span></span>
 <span><span class="co">#&gt; size: 64 x 48 px  |  levels: 1  |  bands: 2</span></span>
 <span><span class="co">#&gt; pixel size: 1 x 1 px</span></span>
@@ -589,7 +672,7 @@ and decoded-array bytes under the caller’s image identity, including
 after a closed image reopens. Cache hits do not count as backend reads;
 header/metadata I/O is not included in the payload counter. This example
 makes two identical requests but records one backend tile read:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_close_image.html">at_close_image</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_read_stats.html">at_read_stats</a></span><span class="op">(</span><span class="va">cu</span>, reset <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">cu</span>, xrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, yrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, bands <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>

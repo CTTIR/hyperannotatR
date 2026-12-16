@@ -62,7 +62,7 @@ The legacy image backend still materialises a single measurement.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">at_read_slot</span><span class="op">(</span><span class="va">source</span>, <span class="va">slot</span>, <span class="va">rows</span>, <span class="va">cols</span>, <span class="va">bands</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">at_read_slot</span><span class="op">(</span><span class="va">source</span>, <span class="va">slot</span>, <span class="va">rows</span>, <span class="va">cols</span>, <span class="va">bands</span>, quality_layout <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">at_physical_tile</span><span class="op">(</span></span>
 <span>  <span class="va">image</span>,</span>
@@ -89,6 +89,16 @@ The legacy image backend still materialises a single measurement.</p>
 <dt id="arg-rows-cols-bands">rows, cols, bands<a class="anchor" aria-label="anchor" href="#arg-rows-cols-bands"></a></dt>
 <dd><p>One-based selectors. Supply all three for slot
 reads. For an annotation image bands defaults to all bands.</p></dd>
+
+
+<dt id="arg-quality-layout">quality_layout<a class="anchor" aria-label="anchor" href="#arg-quality-layout"></a></dt>
+<dd><p>Leave <code>NULL</code> for the SDK order. To use an independently
+established stored cube layout, pass the <code>metadata$layout</code> list from a
+source reviewed with <code>hypervideoR::hv_quality_layout()</code>. It must contain
+<code>quality_layout = "column_major"</code>, the recording's <code>source_sha256</code>,
+nonempty <code>evidence</code> and the matching <code>sdk</code> version. This option hashes
+the recording on each call. The reader selects quality codes on the
+full source grid before cropping. Only the quality order changes.</p></dd>
 
 
 <dt id="arg-image">image<a class="anchor" aria-label="anchor" href="#arg-image"></a></dt>

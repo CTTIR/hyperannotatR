@@ -333,6 +333,98 @@ at_convert_values(c(100, 550, 1000), from = "raw", to = "reflectance",
 #> [1] "raw->reflectance"
 ```
 
+## Reconstruct a spectral window from two tiles
+
+A backend must preserve both the band sequence and the seam between
+adjacent tiles. Test a non-square crop with three widely separated
+bands. The two halves meet between columns 17 and 18.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+source_cube <- at_example_image("cube")
+selected <- c(1L, 20L, 40L)
+read_piece <- function(x) {
+  at_tile(source_cube, xrange = x, yrange = c(7L, 18L), bands = selected)
+}
+full <- read_piece(c(4L, 31L))
+first_half <- read_piece(c(4L, 17L))
+second_half <- read_piece(c(18L, 31L))
+check_roi(identical(dim(full), c(12L, 28L, 3L)))
+seams <- vapply(seq_along(selected), function(k) {
+  piece <- cbind(first_half[, , k], second_half[, , k])
+  max(abs(piece - full[, , k]))
+}, numeric(1))
+check_roi(seams == 0)
+data.frame(band = selected, maximum_error = seams)
+#>   band maximum_error
+#> 1    1             0
+#> 2   20             0
+#> 3   40             0
+```
+
+### Keep unsupported ratios explicit
+
+These three artificial channels have the same measured counts. The
+middle channel has no white-minus-dark range. Its reflectance must stay
+missing. The last measurement lies above its white reference. Keep that
+value visible for review.
+
+``` r
+
+counts <- c(55, 55, 55)
+reference <- list(white = c(100, 10, 40), dark = c(10, 10, 10))
+ratio <- at_convert_values(counts, from = "raw", to = "reflectance",
+                           calibration = reference)
+check_roi(ratio[1] == 0.5, is.na(ratio[2]), ratio[3] == 1.5)
+data.frame(channel = 1:3, counts = counts, fraction = as.numeric(ratio))
+#>   channel counts fraction
+#> 1       1     55      0.5
+#> 2       2     55       NA
+#> 3       3     55      1.5
+```
+
+This arithmetic example assumes matched linear measurements. Never apply
+the operation to an already processed reflectance export. For a TIVITA
+scan retain the log and band evidence with the original source. For a
+Cubert recording, use
+[`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+and inspect the slot status, frame flags and quality plane before
+conversion.
+
+### Check the quality plane in the same grid
+
+A matching matrix size does not establish that a flag belongs to a given
+pixel. The default read uses the SDK order. If an independent comparison
+for this specific stored recording has established a column-major
+quality plane, reuse the reviewed source from
+`hypervideoR::hv_quality_layout()`. Its declaration names the SDK
+version and file digest. Each opt-in call hashes the full recording. Use
+the block reader for repeated windows on long recordings.
+
+``` r
+
+reviewed_window <- function(session, source, slot, rows, cols, bands) {
+  declaration <- source$metadata$layout
+  if (is.null(declaration)) return(NULL)
+  tile <- at_read_slot(session, slot, rows, cols, bands,
+                       quality_layout = declaration)
+  if (!identical(tile$status, "ok")) return(NULL)
+  list(values = tile$values, quality = tile$quality,
+       frame_flags = tile$frame_flags, layout = tile$provenance$layout_evidence)
+}
+check_roi(is.null(reviewed_window(NULL, list(metadata = list()), 1L, 1L, 1L, 1L)))
+```
+
+With a reviewed recording, compare the selected codes to the matching
+video block and inspect the frame flags as a separate observation.
+Reordering an already cropped quality plane can assign a flag to the
+wrong spectrum. A missing declaration leaves this example unresolved.
+
 ## Registering a custom backend
 
 Adding support for a new format means supplying the four functions and
@@ -396,7 +488,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file2df26b9c7ee3.const
+#> <annot_image> file2eb910fc444b.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

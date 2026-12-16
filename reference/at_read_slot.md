@@ -9,7 +9,7 @@ measurement.
 ## Usage
 
 ``` r
-at_read_slot(source, slot, rows, cols, bands)
+at_read_slot(source, slot, rows, cols, bands, quality_layout = NULL)
 
 at_physical_tile(
   image,
@@ -35,6 +35,16 @@ at_physical_tile(
 
   One-based selectors. Supply all three for slot reads. For an
   annotation image bands defaults to all bands.
+
+- quality_layout:
+
+  Leave `NULL` for the SDK order. To use an independently established
+  stored cube layout, pass the `metadata$layout` list from a source
+  reviewed with `hypervideoR::hv_quality_layout()`. It must contain
+  `quality_layout = "column_major"`, the recording's `source_sha256`,
+  nonempty `evidence` and the matching `sdk` version. This option hashes
+  the recording on each call. The reader selects quality codes on the
+  full source grid before cropping. Only the quality order changes.
 
 - image:
 

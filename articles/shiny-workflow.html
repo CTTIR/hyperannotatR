@@ -144,7 +144,7 @@ into a temporary directory so the queue has real files to iterate.</p>
 <span><span class="va">sess</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 0  |  cursor: 1</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpcwCiOw/hyperannotatR-example-session-329c3a770851</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpnGpj51/hyperannotatR-example-session-33601d8a8f2f</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>Every image starts with status <code>"pending"</code>, the cursor
 sits on the first image, and per-image projects are materialised lazily
 — nothing is read from disk until you visit it.</p>
@@ -409,6 +409,64 @@ revision before calling <code><a href="../reference/at_import_proposals.html">at
 happens in R. Marking a queue entry complete in the browser cannot
 approve a track. A TIVITA scan stays a single acquisition unless a real
 sequence is documented.</p>
+<div class="section level3">
+<h3 id="rehearse-a-correction-before-releasing-a-track">Rehearse a correction before releasing a track<a class="anchor" aria-label="anchor" href="#rehearse-a-correction-before-releasing-a-track"></a>
+</h3>
+<p>This exercise runs without a browser. Two proposed regions share a
+parent–child relationship in one frame. The child layer appears first in
+the interface. Review order still follows the dependency.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_project.html">at_project</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span>,</span>
+<span>                   <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"detail"</span><span class="op">)</span>, <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"outline"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>same <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  recording_id <span class="op">=</span> <span class="st">"example"</span>, frame_id <span class="op">=</span> <span class="st">"frame-8"</span>, slot <span class="op">=</span> <span class="fl">8L</span>,</span>
+<span>  verified <span class="op">=</span> <span class="cn">TRUE</span>, revision <span class="op">=</span> <span class="st">"manual-1"</span>, matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">region</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">key</span>, <span class="va">box</span>, <span class="va">parent</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">key</span>, recording_id <span class="op">=</span> <span class="st">"example"</span>, frame_id <span class="op">=</span> <span class="st">"frame-8"</span>,</span>
+<span>       slot <span class="op">=</span> <span class="fl">8L</span>, track_id <span class="op">=</span> <span class="st">"track-1"</span>, transform_id <span class="op">=</span> <span class="st">"same"</span>,</span>
+<span>       model_id <span class="op">=</span> <span class="st">"synthetic"</span>, visibility <span class="op">=</span> <span class="st">"visible"</span>, layer <span class="op">=</span> <span class="va">key</span>,</span>
+<span>       roi <span class="op">=</span> <span class="va">box</span>, parent_id <span class="op">=</span> <span class="va">parent</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu">region</span><span class="op">(</span><span class="st">"outline"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">45</span>, <span class="fl">50</span>, <span class="st">"region"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">region</span><span class="op">(</span><span class="st">"detail"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">19</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="st">"patch"</span><span class="op">)</span>, <span class="st">"outline"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_import_proposals.html">at_import_proposals</a></span><span class="op">(</span><span class="va">demo</span>, <span class="va">records</span>, <span class="va">tx</span><span class="op">)</span></span>
+<span><span class="va">approve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/at_import_proposals.html">at_review_observation</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span>, <span class="st">"accept"</span>, <span class="fu"><a href="../reference/at_annotation_revision.html">at_annotation_revision</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span>,</span>
+<span>                        <span class="st">"reader-1"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">approved</span> <span class="op">&lt;-</span> <span class="fu">approve</span><span class="op">(</span><span class="fu">approve</span><span class="op">(</span><span class="va">demo</span>, <span class="st">"outline"</span><span class="op">)</span>, <span class="st">"detail"</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_import_proposals.html">at_review_export</a></span><span class="op">(</span><span class="va">approved</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span><span class="op">)</span></span></code></pre></div>
+<p>A new boundary can change the interpretation of a smaller region.
+Correct the outline, then verify that release is blocked. In practice
+the second reviewer must inspect the detail again before accepting
+it.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">seen</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_annotation_revision.html">at_annotation_revision</a></span><span class="op">(</span><span class="va">approved</span><span class="op">)</span></span>
+<span><span class="va">edited</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_import_proposals.html">at_review_observation</a></span><span class="op">(</span></span>
+<span>  <span class="va">approved</span>, <span class="st">"outline"</span>, <span class="st">"correct"</span>, <span class="va">seen</span>, <span class="st">"reader-2"</span>,</span>
+<span>  <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">12</span>, <span class="fl">46</span>, <span class="fl">50</span>, <span class="st">"region"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">blocked</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_import_proposals.html">at_review_export</a></span><span class="op">(</span><span class="va">edited</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">identity</span><span class="op">)</span></span>
+<span><span class="va">stale</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/at_import_proposals.html">at_review_observation</a></span><span class="op">(</span><span class="va">edited</span>, <span class="st">"detail"</span>, <span class="st">"accept"</span>, <span class="va">seen</span>, <span class="st">"reader-1"</span><span class="op">)</span>,</span>
+<span>  error <span class="op">=</span> <span class="va">identity</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">blocked</span><span class="op">$</span><span class="va">code</span>, <span class="st">"REVIEW_REQUIRED"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">stale</span><span class="op">$</span><span class="va">code</span>, <span class="st">"STALE_REVISION"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">final</span> <span class="op">&lt;-</span> <span class="fu">approve</span><span class="op">(</span><span class="va">edited</span>, <span class="st">"detail"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_import_proposals.html">at_review_export</a></span><span class="op">(</span><span class="va">final</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">decision</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "accept"  "correct"</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="copy-forward-for-serial-sections">Copy-forward for serial sections<a class="anchor" aria-label="anchor" href="#copy-forward-for-serial-sections"></a>
@@ -477,7 +535,7 @@ readers, or prevent another process from replacing files between a path
 check and a read. Keep the app local and use operating-system
 permissions and trusted readers when access must be restricted. A shared
 deployment needs its own access controls.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_set_status.html">at_set_status</a></span><span class="op">(</span><span class="va">sess</span>, <span class="fl">1</span>, <span class="st">"complete"</span><span class="op">)</span></span>
 <span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_next.html">at_next</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>
 <span></span>
@@ -486,7 +544,7 @@ deployment needs its own access controls.</p>
 <span><span class="va">recovered</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 1  |  cursor: 2</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpcwCiOw/hyperannotatR-example-session-329c3a770851</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpnGpj51/hyperannotatR-example-session-33601d8a8f2f</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>The cursor, statuses, materialised projects, and templates all come
 back intact.</p>
 <p>File-backed images are saved as a versioned source descriptor (the
@@ -494,7 +552,7 @@ canonical source path, backend and reader options), not as pixels, and
 are reopened when needed; keep the original source files available.
 In-memory images keep their only pixel copy. A session whose sources are
 unavailable still loads, with its annotations intact.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_inspect_saved.html">at_inspect_saved</a></span><span class="op">(</span><span class="st">"annotations/_session.rds"</span><span class="op">)</span></span>
 <span><span class="va">project</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_current.html">at_current</a></span><span class="op">(</span><span class="va">recovered</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_inspect_source.html">at_inspect_source</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
@@ -544,14 +602,14 @@ the queue with <code><a href="../reference/at_session_status.html">at_session_st
 <code><a href="../reference/at_next.html">at_next()</a></code> / <code><a href="../reference/at_prev.html">at_prev()</a></code> /
 <code><a href="../reference/at_goto.html">at_goto()</a></code>, and read a richer progress report — one column
 per label — with <code><a href="../reference/at_manifest.html">at_manifest()</a></code>.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_session_status.html">at_session_status</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 9</span></span></span>
 <span><span class="co">#&gt;     idx entry_id              export_stem path  name  status project_path n_rois</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_329c2228e43… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_329c2228e43… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_329c2228e43… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_33605756956… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_33605756956… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_33605756956… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: modified &lt;dttm&gt;</span></span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/at_manifest.html">at_manifest</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>

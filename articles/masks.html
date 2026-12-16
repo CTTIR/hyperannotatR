@@ -383,11 +383,58 @@ and both classes stay recoverable with <code><a href="https://rdrr.io/r/base/bit
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 b        16</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="count-shared-pixels-once">Count shared pixels once<a class="anchor" aria-label="anchor" href="#count-shared-pixels-once"></a>
+</h2>
+<p>The two rectangles above each cover 16 pixels. Their four shared
+pixels contribute to each region’s own spectrum. For a pooled region
+select the union instead, keeping one copy of every pixel.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">bits</span><span class="op">)</span>, <span class="fl">8</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">in_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/bitwise.html" class="external-link">bitwAnd</a></span><span class="op">(</span><span class="va">membership</span>, <span class="fl">1L</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span></span>
+<span><span class="va">in_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/bitwise.html" class="external-link">bitwAnd</a></span><span class="op">(</span><span class="va">membership</span>, <span class="fl">2L</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">in_a</span><span class="op">)</span>, B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">in_b</span><span class="op">)</span>, shared <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">in_a</span> <span class="op">&amp;</span> <span class="va">in_b</span><span class="op">)</span>,</span>
+<span>            unique <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">in_a</span> <span class="op">|</span> <span class="va">in_b</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16L</span>, <span class="fl">16L</span>, <span class="fl">4L</span>, <span class="fl">28L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span></span>
+<span><span class="co">#&gt;      A      B shared unique </span></span>
+<span><span class="co">#&gt;     16     16      4     28</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span>, xpd <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">palette</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#edf2f7"</span>, <span class="st">"#1565c0"</span>, <span class="st">"#00796b"</span>, <span class="st">"#f7b348"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">membership</span><span class="op">[</span><span class="fl">8</span><span class="op">:</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">palette</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"right"</span>, inset <span class="op">=</span> <span class="op">-</span><span class="fl">0.29</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Outside"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"Both"</span><span class="op">)</span>,</span>
+<span>         bty <span class="op">=</span> <span class="st">"n"</span>, fill <span class="op">=</span> <span class="va">palette</span>, border <span class="op">=</span> <span class="cn">NA</span>, cex <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="masks_files/figure-html/membership-map-1.png" class="r-plt" alt="An eight by eight mask shows two overlapping squares. Four orange cells belong to both and pale cells lie outside them." width="480"><p class="caption">
+A bitfield preserves the four shared cells for both regions.
+</p>
+</div>
+<p>A one-band toy field illustrates why the denominator matters. Make
+the four shared cells brighter than either exclusive region.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">intensity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">8</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">intensity</span><span class="op">[</span><span class="va">in_a</span> <span class="op">&amp;</span> <span class="va">in_b</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">80</span></span>
+<span><span class="va">unique_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">intensity</span><span class="op">[</span><span class="va">in_a</span> <span class="op">|</span> <span class="va">in_b</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">membership_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">intensity</span><span class="op">[</span><span class="va">in_a</span><span class="op">]</span>, <span class="va">intensity</span><span class="op">[</span><span class="va">in_b</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="va">unique_mean</span> <span class="op">==</span> <span class="fl">20</span>, <span class="va">membership_mean</span> <span class="op">==</span> <span class="fl">27.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>unique_mean <span class="op">=</span> <span class="va">unique_mean</span>, membership_mean <span class="op">=</span> <span class="va">membership_mean</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     unique_mean membership_mean </span></span>
+<span><span class="co">#&gt;            20.0            27.5</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="masks-from-a-project">Masks from a project<a class="anchor" aria-label="anchor" href="#masks-from-a-project"></a>
 </h2>
 <p>On a real project the mask spans the image grid. The bundled example
 carries one layer of three labelled regions:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_project.html">at_example_project</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">proj</span>, type <span class="op">=</span> <span class="st">"multiclass"</span><span class="op">)</span></span>
 <span><span class="va">mc</span></span>
@@ -413,7 +460,7 @@ carries one layer of three labelled regions:</p>
 <p><code><a href="../reference/at_mask_stats.html">at_mask_stats()</a></code> summarises each value — pixel counts,
 area, fraction of the frame, bounding box and centroid — ready for a
 report table:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_mask_stats.html">at_mask_stats</a></span><span class="op">(</span><span class="va">mc</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 12</span></span></span>
 <span><span class="co">#&gt;   value label     n_px area_px area_physical frac_total bbox_xmin bbox_ymin</span></span>
@@ -431,7 +478,7 @@ report table:</p>
 default), and — because a bare integer raster is meaningless without a
 key — a companion <code>&lt;path&gt;.legend.json</code> describing
 it:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dir</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"masks-"</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">dir</span><span class="op">)</span></span>
 <span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir</span>, <span class="st">"regions.tif"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">mc</span>, <span class="va">path</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -457,7 +504,7 @@ it:</p>
 <span><span class="co">#&gt;         "schema_version": 1,</span></span>
 <span><span class="co">#&gt;         "signature": {</span></span>
 <span><span class="co">#&gt;           "size": 526756,</span></span>
-<span><span class="co">#&gt;           "mtime": 1797456520</span></span>
+<span><span class="co">#&gt;           "mtime": 1797463181</span></span>
 <span><span class="co">#&gt;         },</span></span>
 <span><span class="co">#&gt;         "files": null,</span></span>
 <span><span class="co">#&gt;         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",</span></span>
@@ -493,7 +540,7 @@ it:</p>
 <span><span class="co">#&gt;   },</span></span>
 <span><span class="co">#&gt;   "storage": null,</span></span>
 <span><span class="co">#&gt;   "annotatR_version": "0.4.0",</span></span>
-<span><span class="co">#&gt;   "created": "2026-12-16T21:30:05+0000",</span></span>
+<span><span class="co">#&gt;   "created": "2026-12-16T23:21:34+0000",</span></span>
 <span><span class="co">#&gt;   "mask_type": "multiclass",</span></span>
 <span><span class="co">#&gt;   "level": 0,</span></span>
 <span><span class="co">#&gt;   "dims": [512, 512],</span></span>
@@ -558,15 +605,15 @@ invalid.</p>
 </h2>
 <p>A Python pipeline reads the TIFF and its legend directly — no R
 runtime, no bespoke format:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="im">import</span> json</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="im">import</span> tifffile</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>mask <span class="op">=</span> tifffile.imread(<span class="st">"regions.tif"</span>)            <span class="co"># integer array, image grid</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"regions.tif.legend.json"</span>) <span class="im">as</span> f:</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>    legend <span class="op">=</span> json.load(f)</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>value_to_label <span class="op">=</span> {row[<span class="st">"value"</span>]: row[<span class="st">"label"</span>] <span class="cf">for</span> row <span class="kw">in</span> legend[<span class="st">"legend"</span>]}</span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>tumour <span class="op">=</span> mask <span class="op">==</span> <span class="bu">next</span>(v <span class="cf">for</span> v, l <span class="kw">in</span> value_to_label.items() <span class="cf">if</span> l <span class="op">==</span> <span class="st">"tumour"</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="im">import</span> tifffile</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>mask <span class="op">=</span> tifffile.imread(<span class="st">"regions.tif"</span>)            <span class="co"># integer array, image grid</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"regions.tif.legend.json"</span>) <span class="im">as</span> f:</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    legend <span class="op">=</span> json.load(f)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>value_to_label <span class="op">=</span> {row[<span class="st">"value"</span>]: row[<span class="st">"label"</span>] <span class="cf">for</span> row <span class="kw">in</span> legend[<span class="st">"legend"</span>]}</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>tumour <span class="op">=</span> mask <span class="op">==</span> <span class="bu">next</span>(v <span class="cf">for</span> v, l <span class="kw">in</span> value_to_label.items() <span class="cf">if</span> l <span class="op">==</span> <span class="st">"tumour"</span>)</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="reading-masks-back">Reading masks back<a class="anchor" aria-label="anchor" href="#reading-masks-back"></a>
@@ -576,7 +623,7 @@ existing mask — hyperannotatR’s own output, or a
 Cellpose/StarDist/QuPath raster — back into an editable
 <code>annot_layer</code>, recovering labels from the sidecar when it is
 present:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">back</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_mask.html">at_read_mask</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">back</span><span class="op">$</span><span class="va">rois</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="va">r</span><span class="op">$</span><span class="va">label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "tumour"   "necrosis" "stroma"</span></span></code></pre></div>
@@ -613,7 +660,7 @@ membership. Connectivity must be a single finite whole number; missing,
 fractional, other-valued or explicit vector arguments are invalid.</p>
 <p>Finally, <code><a href="../reference/at_plot_mask.html">at_plot_mask()</a></code> renders a mask with its legend
 for a quick visual check:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_plot_mask.html">at_plot_mask</a></span><span class="op">(</span><span class="va">mc</span><span class="op">)</span></span></code></pre></div>
 <p><img src="masks_files/figure-html/plot-1.png" class="r-plt" alt="Multi-class mask of the example project: a tumour square, a stroma rectangle and a necrosis band, each in its legend colour." width="576"></p>
 <p>Next, see the <strong>Interoperability</strong> vignette for GeoJSON,

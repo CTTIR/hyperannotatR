@@ -203,7 +203,7 @@ directory of neutral files:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> masks/regions_labelled.tif                   <span style="text-decoration: underline;">2</span>936 mask_tiff     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> masks/regions_labelled.tif.legend.json       <span style="text-decoration: underline;">1</span>811 legend_json</span></span>
 <span><span class="va">receipt</span><span class="op">$</span><span class="va">handoff_digest</span></span>
-<span><span class="co">#&gt; [1] "6b2afdc0f3d553725010b183a82532a8e76034be43457718b0be17abdc152aee"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "780f82553529b78814918188568ba8c583d17ecb3a0d32b5329c2de8faa380c7"</span></span></code></pre></div>
 <ul>
 <li>
 <code>annotations_qupath.geojson</code> uses the QuPath 0.4+ dialect
@@ -423,9 +423,76 @@ portable fallback. Display products from <code><a href="../reference/at_band_vie
 and band list and are never used as analysis input.</p>
 </div>
 <div class="section level2">
+<h2 id="issue-a-registration-for-one-reviewed-frame">Issue a registration for one reviewed frame<a class="anchor" aria-label="anchor" href="#issue-a-registration-for-one-reviewed-frame"></a>
+</h2>
+<p>Use one observation in a synthetic frame. Its native grid has room
+for a two-pixel shift to the right in a 128-column review image.
+Independently verify the source grid and affine map before declaring
+them reviewed. The identifiers and digests here exercise the contract
+only.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">review_image</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">affine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  recording_id <span class="op">=</span> <span class="st">"demo"</span>, frame_id <span class="op">=</span> <span class="st">"frame-14"</span>, slot <span class="op">=</span> <span class="fl">14L</span>,</span>
+<span>  revision <span class="op">=</span> <span class="st">"alignment-2"</span>, verified <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">proposal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">"target-14"</span>, recording_id <span class="op">=</span> <span class="st">"demo"</span>, frame_id <span class="op">=</span> <span class="st">"frame-14"</span>,</span>
+<span>  slot <span class="op">=</span> <span class="fl">14L</span>, track_id <span class="op">=</span> <span class="st">"track-5"</span>, transform_id <span class="op">=</span> <span class="st">"shift"</span>,</span>
+<span>  model_id <span class="op">=</span> <span class="st">"synthetic"</span>, visibility <span class="op">=</span> <span class="st">"visible"</span>, layer <span class="op">=</span> <span class="st">"targets"</span>,</span>
+<span>  roi <span class="op">=</span> <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">22</span>, <span class="st">"focus"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">pending</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_import_proposals.html">at_import_proposals</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_project.html">at_project</a></span><span class="op">(</span><span class="va">review_image</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">proposal</span><span class="op">)</span>,</span>
+<span>                               <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>shift <span class="op">=</span> <span class="va">affine</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_import_proposals.html">at_review_observation</a></span><span class="op">(</span></span>
+<span>  <span class="va">pending</span>, <span class="st">"target-14"</span>, <span class="st">"accept"</span>, <span class="fu"><a href="../reference/at_annotation_revision.html">at_annotation_revision</a></span><span class="op">(</span><span class="va">pending</span><span class="op">)</span>, <span class="st">"reader-1"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The registration includes the original slot, revision and geometry
+digest. Supply the actual source and interpretation SHA-256 values in a
+real study. Keep the expected record on the trusted side for <a href="https://github.com/CTTIR/qupflowR/blob/main/vignettes/qupflowR.Rmd" class="external-link">local
+mask exchange</a>.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">issue</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">size</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/at_registered_record.html">at_registered_record</a></span><span class="op">(</span></span>
+<span>    <span class="va">decision</span>, <span class="st">"target-14"</span>, source_sha256 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fl">64</span><span class="op">)</span>,</span>
+<span>    interpretation_sha256 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="fl">64</span><span class="op">)</span>,</span>
+<span>    native_dims <span class="op">=</span> <span class="va">size</span>, transform <span class="op">=</span> <span class="va">affine</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu">issue</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">126L</span>, <span class="fl">128L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span></span>
+<span>  <span class="va">expected</span><span class="op">$</span><span class="va">slot</span> <span class="op">==</span> <span class="fl">14L</span>, <span class="va">expected</span><span class="op">$</span><span class="va">review</span> <span class="op">==</span> <span class="st">"reviewed"</span>,</span>
+<span>  <span class="va">expected</span><span class="op">$</span><span class="va">forward</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">==</span> <span class="fl">2L</span>, <span class="va">expected</span><span class="op">$</span><span class="va">inverse</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">==</span> <span class="op">-</span><span class="fl">2L</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">expected</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"frame_id"</span>, <span class="st">"slot"</span>, <span class="st">"native_dims"</span>, <span class="st">"view_dims"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $frame_id</span></span>
+<span><span class="co">#&gt; [1] "frame-14"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $slot</span></span>
+<span><span class="co">#&gt; [1] 14</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $native_dims</span></span>
+<span><span class="co">#&gt; [1] 126 128</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $view_dims</span></span>
+<span><span class="co">#&gt; [1] 128 128</span></span></code></pre></div>
+<p>Test the oversize case. The visible polygon still fits but the whole
+native footprint extends two pixels beyond the review grid. Cropping
+that return would silently lose information.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">outside</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="fu">issue</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">128L</span>, <span class="fl">128L</span><span class="op">)</span><span class="op">)</span>, error <span class="op">=</span> <span class="va">identity</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">outside</span><span class="op">$</span><span class="va">code</span>, <span class="st">"OUTSIDE_FOOTPRINT"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="deep-learning-training-datasets">Deep-learning training datasets<a class="anchor" aria-label="anchor" href="#deep-learning-training-datasets"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_session.html">at_example_session</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="va">sess</span><span class="op">$</span><span class="va">projects</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_project.html">at_example_project</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_training_export.html">at_training_export</a></span><span class="op">(</span><span class="va">sess</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"training-dataset"</span><span class="op">)</span>, tile_size <span class="op">=</span> <span class="fl">128</span>,</span>
@@ -483,7 +550,7 @@ leakage, mask dimensions, label range and a mask-to-ROI round trip.</p>
 <p>Model predictions come back as staged annotations. They must match
 the image dimensions and use only codes from the label map; reviewed
 annotations are never overwritten:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">512</span>, <span class="fl">512</span><span class="op">)</span></span>
 <span><span class="va">pred</span><span class="op">[</span><span class="fl">20</span><span class="op">:</span><span class="fl">80</span>, <span class="fl">30</span><span class="op">:</span><span class="fl">120</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">staged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_training_import.html">at_training_import</a></span><span class="op">(</span><span class="va">proj</span>, <span class="va">pred</span>, label_map <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tumour <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span>,</span>
@@ -530,19 +597,19 @@ app’s <code>app_root</code> option. These checks do not sandbox custom
 reader code or additional external references, and they do not prevent
 concurrent filesystem changes between validation and reading. Shared
 deployments need separate operating-system access controls.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">handle</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_control_start.html">at_control_start</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_example_session.html">at_example_session</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, serve <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">state</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_control_state.html">at_control_state</a></span><span class="op">(</span><span class="va">handle</span><span class="op">)</span></span>
 <span><span class="va">state</span><span class="op">$</span><span class="va">state_revision</span></span>
 <span><span class="co">#&gt; [1] "0"</span></span>
 <span><span class="fu"><a href="../reference/at_control_command.html">at_control_command</a></span><span class="op">(</span><span class="va">handle</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>operation <span class="op">=</span> <span class="st">"context.goto"</span>, payload <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>queue_index <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                                expected_revision <span class="op">=</span> <span class="va">state</span><span class="op">$</span><span class="va">state_revision</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">entry_id</span></span>
-<span><span class="co">#&gt; [1] "entry_at_2eda64eabd59_000000005"</span></span>
+<span><span class="co">#&gt; [1] "entry_at_2f9d1e59fee2_000000005"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_control_events.html">at_control_events</a></span><span class="op">(</span><span class="va">handle</span><span class="op">)</span><span class="op">$</span><span class="va">events</span>, <span class="va">`[[`</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="st">"type"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "service.started" "image.changed"</span></span>
 <span><span class="fu"><a href="../reference/at_control_stop.html">at_control_stop</a></span><span class="op">(</span><span class="va">handle</span><span class="op">)</span></span></code></pre></div>
 <p>In a real integration the app runs in its own process:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">handle</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_control_start.html">at_control_start</a></span><span class="op">(</span><span class="va">session</span>, token_file <span class="op">=</span> <span class="st">"/run/user/1000/annotatr.token"</span><span class="op">)</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_app.html">at_app</a></span><span class="op">(</span>control <span class="op">=</span> <span class="va">handle</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># ... in the partner process:</span></span>
@@ -590,7 +657,7 @@ redirects, so the token only ever goes to the loopback address.</li>
 owner-only permission; keep it in a directory only you can read.</li>
 </ul>
 <p>The JSON Schemas for all documents ship with the package:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"schema"</span>, package <span class="op">=</span> <span class="st">"hyperannotatR"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "command.schema.json"           "event.schema.json"            </span></span>
 <span><span class="co">#&gt;  [3] "events-page.schema.json"       "handshake.schema.json"        </span></span>

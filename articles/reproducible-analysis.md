@@ -177,6 +177,66 @@ image preview. Display normalisation for the mixed NaN/Inf RGB fixture
 remains outside this qualification; no RGB or native ImageMagick success
 is claimed.
 
+## Verify means against the raw pixel records
+
+An overlap gives one pixel two region memberships. Before calculating an
+image-wide mean, choose whether to weight pixels once or weight each
+membership. Here the intended denominator is the number of unique,
+finite observations per band. Rebuild that denominator from coordinates,
+without reading back the summary values.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+members <- first$tables$pixel_memberships
+one_per_cell <- !duplicated(members[c("x", "y", "band")])
+finite <- is.finite(members$value)
+summary_table <- first$tables$image_statistics
+means <- vapply(summary_table$band, function(k) {
+  keep <- members$band == k & one_per_cell & finite
+  if (any(keep)) mean(members$value[keep]) else NA_real_
+}, numeric(1))
+check_roi(
+  sum(!finite) == 5L, sum(!finite & one_per_cell) == 4L,
+  isTRUE(all.equal(means, summary_table$mean, tolerance = 1e-12))
+)
+summary_table[c("band", "n_selected", "n_valid", "n_invalid", "mean")]
+#>   band n_selected n_valid n_invalid     mean
+#> 1    1         16      15         1 129.1333
+#> 2    2         16      15         1 228.3333
+#> 3    3         16      14         2 326.3571
+```
+
+``` r
+
+local({
+  old <- par(mar = c(4.7, 4.5, 2.7, 0.5), bg = "white")
+  on.exit(par(old))
+  counts <- rbind(summary_table$n_valid, summary_table$n_invalid)
+  colours <- c("#1565c0", "#e49332")
+  barplot(counts, horiz = TRUE, las = 1, border = NA, col = colours,
+          names.arg = paste("Band", summary_table$band),
+          xlab = "Unique selected pixels")
+  legend("top", inset = -0.22, xpd = NA, bty = "n", horiz = TRUE,
+         fill = colours, border = NA, legend = c("Finite", "Nonfinite"))
+})
+```
+
+![Stacked horizontal bars show finite and nonfinite unique pixel counts
+for each of the three spectral
+bands.](reproducible-analysis_files/figure-html/audit-counts-1.png)
+
+The denominator includes every selected cell. Only the finite part
+contributes to a mean.
+
+The three bars come from one image. Preserve acquisition and subject
+grouping when splitting a study. Neither the repeated memberships nor
+the three spectral bands are independent subjects.
+
 ## Agreement with explicit alignment
 
 The separate 3 by 4 categorical and bitfield NPY cases exercise

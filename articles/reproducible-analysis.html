@@ -291,6 +291,59 @@ remains outside this qualification; no RGB or native ImageMagick success
 is claimed.</p>
 </div>
 <div class="section level2">
+<h2 id="verify-means-against-the-raw-pixel-records">Verify means against the raw pixel records<a class="anchor" aria-label="anchor" href="#verify-means-against-the-raw-pixel-records"></a>
+</h2>
+<p>An overlap gives one pixel two region memberships. Before calculating
+an image-wide mean, choose whether to weight pixels once or weight each
+membership. Here the intended denominator is the number of unique,
+finite observations per band. Rebuild that denominator from coordinates,
+without reading back the summary values.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">members</span> <span class="op">&lt;-</span> <span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">pixel_memberships</span></span>
+<span><span class="va">one_per_cell</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">members</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"band"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">finite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">members</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span><span class="va">summary_table</span> <span class="op">&lt;-</span> <span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">image_statistics</span></span>
+<span><span class="va">means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">summary_table</span><span class="op">$</span><span class="va">band</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">members</span><span class="op">$</span><span class="va">band</span> <span class="op">==</span> <span class="va">k</span> <span class="op">&amp;</span> <span class="va">one_per_cell</span> <span class="op">&amp;</span> <span class="va">finite</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">members</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span> <span class="kw">else</span> <span class="cn">NA_real_</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">finite</span><span class="op">)</span> <span class="op">==</span> <span class="fl">5L</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">finite</span> <span class="op">&amp;</span> <span class="va">one_per_cell</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">means</span>, <span class="va">summary_table</span><span class="op">$</span><span class="va">mean</span>, tolerance <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">summary_table</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"band"</span>, <span class="st">"n_selected"</span>, <span class="st">"n_valid"</span>, <span class="st">"n_invalid"</span>, <span class="st">"mean"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   band n_selected n_valid n_invalid     mean</span></span>
+<span><span class="co">#&gt; 1    1         16      15         1 129.1333</span></span>
+<span><span class="co">#&gt; 2    2         16      15         1 228.3333</span></span>
+<span><span class="co">#&gt; 3    3         16      14         2 326.3571</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.7</span>, <span class="fl">4.5</span>, <span class="fl">2.7</span>, <span class="fl">0.5</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">summary_table</span><span class="op">$</span><span class="va">n_valid</span>, <span class="va">summary_table</span><span class="op">$</span><span class="va">n_invalid</span><span class="op">)</span></span>
+<span>  <span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1565c0"</span>, <span class="st">"#e49332"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="va">counts</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>, las <span class="op">=</span> <span class="fl">1</span>, border <span class="op">=</span> <span class="cn">NA</span>, col <span class="op">=</span> <span class="va">colours</span>,</span>
+<span>          names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Band"</span>, <span class="va">summary_table</span><span class="op">$</span><span class="va">band</span><span class="op">)</span>,</span>
+<span>          xlab <span class="op">=</span> <span class="st">"Unique selected pixels"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"top"</span>, inset <span class="op">=</span> <span class="op">-</span><span class="fl">0.22</span>, xpd <span class="op">=</span> <span class="cn">NA</span>, bty <span class="op">=</span> <span class="st">"n"</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>         fill <span class="op">=</span> <span class="va">colours</span>, border <span class="op">=</span> <span class="cn">NA</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Finite"</span>, <span class="st">"Nonfinite"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="reproducible-analysis_files/figure-html/audit-counts-1.png" class="r-plt" alt="Stacked horizontal bars show finite and nonfinite unique pixel counts for each of the three spectral bands." width="556.8"><p class="caption">
+The denominator includes every selected cell. Only the finite part
+contributes to a mean.
+</p>
+</div>
+<p>The three bars come from one image. Preserve acquisition and subject
+grouping when splitting a study. Neither the repeated memberships nor
+the three spectral bands are independent subjects.</p>
+</div>
+<div class="section level2">
 <h2 id="agreement-with-explicit-alignment">Agreement with explicit alignment<a class="anchor" aria-label="anchor" href="#agreement-with-explicit-alignment"></a>
 </h2>
 <p>The separate 3 by 4 categorical and bitfield NPY cases exercise
@@ -308,7 +361,7 @@ label codebooks. Ordinary comparisons use
 categorical codes use <code>code_alignment="by-label"</code>, preserving
 original codebooks in settings. An absent class remains a table row with
 undefined Dice/IoU, and macro means exclude such undefined rows.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">agreement</span></span>
 <span><span class="co">#&gt;             comparison value  label n_true n_pred tp fp fn dice       iou</span></span>
 <span><span class="co">#&gt; 1          categorical     1      A      4      4  3  1  1 0.75 0.6000000</span></span>
@@ -353,7 +406,7 @@ plugin-version metadata is explicitly <code>"unknown"</code>. MD5 checks
 exact-byte integrity, not authenticity. The source tree or build
 artefact used for a study should also be archived with these
 outputs.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span><span class="op">$</span><span class="va">settings</span><span class="op">$</span><span class="va">sampling_units</span></span>
 <span><span class="co">#&gt; $unique_selected_pixels</span></span>
 <span><span class="co">#&gt; [1] 16</span></span>

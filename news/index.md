@@ -2,6 +2,14 @@
 
 ## hyperannotatR (development version)
 
+- [`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
+  accepts a reviewed Cubert quality layout for one recording and SDK
+  version. The default keeps SDK order.
+
+- Registered observations now invalidate every descendant across layers.
+  Export requires a reviewed lineage and a complete native footprint.
+  All eight guides add worked examples with executable checks.
+
 - [`at_physical_tile()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
   now requires a clear Cubert frame and a quality plane by default. It
   masks unsupported pixels and retains the quality codes. Use

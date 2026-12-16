@@ -76,7 +76,7 @@ receipt$files[, c("path", "size_bytes", "format")]
 #> 4 masks/regions_labelled.tif                   2936 mask_tiff     
 #> 5 masks/regions_labelled.tif.legend.json       1811 legend_json
 receipt$handoff_digest
-#> [1] "6b2afdc0f3d553725010b183a82532a8e76034be43457718b0be17abdc152aee"
+#> [1] "780f82553529b78814918188568ba8c583d17ecb3a0d32b5329c2de8faa380c7"
 ```
 
 - `annotations_qupath.geojson` uses the QuPath 0.4+ dialect with a
@@ -305,6 +305,82 @@ products from
 (ratios, normalised differences, band means) carry their parent digest
 and band list and are never used as analysis input.
 
+## Issue a registration for one reviewed frame
+
+Use one observation in a synthetic frame. Its native grid has room for a
+two-pixel shift to the right in a 128-column review image. Independently
+verify the source grid and affine map before declaring them reviewed.
+The identifiers and digests here exercise the contract only.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+review_image <- at_example_image("cube")
+affine <- list(
+  recording_id = "demo", frame_id = "frame-14", slot = 14L,
+  revision = "alignment-2", verified = TRUE,
+  matrix = rbind(c(1, 0, 2), c(0, 1, 0), c(0, 0, 1))
+)
+proposal <- list(
+  id = "target-14", recording_id = "demo", frame_id = "frame-14",
+  slot = 14L, track_id = "track-5", transform_id = "shift",
+  model_id = "synthetic", visibility = "visible", layer = "targets",
+  roi = at_roi_rect(10, 12, 20, 22, "focus")
+)
+pending <- at_import_proposals(at_project(review_image), list(proposal),
+                               list(shift = affine))
+decision <- at_review_observation(
+  pending, "target-14", "accept", at_annotation_revision(pending), "reader-1"
+)
+```
+
+The registration includes the original slot, revision and geometry
+digest. Supply the actual source and interpretation SHA-256 values in a
+real study. Keep the expected record on the trusted side for [local mask
+exchange](https://github.com/CTTIR/qupflowR/blob/main/vignettes/qupflowR.Rmd).
+
+``` r
+
+issue <- function(size) {
+  at_registered_record(
+    decision, "target-14", source_sha256 = strrep("a", 64),
+    interpretation_sha256 = strrep("b", 64),
+    native_dims = size, transform = affine
+  )
+}
+expected <- issue(c(126L, 128L))
+check_roi(
+  expected$slot == 14L, expected$review == "reviewed",
+  expected$forward[3] == 2L, expected$inverse[3] == -2L
+)
+expected[c("frame_id", "slot", "native_dims", "view_dims")]
+#> $frame_id
+#> [1] "frame-14"
+#> 
+#> $slot
+#> [1] 14
+#> 
+#> $native_dims
+#> [1] 126 128
+#> 
+#> $view_dims
+#> [1] 128 128
+```
+
+Test the oversize case. The visible polygon still fits but the whole
+native footprint extends two pixels beyond the review grid. Cropping
+that return would silently lose information.
+
+``` r
+
+outside <- tryCatch(issue(c(128L, 128L)), error = identity)
+check_roi(identical(outside$code, "OUTSIDE_FOOTPRINT"))
+```
+
 ## Deep-learning training datasets
 
 ``` r
@@ -430,7 +506,7 @@ state$state_revision
 #> [1] "0"
 at_control_command(handle, list(operation = "context.goto", payload = list(queue_index = 2),
                                 expected_revision = state$state_revision))$entry_id
-#> [1] "entry_at_2eda64eabd59_000000005"
+#> [1] "entry_at_2f9d1e59fee2_000000005"
 vapply(at_control_events(handle)$events, `[[`, character(1), "type")
 #> [1] "service.started" "image.changed"
 at_control_stop(handle)

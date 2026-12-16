@@ -285,6 +285,63 @@ at_mask_legend(bits)[, c("value", "label", "n_px")]
 #> 2     2 b        16
 ```
 
+## Count shared pixels once
+
+The two rectangles above each cover 16 pixels. Their four shared pixels
+contribute to each region’s own spectrum. For a pooled region select the
+union instead, keeping one copy of every pixel.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+membership <- matrix(as.integer(bits), 8, 8)
+in_a <- bitwAnd(membership, 1L) > 0L
+in_b <- bitwAnd(membership, 2L) > 0L
+counts <- c(A = sum(in_a), B = sum(in_b), shared = sum(in_a & in_b),
+            unique = sum(in_a | in_b))
+check_roi(identical(as.integer(counts), c(16L, 16L, 4L, 28L)))
+counts
+#>      A      B shared unique 
+#>     16     16      4     28
+```
+
+``` r
+
+local({
+  old <- par(mar = c(1, 1, 1, 6), bg = "white", xpd = NA)
+  on.exit(par(old))
+  palette <- c("#edf2f7", "#1565c0", "#00796b", "#f7b348")
+  image(t(membership[8:1, ]), col = palette, axes = FALSE, asp = 1)
+  legend("right", inset = -0.29, legend = c("Outside", "A", "B", "Both"),
+         bty = "n", fill = palette, border = NA, cex = 0.85)
+})
+```
+
+![An eight by eight mask shows two overlapping squares. Four orange
+cells belong to both and pale cells lie outside
+them.](masks_files/figure-html/membership-map-1.png)
+
+A bitfield preserves the four shared cells for both regions.
+
+A one-band toy field illustrates why the denominator matters. Make the
+four shared cells brighter than either exclusive region.
+
+``` r
+
+intensity <- matrix(10, 8, 8)
+intensity[in_a & in_b] <- 80
+unique_mean <- mean(intensity[in_a | in_b])
+membership_mean <- mean(c(intensity[in_a], intensity[in_b]))
+check_roi(unique_mean == 20, membership_mean == 27.5)
+c(unique_mean = unique_mean, membership_mean = membership_mean)
+#>     unique_mean membership_mean 
+#>            20.0            27.5
+```
+
 ## Masks from a project
 
 On a real project the mask spans the image grid. The bundled example
@@ -367,7 +424,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797456520
+#>           "mtime": 1797463181
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -403,7 +460,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-16T21:30:05+0000",
+#>   "created": "2026-12-16T23:21:34+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],

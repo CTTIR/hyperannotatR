@@ -190,6 +190,74 @@ at_check_geometry(proj)
 #> # ℹ 4 variables: roi_id <chr>, issue <chr>, severity <chr>, fixable <lgl>
 ```
 
+## Check a reflected frame against pixel edges
+
+Suppose a viewer mirrors a 128-column source. A source pixel centre at
+`x` maps to `127 - x` in zero-based centre coordinates. A rectangle uses
+pixel *edges*, so its left and right edges instead map through
+`128 - x`. Use a deliberately asymmetric rectangle to expose a one-pixel
+discrepancy.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+image <- at_example_image("cube")
+width <- at_dims(image)[1]
+mirror <- list(
+  recording_id = "demo", frame_id = "frame-7", slot = 7L,
+  revision = "mirror-1", verified = TRUE,
+  matrix = rbind(c(-1, 0, width - 1), c(0, 1, 0), c(0, 0, 1))
+)
+record <- list(
+  id = "tip", recording_id = "demo", frame_id = "frame-7", slot = 7L,
+  model_id = "fixture", transform_id = "mirror", track_id = "branch",
+  visibility = "visible", layer = "review",
+  roi = at_roi_rect(5, 9, 14, 14, "tip")
+)
+mirrored <- at_import_proposals(at_project(image), list(record),
+                                list(mirror = mirror))
+```
+
+Test the transformed mask against manually calculated indices. It has
+five rows and nine columns, with no pixels outside the rectangle. This
+verifies geometry only. The proposal is still pending review.
+
+``` r
+
+actual <- as.matrix(at_mask(mirrored, type = "binary"))
+expected <- matrix(FALSE, 128, 128)
+expected[10:14, (width - 13):(width - 5)] <- TRUE
+check_roi(sum(actual) == 45L, all((actual > 0) == expected))
+table(selected = actual > 0)
+#> selected
+#> FALSE  TRUE 
+#> 16339    45
+```
+
+``` r
+
+local({
+  old <- par(mar = c(4.6, 4.7, 0.8, 0.5), bg = "white")
+  on.exit(par(old))
+  plot(NA, xlim = c(0, width), ylim = c(20, 0), xaxs = "i", yaxs = "i",
+       xlab = "Column edge", ylab = "Row edge", las = 1)
+  abline(v = width / 2, lty = 3, col = "#697787")
+  rect(5, 9, 14, 14, border = "#00796b", lwd = 2)
+  rect(width - 14, 9, width - 5, 14, col = "#1565c0", border = NA)
+  arrows(16, 11.5, width - 16, 11.5, length = 0.08, col = "#173451")
+})
+```
+
+![An outlined source rectangle near column five is reflected across the
+centre to a blue rectangle near the opposite
+edge.](annotation-model_files/figure-html/mirror-map-1.png)
+
+The dotted line is the mirror axis. Rows remain unchanged.
+
 ## Pyramid levels and coordinate transforms
 
 Whole-slide and multiplex images are pyramids: the same scene stored at

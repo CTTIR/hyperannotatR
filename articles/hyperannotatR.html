@@ -284,6 +284,60 @@ tabulate it directly.</p>
 <span><span class="co">#&gt; 231248  19600  11296</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="compare-two-regions-in-a-spectral-cube">Compare two regions in a spectral cube<a class="anchor" aria-label="anchor" href="#compare-two-regions-in-a-spectral-cube"></a>
+</h2>
+<p>A single display band can hide spectral differences. In the bundled
+40-band cube, draw two nonoverlapping rectangles of equal area. The
+first covers columns and rows 25 through 52 in R. The second uses the
+same rows and columns 65 through 92. These are synthetic data. Both
+regions share one acquisition.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">cli</span><span class="fu">::</span><span class="fu"><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli_abort</a></span><span class="op">(</span><span class="st">"The annotation check failed."</span>, class <span class="op">=</span> <span class="st">"roi_example_error"</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">spectral</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">paired</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_project.html">at_project</a></span><span class="op">(</span><span class="va">spectral</span>, <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"targets"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"targets"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">24</span>, <span class="fl">52</span>, <span class="fl">52</span>, <span class="st">"left"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"targets"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">64</span>, <span class="fl">24</span>, <span class="fl">92</span>, <span class="fl">52</span>, <span class="st">"right"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_extract.html">at_extract</a></span><span class="op">(</span><span class="va">paired</span>, bands <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">curves</span><span class="op">)</span> <span class="op">==</span> <span class="fl">80L</span>, <span class="va">curves</span><span class="op">$</span><span class="va">n_valid</span> <span class="op">==</span> <span class="fl">28L</span> <span class="op">*</span> <span class="fl">28L</span><span class="op">)</span></span>
+<span><span class="va">left</span> <span class="op">&lt;-</span> <span class="va">curves</span><span class="op">[</span><span class="va">curves</span><span class="op">$</span><span class="va">label</span> <span class="op">==</span> <span class="st">"left"</span>, <span class="op">]</span></span>
+<span><span class="va">right</span> <span class="op">&lt;-</span> <span class="va">curves</span><span class="op">[</span><span class="va">curves</span><span class="op">$</span><span class="va">label</span> <span class="op">==</span> <span class="st">"right"</span>, <span class="op">]</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">left</span><span class="op">$</span><span class="va">band</span>, <span class="va">right</span><span class="op">$</span><span class="va">band</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Independently verify one plotted point with a direct window read. The
+<code>xrange</code> and <code>yrange</code> arguments take inclusive,
+one-based indices.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">patch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">spectral</span>, xrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">52</span><span class="op">)</span>, yrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">52</span><span class="op">)</span>,</span>
+<span>                 bands <span class="op">=</span> <span class="fl">20L</span><span class="op">)</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">patch</span><span class="op">)</span> <span class="op">-</span> <span class="va">left</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">left</span><span class="op">$</span><span class="va">band</span> <span class="op">==</span> <span class="fl">20L</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.6</span>, <span class="fl">6.0</span>, <span class="fl">2.7</span>, <span class="fl">0.6</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1565c0"</span>, <span class="st">"#00796b"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">left</span><span class="op">$</span><span class="va">wavelength</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">left</span><span class="op">$</span><span class="va">value</span>, <span class="va">right</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>,</span>
+<span>          col <span class="op">=</span> <span class="va">colours</span>, lwd <span class="op">=</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, xlab <span class="op">=</span> <span class="st">"Wavelength (nm)"</span>,</span>
+<span>          ylab <span class="op">=</span> <span class="st">""</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="st">"Mean stored value"</span>, side <span class="op">=</span> <span class="fl">2</span>, line <span class="op">=</span> <span class="fl">4.6</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"top"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Left"</span>, <span class="st">"Right"</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">colours</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span>
+<span>         inset <span class="op">=</span> <span class="op">-</span><span class="fl">0.18</span>, xpd <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>         lwd <span class="op">=</span> <span class="fl">2</span>, bty <span class="op">=</span> <span class="st">"n"</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="hyperannotatR_files/figure-html/paired-spectra-1.png" class="r-plt" alt="Two spectra across 40 synthetic bands with different responses in the left and right rectangles." width="624"><p class="caption">
+Mean stored values for two equal areas. The horizontal axis uses the
+fixture’s own band table.
+</p>
+</div>
+<p>A wavelength label describes the horizontal axis. A physical vertical
+axis requires independent value calibration. Keep the two region means
+paired when comparing repeated observations from the same
+acquisition.</p>
+</div>
+<div class="section level2">
 <h2 id="writing-the-mask-to-disk">Writing the mask to disk<a class="anchor" aria-label="anchor" href="#writing-the-mask-to-disk"></a>
 </h2>
 <p>Finally we write the mask out. <code><a href="../reference/at_write_mask.html">at_write_mask()</a></code> defaults
@@ -291,7 +345,7 @@ to a 16-bit TIFF and, alongside it, a sidecar
 <code>&lt;path&gt;.legend.json</code> that records the value-to-label
 mapping, pyramid level and dimensions — so the file is never a bag of
 anonymous integers. We write to a temporary directory.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"quick_tour_mask.tiff"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">out_path</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, pattern <span class="op">=</span> <span class="st">"quick_tour_mask"</span><span class="op">)</span></span>

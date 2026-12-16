@@ -56,7 +56,7 @@ sess <- at_example_session(3)
 sess
 #> <annot_session>
 #> images: 3  |  complete: 0  |  cursor: 1
-#> out_dir: /tmp/RtmpcwCiOw/hyperannotatR-example-session-329c3a770851  |  autosave: TRUE
+#> out_dir: /tmp/RtmpnGpj51/hyperannotatR-example-session-33601d8a8f2f  |  autosave: TRUE
 ```
 
 Every image starts with status `"pending"`, the cursor sits on the first
@@ -279,6 +279,69 @@ This review happens in R. Marking a queue entry complete in the browser
 cannot approve a track. A TIVITA scan stays a single acquisition unless
 a real sequence is documented.
 
+### Rehearse a correction before releasing a track
+
+This exercise runs without a browser. Two proposed regions share a
+parent–child relationship in one frame. The child layer appears first in
+the interface. Review order still follows the dependency.
+
+``` r
+
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+demo <- at_project(at_example_image("cube"),
+                   list(at_layer("detail"), at_layer("outline")))
+tx <- list(same = list(
+  recording_id = "example", frame_id = "frame-8", slot = 8L,
+  verified = TRUE, revision = "manual-1", matrix = diag(3)
+))
+region <- function(key, box, parent = NULL) {
+  list(id = key, recording_id = "example", frame_id = "frame-8",
+       slot = 8L, track_id = "track-1", transform_id = "same",
+       model_id = "synthetic", visibility = "visible", layer = key,
+       roi = box, parent_id = parent)
+}
+records <- list(
+  region("outline", at_roi_rect(10, 12, 45, 50, "region")),
+  region("detail", at_roi_rect(18, 19, 25, 30, "patch"), "outline")
+)
+demo <- at_import_proposals(demo, records, tx)
+approve <- function(p, key) {
+  at_review_observation(p, key, "accept", at_annotation_revision(p),
+                        "reader-1")
+}
+approved <- approve(approve(demo, "outline"), "detail")
+check_roi(length(at_review_export(approved)) == 2L)
+```
+
+A new boundary can change the interpretation of a smaller region.
+Correct the outline, then verify that release is blocked. In practice
+the second reviewer must inspect the detail again before accepting it.
+
+``` r
+
+seen <- at_annotation_revision(approved)
+edited <- at_review_observation(
+  approved, "outline", "correct", seen, "reader-2",
+  at_roi_rect(12, 12, 46, 50, "region")
+)
+blocked <- tryCatch(at_review_export(edited), error = identity)
+stale <- tryCatch(
+  at_review_observation(edited, "detail", "accept", seen, "reader-1"),
+  error = identity
+)
+check_roi(
+  identical(blocked$code, "REVIEW_REQUIRED"),
+  identical(stale$code, "STALE_REVISION")
+)
+final <- approve(edited, "detail")
+vapply(at_review_export(final), function(x) x$decision, character(1))
+#> [1] "accept"  "correct"
+```
+
 ## Copy-forward for serial sections
 
 Adjacent serial sections often share most of their anatomy. Rather than
@@ -360,7 +423,7 @@ recovered <- at_resume(file.path(sess$out_dir, "_session.rds"))
 recovered
 #> <annot_session>
 #> images: 3  |  complete: 1  |  cursor: 2
-#> out_dir: /tmp/RtmpcwCiOw/hyperannotatR-example-session-329c3a770851  |  autosave: TRUE
+#> out_dir: /tmp/RtmpnGpj51/hyperannotatR-example-session-33601d8a8f2f  |  autosave: TRUE
 ```
 
 The cursor, statuses, materialised projects, and templates all come back
@@ -441,9 +504,9 @@ at_session_status(sess)
 #> # A tibble: 3 × 9
 #>     idx entry_id              export_stem path  name  status project_path n_rois
 #>   <int> <chr>                 <chr>       <chr> <chr> <chr>  <chr>         <int>
-#> 1     1 entry_at_329c2228e43… entry_at_3… /tmp… imag… compl… NA                0
-#> 2     2 entry_at_329c2228e43… entry_at_3… /tmp… imag… pendi… NA                0
-#> 3     3 entry_at_329c2228e43… entry_at_3… /tmp… imag… pendi… NA                0
+#> 1     1 entry_at_33605756956… entry_at_3… /tmp… imag… compl… NA                0
+#> 2     2 entry_at_33605756956… entry_at_3… /tmp… imag… pendi… NA                0
+#> 3     3 entry_at_33605756956… entry_at_3… /tmp… imag… pendi… NA                0
 #> # ℹ 1 more variable: modified <dttm>
 
 at_manifest(sess)
