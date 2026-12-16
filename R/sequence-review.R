@@ -126,8 +126,16 @@ at_review_observation <- function(project, id, decision, revision, reviewer, roi
   }
   affected <- id
   if (decision != "accept") {
-    for (key in names(refs)) {
-      if (isTRUE(refs[[key]]$record$parent_id %in% affected)) affected <- c(affected, key)
+    # Layer order may place a grandchild before its parent. Follow all
+    # outgoing edges before recording any new decisions.
+    parents <- vapply(refs, function(item) {
+      item$record$parent_id %||% NA_character_
+    }, character(1))
+    frontier <- id
+    while (length(frontier)) {
+      children <- names(refs)[parents %in% frontier]
+      frontier <- setdiff(children, affected)
+      affected <- c(affected, frontier)
     }
   }
   for (key in affected) {
@@ -164,6 +172,18 @@ at_review_export <- function(project) {
   for (item in records) {
     obs <- item$record
     if (obs$decision == "reject") next
+    parent <- obs$parent_id
+    visited <- obs$id
+    while (!is.null(parent) && !identical(parent, NA_character_)) {
+      if (!.is_string(parent) || parent %in% visited ||
+          is.null(records[[parent]]) ||
+          !records[[parent]]$record$decision %in% c("accept", "correct")) {
+        .at_abort("An observation needs a current, reviewed parent.",
+                  code = "REVIEW_REQUIRED")
+      }
+      visited <- c(visited, parent)
+      parent <- records[[parent]]$record$parent_id
+    }
     if (!obs$decision %in% c("accept", "correct") ||
         !identical(item$roi$attributes$review_status, "reviewed") ||
         !identical(.observation_digest(item$roi), obs$geometry_digest)) {
@@ -205,9 +225,22 @@ at_registered_record <- function(project, id, source_sha256, interpretation_sha2
       !identical(.digest_json(list(matrix = as.list(m), revision = transform$revision)),
                  r$transform_digest)) .at_abort("Stale transform.")
   if (!is.numeric(native_dims) || length(native_dims) != 2L ||
-      any(!is.finite(native_dims) | native_dims < 1 | native_dims != floor(native_dims)) ||
-      any(m != round(m)) || !all(crossprod(m[1:2, 1:2]) == diag(2))) {
+      any(!is.finite(native_dims) | native_dims < 1 |
+          native_dims > .Machine$integer.max | native_dims != floor(native_dims)) ||
+      !is.numeric(m) || !identical(dim(m), c(3L, 3L)) ||
+      any(!is.finite(m) | abs(m) > .Machine$integer.max | m != round(m)) ||
+      !all(m[3, ] == c(0, 0, 1)) ||
+      !all(crossprod(m[1:2, 1:2]) == diag(2))) {
     .at_abort("Only lossless pixel registration is supported.")
+  }
+  # Check the whole native footprint, independently of the visible ROI.
+  xmax <- native_dims[1] - 1
+  ymax <- native_dims[2] - 1
+  corners <- rbind(c(0, xmax, 0, xmax), c(0, 0, ymax, ymax), 1)
+  view <- (m %*% corners)[1:2, ]
+  if (any(view < 0 | view >= at_dims(project$image))) {
+    .at_abort("Native grid extends outside the review image.",
+              code = "OUTSIDE_FOOTPRINT")
   }
   for (key in c(r$recording_id, r$frame_id, id, r$transform_revision)) {
     if (!grepl("^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$", key)) {

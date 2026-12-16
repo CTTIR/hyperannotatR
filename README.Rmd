@@ -89,13 +89,13 @@ Compare the pixel and region spectra in **Summary**. Use a persistent
 
 | Guide | What you will learn |
 | --- | --- |
-| [First project](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/hyperannotatR.Rmd) | Create layers, draw regions and rasterise a mask. |
-| [Annotation app](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/shiny-workflow.Rmd) | Inspect a spectrum, save a queue and resume work. |
+| [First project](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/hyperannotatR.Rmd) | Compare region spectra and verify a plotted value against the source tile. |
+| [Annotation app](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/shiny-workflow.Rmd) | Rehearse a correction, check dependent proposals and resume a queue. |
 | [Image readers](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/images-and-backends.Rmd) | Check band metadata, window sizes and acquisition profiles. |
 | [Annotation model](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/annotation-model.Rmd) | Connect pixel coordinates, labels and pyramid levels. |
 | [Masks](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/masks.Rmd) | Choose an overlap rule and read the label legend. |
 | [File exchange](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/interop.Rmd) | Carry regions between R, GeoJSON and QuPath. |
-| [Partner workflows](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/partner-interop.Rmd) | Stage imports and check training exports. |
+| [Partner workflows](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/partner-interop.Rmd) | Stage imports, register a reviewed frame and test its whole footprint. |
 | [Reproducible analysis](https://github.com/CTTIR/hyperannotatR/blob/main/vignettes/reproducible-analysis.Rmd) | Trace pixel samples and regional spectra to saved annotations. |
 | [Video workflows](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/hypervideoR.Rmd) | Keep original slots, validity and timing with image windows. |
 

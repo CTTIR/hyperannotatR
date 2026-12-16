@@ -117,3 +117,98 @@ test_that("TIVITA context and pixel counts independently block strict scaling", 
   err <- tryCatch(at_physical_tile(x, calibration = cal), error = identity)
   expect_identical(err$code, "CALIBRATION_REQUIRED")
 })
+
+test_that("parent edits invalidate the whole lineage across layer order", {
+  project <- at_project(at_example_image("cube"),
+                        lapply(c("tip", "branch", "seed"), at_layer))
+  tx <- list(t = list(recording_id = "rec", frame_id = "frame", slot = 2L,
+                      matrix = diag(3), revision = "r1", verified = TRUE))
+  observation <- function(key, parent = NULL) {
+    list(id = key, recording_id = "rec", frame_id = "frame", slot = 2L,
+         track_id = "track", transform_id = "t", model_id = "model",
+         visibility = "visible", roi = at_roi_rect(2, 2, 4, 4, "target"),
+         layer = key, parent_id = parent)
+  }
+  chain <- list(observation("seed"), observation("branch", "seed"),
+                observation("tip", "branch"))
+  project <- at_import_proposals(project, chain, tx)
+  review <- function(p, key, decision = "accept", roi = NULL) {
+    at_review_observation(p, key, decision, at_annotation_revision(p), "r1", roi)
+  }
+  for (key in c("seed", "branch", "tip")) project <- review(project, key)
+  expect_length(at_review_export(project), 3L)
+  changed <- review(project, "seed", "correct", at_roi_rect(2, 2, 5, 5, "target"))
+  expect_identical(.observations(changed)$tip$record$decision, "stale")
+  one <- review(changed, "branch")
+  err <- tryCatch(at_review_export(one), error = identity)
+  expect_identical(err$code, "REVIEW_REQUIRED")
+  expect_length(at_review_export(review(one, "tip")), 3L)
+  rejected <- review(project, "seed", "reject")
+  rejected <- review(review(rejected, "branch"), "tip")
+  err <- tryCatch(at_review_export(rejected), error = identity)
+  expect_identical(err$code, "REVIEW_REQUIRED")
+})
+
+test_that("reviewed exchange rejects invalid full footprints before export", {
+  p <- at_project(at_example_image("cube"))
+  r <- list(id = "p", recording_id = "rec", frame_id = "frame", slot = 2L,
+            track_id = "track", transform_id = "t", model_id = "model",
+            visibility = "visible", roi = at_roi_rect(2, 2, 4, 4, "target"),
+            layer = "seed")
+  tx <- list(recording_id = "rec", frame_id = "frame", slot = 2L,
+             matrix = diag(3), revision = "r1", verified = TRUE)
+  tx$matrix[1, 3] <- 1
+  p <- at_import_proposals(p, list(r), list(t = tx))
+  p <- at_review_observation(p, "p", "accept", at_annotation_revision(p), "r1")
+  sha <- strrep("a", 64)
+  reg <- function(d) at_registered_record(p, "p", sha, sha, d, tx)
+  err <- tryCatch(reg(at_dims(p$image)), error = identity)
+  expect_identical(err$code, "OUTSIDE_FOOTPRINT")
+  expect_equal(reg(at_dims(p$image) - c(1L, 0L))$forward[3], 1)
+  expect_error(reg(c(2^31, 1)))
+})
+
+test_that("a stored quality declaration is specific to one source and SDK", {
+  sha <- strrep("a", 64)
+  layout <- list(quality_layout = "column_major", source_sha256 = sha,
+                 evidence = "asymmetric test grid", sdk = "fixture")
+  state <- new.env()
+  state$reads <- 0L
+  read <- function(source, slot, rows, cols, bands, mode, quality_layout = "sdk") {
+    state$reads <- state$reads + 1L
+    if (slot == 2L) return(list(status = "missing"))
+    q <- if (quality_layout == "sdk") 8:9 else 2:3
+    if (slot == 3L) quality_layout <- "sdk"
+    list(status = "ok", values = array(5:6, c(1L, 2L, 1L)),
+         quality = matrix(q, 1), provenance = list(quality_layout = quality_layout))
+  }
+  index <- function(session, source_sha256, slots) {
+    expect_identical(slots, integer())
+    if (!identical(source_sha256, sha)) .at_abort("Bad digest.")
+    data.frame()
+  }
+  local_mocked_bindings(.cuvis_fn = function(name) {
+    switch(name, cuvis_version = function() "fixture", cuvis_slot_index = index,
+           cuvis_read_slot = read)
+  })
+  get_slot <- function(layout, slot = 1L) {
+    at_read_slot(list(), slot, 1, 1:2, 1, quality_layout = layout)
+  }
+  baseline <- at_read_slot(list(), 1, 1, 1:2, 1)
+  expect_identical(baseline$quality, matrix(8:9, 1))
+  tile <- get_slot(layout)
+  expect_identical(tile$values, baseline$values)
+  expect_identical(tile$quality, matrix(2:3, 1))
+  expect_identical(tile$provenance$layout_evidence, layout)
+  expect_identical(get_slot(layout, 2L)$status, "missing")
+  for (bad in list("column_major", list(), c(layout, layout),
+                   utils::modifyList(layout, list(sdk = "another")),
+                   utils::modifyList(layout, list(evidence = " ")),
+                   utils::modifyList(layout, list(source_sha256 = strrep("b", 64))))) {
+    err <- tryCatch(get_slot(bad), error = identity)
+    expect_identical(err$code, "QUALITY_LAYOUT")
+  }
+  expect_identical(state$reads, 3L)
+  err <- tryCatch(get_slot(layout, 3L), error = identity)
+  expect_identical(err$code, "BACKEND_CONTRACT")
+})
