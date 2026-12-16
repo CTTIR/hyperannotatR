@@ -98,6 +98,29 @@
   out
 }
 
+# Review is required for predictions and third-party labels even when a
+# legacy importer omitted the review field. A manual ROI without an explicit
+# review workflow keeps its existing semantics.
+.training_review <- function(project, call) {
+  origins <- c("vendor", "vendor_annotation", "model_proposal", "dnn_prediction",
+               "prediction", "propagated")
+  for (layer in project$layers) {
+    for (r in layer$rois) {
+      status <- r$attributes[["review_status"]]
+      required <- !is.null(status) || isTRUE(r$source %in% origins) ||
+        !is.null(r$attributes[["prediction"]])
+      if (required && !identical(status, "reviewed")) {
+        .at_abort(
+          c("Training requires reviewed labels.",
+            "i" = "Resolve pending ROIs and remove rejected ones from a training copy."),
+          code = "REVIEW_REQUIRED", call = call
+        )
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 #' Export a DNN training dataset
 #'
 #' Tile annotated images into a portable training dataset with integer masks,
@@ -114,6 +137,11 @@
 #' mask (hyperannotatR `"multiclass"`), `"instance"` has one id per ROI (hyperannotatR
 #' `"labelled"`), `"binary"` marks foreground. The mapping is recorded in the
 #' manifest.
+#'
+#' Vendor annotations, predictions, propagated ROIs and entries with any
+#' explicit review status must have `review_status = "reviewed"` before
+#' export. Ordinary manual ROIs without a review status remain eligible.
+#' Registered sequences require explicit subject grouping.
 #'
 #' @param x An [annot_session] (materialised entries) or [annot_project].
 #' @param destination New dataset directory.
@@ -200,6 +228,29 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
     .check_split_names(names(split), "split", call)
   }
   entries <- .training_entries(x, call)
+  recordings <- vapply(entries, function(entry) {
+    project <- entry$project
+    .training_review(project, call)
+    obs <- .observations(project)
+    if (length(obs)) {
+      if (length(at_review_export(project)) != length(obs)) {
+        .at_abort("Remove rejected observations from the training copy.",
+                  code = "REVIEW_REQUIRED")
+      }
+      if (any(vapply(obs, function(r) isTRUE(r$record$held_out), logical(1)))) {
+        .at_abort("Held-out observations cannot return to training.", code = "SPLIT_LEAKAGE")
+      }
+      return(project$meta$observation_target$recording_id)
+    }
+    if (identical(project$image$backend, "cuvis")) {
+      return(.sha256_file(project$image$source))
+    }
+    NA_character_
+  }, character(1))
+  sequence <- !is.na(recordings)
+  if (any(sequence) && (group_by != "subject_id" || is.null(groups))) {
+    .at_abort("Sequence export requires explicit subject groups.", code = "GROUP_MISSING")
+  }
   if (!is.null(bands)) {
     if (!is.numeric(bands) || length(bands) == 0L || anyNA(bands) || any(bands != round(bands))) {
       .at_abort("{.arg bands} must be integer band indices.", code = "BAND_OUT_OF_RANGE", call = call)
@@ -235,6 +286,7 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
       } else {
         groups[["name"]] %in% e$name
       }
+      if (sum(key) > 1L) .at_abort("Ambiguous group mapping.", code = "GROUP_AMBIGUOUS")
       row <- groups[which(key)[1], , drop = FALSE]
     }
     get <- function(col) {
@@ -280,6 +332,14 @@ at_training_export <- function(x, destination, split = NULL, tile_size = 256L, o
                 call = call)
     }
     s
+  }
+
+  if (any(sequence)) {
+    component <- split(group_ids[sequence], recordings[sequence])
+    if (any(!nzchar(trimws(group_ids))) ||
+        any(vapply(component, function(ids) length(unique(ids)) != 1L, logical(1)))) {
+      .at_abort("Recording spans multiple subject groups.", code = "SPLIT_LEAKAGE")
+    }
   }
 
   # Global class codes.

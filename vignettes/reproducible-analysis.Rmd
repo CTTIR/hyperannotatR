@@ -1,6 +1,8 @@
 ---
 title: "Reproducible analytical summaries"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Reproducible analytical summaries}
   %\VignetteEngine{knitr::rmarkdown}
@@ -36,6 +38,8 @@ resource_files:
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(hyperannotatR)
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 This example follows persisted annotations through masks, raw pixel records,
 ROI spectra, image summaries, and agreement tables. It uses the small synthetic

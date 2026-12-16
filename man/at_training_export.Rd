@@ -98,6 +98,11 @@ handled by policy. Image bytes are excluded unless \code{include_images = TRUE}.
 mask (hyperannotatR \code{"multiclass"}), \code{"instance"} has one id per ROI (hyperannotatR
 \code{"labelled"}), \code{"binary"} marks foreground. The mapping is recorded in the
 manifest.
+
+Vendor annotations, predictions, propagated ROIs and entries with any
+explicit review status must have \code{review_status = "reviewed"} before
+export. Ordinary manual ROIs without a review status remain eligible.
+Registered sequences require explicit subject grouping.
 }
 \examples{
 \dontshow{if (requireNamespace("tiff", quietly = TRUE) && requireNamespace("magick", quietly = TRUE)) withAutoprint(\{ # examplesIf}

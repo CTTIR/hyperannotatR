@@ -443,7 +443,11 @@ at_tile <- function(img, level = 0L, xrange = NULL, yrange = NULL, bands = NULL,
       call = call
     )
   }
-  range <- as.integer(round(range))
+  if (any(!is.finite(range)) || any(range != trunc(range)) ||
+      any(abs(range) > .Machine$integer.max)) {
+    .at_abort("Expected whole pixel indices.", code = "INVALID_RANGE", call = call)
+  }
+  range <- as.integer(range)
   if (range[1] < 1L || range[2] > extent || range[1] > range[2]) {
     cli::cli_abort(
       c("{.arg {arg}} is out of bounds.",

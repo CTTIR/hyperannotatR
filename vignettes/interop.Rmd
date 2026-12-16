@@ -1,6 +1,8 @@
 ---
 title: "Interoperability"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Interoperability}
   %\VignetteEngine{knitr::rmarkdown}
@@ -41,6 +43,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height
                       eval = has_deps)
 library(hyperannotatR)
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 Annotations are only useful if they can leave the tool that made them. hyperannotatR
 stores every region of interest as a validated simple-feature geometry in image

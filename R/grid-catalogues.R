@@ -9,16 +9,16 @@
     en = c("head and neck", "trunk", "shoulder and upper limb, except wrist and hand",
            "wrist and hand", "hip and lower limb, except ankle and foot", "ankle and foot"),
     de = c("Kopf und Hals", "Rumpf", "Schulter und Arm, ausgenommen Handgelenk und Hand",
-           "Handgelenk und Hand", "Hüfte und Bein, ausgenommen Knöchelregion und Fuß",
-           "Knöchelregion und Fuß")
+           "Handgelenk und Hand", "H\u00fcfte und Bein, ausgenommen Kn\u00f6chelregion und Fu\u00df",
+           "Kn\u00f6chelregion und Fu\u00df")
   ),
   ao_ota_regions = list(
     title = "AO/OTA fracture classification: bones and regions (1-9)",
     codes = as.character(1:9),
     en = c("humerus", "radius and ulna", "femur", "tibia and fibula", "spine", "pelvis",
            "hand", "foot", "craniomaxillofacial"),
-    de = c("Humerus", "Radius und Ulna", "Femur", "Tibia und Fibula", "Wirbelsäule",
-           "Becken", "Hand", "Fuß", "Kraniomaxillofazial")
+    de = c("Humerus", "Radius und Ulna", "Femur", "Tibia und Fibula", "Wirbels\u00e4ule",
+           "Becken", "Hand", "Fu\u00df", "Kraniomaxillofazial")
   )
 )
 

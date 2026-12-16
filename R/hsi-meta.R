@@ -117,6 +117,7 @@ at_hsi_meta <- function(x, call = rlang::caller_env()) {
 .transform_digest <- function(x) {
   .digest_json(list(
     level_dims = lapply(x$level_dims, as.list),
+    profile_digest = x$meta$profile_digest, row_order = x$meta$row_order,
     pixel_size = as.list(as.numeric(x$pixel_size)),
     pixel_unit = x$pixel_unit,
     origin = "top_left",
@@ -165,6 +166,13 @@ at_convert_values <- function(x, from = NULL, to = c("reflectance", "absorbance"
   }
   to <- .check_choice(to, c("reflectance", "absorbance"), call = call)
   from <- from %||% attr(x, "value_unit")
+  if (identical(attr(x, "storage_unit"), "counts") && !identical(from, "raw")) {
+    .at_abort("Stored counts require calibration.", code = "CALIBRATION_REQUIRED")
+  }
+  if (isTRUE(attr(x, "scale_applied")) &&
+      (!is.null(calibration) || identical(from, "raw"))) {
+    .at_abort("Repeated calibration is prohibited.", code = "CALIBRATION_REPEATED")
+  }
   if (!.is_string(from) || !from %in% setdiff(.value_units, "unknown")) {
     .at_abort(
       c("The value unit of {.arg x} is not declared.",
@@ -196,6 +204,10 @@ at_convert_values <- function(x, from = NULL, to = c("reflectance", "absorbance"
   )
   attributes(out) <- attributes(x)
   attr(out, "value_unit") <- to
+  if (identical(from, "raw")) {
+    attr(out, "storage_unit") <- NULL
+    attr(out, "scale_applied") <- TRUE
+  }
   attr(out, "conversion") <- key
   out
 }

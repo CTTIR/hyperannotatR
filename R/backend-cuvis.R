@@ -80,7 +80,8 @@
   mode <- if (length(mode) == 1L && !is.na(mode)) mode else "unknown"
   calib <- list(
     status = if (mode %in% c("Reflectance", "SpectralRadiance")) "applied_by_sdk" else "missing",
-    processing_mode = mode,
+    processing_mode = mode, stored_counts = TRUE,
+    quantity = .cuvis_value_unit(mode),
     integration_time_ms = md$integration_time %||% NA_real_,
     averages = md$averages %||% NA_real_,
     distance = md$distance %||% NA_real_,
@@ -102,7 +103,8 @@
       acquisition_id = if (.is_string(md$name)) paste0("sha256:", substr(.sha256_bytes(md$name), 1, 16)) else NA_character_,
       format = if (grepl("\\.cu3s$", path, ignore.case = TRUE)) "cu3s" else "cu3",
       measurement_index = measurement, measurement_count = session$count %||% NA_integer_,
-      value_unit = value_unit %||% .cuvis_value_unit(mode),
+      value_unit = "raw", declared_unit = value_unit,
+      storage_unit = "counts", quantity = .cuvis_value_unit(mode),
       calibration = calib, calibration_digest = .digest_json(calib),
       pan_sharpened = NA, pan_sharpening_status = "not_reported_by_sdk",
       sdk = list(package = "cuvis.r", package_version = .pkg_version_or_na("cuvis.r"),
@@ -121,7 +123,9 @@
               class = "io", code = "IMAGE_UNAVAILABLE")
   }
   bs <- if (is.null(bands)) seq_len(img$n_bands) else bands
-  arr[yrange[1]:yrange[2], xrange[1]:xrange[2], bs, drop = FALSE]
+  tile <- arr[yrange[1]:yrange[2], xrange[1]:xrange[2], bs, drop = FALSE]
+  attr(tile, "storage_unit") <- "counts"
+  tile
 }
 
 .cuvis_detect <- function(path) {

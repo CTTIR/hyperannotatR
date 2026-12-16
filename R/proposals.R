@@ -19,6 +19,7 @@
     rois <- project$layers[[ln]]$rois
     for (k in seq_along(rois)) {
       r <- rois[[k]]
+      if (!is.null(r$attributes$observation)) next
       if (!.roi_is_proposal(r$source, r$attributes)) next
       r$attributes$review_status <- "reviewed"
       r$attributes$reviewed_by <- rater %||% .default_author()

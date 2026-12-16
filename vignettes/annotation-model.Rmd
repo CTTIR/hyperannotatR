@@ -1,6 +1,8 @@
 ---
 title: "The annotation model"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{The annotation model}
   %\VignetteEngine{knitr::rmarkdown}
@@ -41,6 +43,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height
                       eval = has_deps)
 library(hyperannotatR)
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 hyperannotatR represents an annotation as a small hierarchy of plain R objects, each a
 validated layer built on the one below. This vignette describes that model: the

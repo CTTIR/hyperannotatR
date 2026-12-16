@@ -1,6 +1,8 @@
 ---
 title: "Working with qupflowR: handoffs, control and training data"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Working with qupflowR: handoffs, control and training data}
   %\VignetteEngine{knitr::rmarkdown}
@@ -39,6 +41,8 @@ has_raster <- requireNamespace("magick", quietly = TRUE) &&
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = has_raster)
 library(hyperannotatR)
 ```
+
+**CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 hyperannotatR and the qupflowR package (a QuPath bridge, analysis and workflow
 package) exchange annotations, masks, hyperspectral metadata and deep-learning
