@@ -424,7 +424,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797488182
+#>           "mtime": 1797512591
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -460,7 +460,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-17T06:18:12+0000",
+#>   "created": "2026-12-17T13:04:44+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],
@@ -583,6 +583,51 @@ Point-touching parts of an eight-connected region are retained together
 as valid multipart geometry with the same pixel membership. Connectivity
 must be a single finite whole number; missing, fractional, other-valued
 or explicit vector arguments are invalid.
+
+## One class in multiple annotation layers
+
+A registration check comes first. Preserve the layer names and the
+source grid even when a class appears twice. A union can add pixels that
+a second reviewer excluded. Select the analysis layer before looking at
+outcomes and report a union as a separate sensitivity analysis.
+
+``` r
+
+layers <- list(primary = matrix(c(TRUE, TRUE, FALSE, NA), 2),
+               review = matrix(c(TRUE, FALSE, FALSE, TRUE), 2))
+grids <- c(primary = "scan-17-display", review = "scan-17-display")
+chosen <- at_resolve_masks(layers, grids, "select", "review")
+expanded <- at_resolve_masks(layers, grids, "union")
+stopifnot(sum(chosen$disagree, na.rm = TRUE) == 1L,
+          sum(expanded$mask) - sum(chosen$mask) == 1L)
+chosen$support
+#>      [,1] [,2]
+#> [1,]    2    2
+#> [2,]    2    1
+chosen$disagree
+#>       [,1]  [,2]
+#> [1,] FALSE FALSE
+#> [2,]  TRUE    NA
+```
+
+`NA` disagreement means there were too few votes to compare. Carry the
+returned layers and their digests with the analysis.
+
+For distinct classes drawn by **one** annotator, a protocol may instead
+exclude pixels assigned to multiple classes. Here both classes lose the
+shared pixel. Do this separately for each annotator. Compare the
+original and retained areas before comparing spectra.
+
+``` r
+
+classes <- list(a = matrix(c(TRUE, TRUE, FALSE), 1),
+                b = matrix(c(FALSE, TRUE, TRUE), 1))
+grid <- c(a = "scan-17-display", b = "scan-17-display")
+only_a <- at_resolve_masks(classes, grid, "exclusive", "a")
+only_b <- at_resolve_masks(classes, grid, "exclusive", "b")
+stopifnot(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
+          sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
+```
 
 Finally,
 [`at_plot_mask()`](https://cttir.github.io/hyperannotatR/reference/at_plot_mask.md)

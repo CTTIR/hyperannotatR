@@ -261,6 +261,9 @@ Rasterise annotations and round-trip masks.
 - [`at_mask_agreement()`](https://cttir.github.io/hyperannotatR/reference/at_mask_agreement.md)
   : Agreement between two masks
 
+- [`at_resolve_masks()`](https://cttir.github.io/hyperannotatR/reference/at_resolve_masks.md)
+  : Resolve repeated binary annotations on one registered grid
+
 - [`at_write_mask()`](https://cttir.github.io/hyperannotatR/reference/at_write_mask.md)
   : Write a mask to disk
 
