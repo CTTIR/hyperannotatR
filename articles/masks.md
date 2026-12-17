@@ -424,7 +424,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797512591
+#>           "mtime": 1797513353
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -460,7 +460,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-17T13:04:44+0000",
+#>   "created": "2026-12-17T13:17:43+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],
@@ -598,7 +598,7 @@ layers <- list(primary = matrix(c(TRUE, TRUE, FALSE, NA), 2),
 grids <- c(primary = "scan-17-display", review = "scan-17-display")
 chosen <- at_resolve_masks(layers, grids, "select", "review")
 expanded <- at_resolve_masks(layers, grids, "union")
-stopifnot(sum(chosen$disagree, na.rm = TRUE) == 1L,
+check_roi(sum(chosen$disagree, na.rm = TRUE) == 1L,
           sum(expanded$mask) - sum(chosen$mask) == 1L)
 chosen$support
 #>      [,1] [,2]
@@ -625,7 +625,7 @@ classes <- list(a = matrix(c(TRUE, TRUE, FALSE), 1),
 grid <- c(a = "scan-17-display", b = "scan-17-display")
 only_a <- at_resolve_masks(classes, grid, "exclusive", "a")
 only_b <- at_resolve_masks(classes, grid, "exclusive", "b")
-stopifnot(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
+check_roi(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
           sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
 ```
 
