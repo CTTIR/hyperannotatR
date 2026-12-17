@@ -1,0 +1,60 @@
+test_that("a repeated class needs an explicit resolution on one grid", {
+  a <- matrix(c(TRUE, FALSE, NA, TRUE, FALSE, NA), 2)
+  b <- matrix(c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE), 2)
+  x <- list(first = a, second = b)
+  grid <- c(first = "scan42", second = "scan42")
+  err <- tryCatch(at_resolve_masks(x, grid), error = identity)
+  expect_identical(err$code, "MASK_POLICY_REQUIRED")
+  y <- at_resolve_masks(x, grid, "select", layer = "second")
+  expect_identical(y$mask, b)
+  expect_identical(y$disagree, matrix(c(TRUE, TRUE, NA, FALSE, FALSE, NA), 2))
+  expect_identical(y$support, matrix(c(2L, 2L, 1L, 2L, 2L, 1L), 2))
+  expect_identical(y$layers, x)
+  expect_identical(y$grid, "scan42")
+  expect_identical(y$policy, "select")
+  expect_identical(y$layer, "second")
+  expect_identical(names(y$sha256), names(x))
+  expect_true(all(nchar(y$sha256) == 64L))
+  expect_identical(at_resolve_masks(x, grid, "union")$mask, a | b)
+  expect_identical(at_resolve_masks(x, grid, "intersection")$mask, a & b)
+  x$first[1, 1] <- FALSE
+  z <- at_resolve_masks(x, grid, "select", "second")
+  expect_false(identical(z$sha256, y$sha256))
+  expect_identical(z$mask, y$mask)
+})
+
+test_that("mask fusion refuses implicit alignments and partial matches", {
+  m <- matrix(TRUE, 2, 3)
+  x <- list(one = m, two = m)
+  g <- c(one = "source", two = "source")
+  bad <- function(...) {
+    err <- tryCatch(at_resolve_masks(...), error = identity)
+    expect_s3_class(err, "at_validation_error")
+    expect_identical(err$code, "MASK_INPUT_INVALID")
+  }
+  bad(x, rev(g), "union")
+  bad(x, c(one = "a", two = "b"), "union")
+  bad(x, unname(g), "union")
+  bad(x, g, "select", "on")
+  bad(x, g, "inter")
+  bad(x, g, "union", "one")
+  bad(x, g, c("union", "select"))
+  bad(list(one = m, two = t(m)), g, "union")
+  bad(list(one = m, two = m * 1), g, "union")
+  bad(list(one = m, one = m), g, "union")
+  bad(list(one = m, two = m[0, ]), g, "union")
+})
+
+test_that("exclusive classes retain uncertainty without assigning ties", {
+  x <- list(fat = matrix(c(TRUE, TRUE, TRUE, FALSE, NA), 1),
+            artery = matrix(c(FALSE, TRUE, NA, TRUE, FALSE), 1))
+  grid <- c(fat = "sample", artery = "sample")
+  y <- at_resolve_masks(x, grid, "exclusive", "fat")
+  expect_identical(y$mask, matrix(c(TRUE, FALSE, NA, FALSE, NA), 1))
+  expect_identical(y$overlap, matrix(c(FALSE, TRUE, NA, FALSE, NA), 1))
+  expect_identical(y$layer, "fat")
+  expect_error(at_resolve_masks(x, grid, "exclusive"),
+               class = "at_validation_error")
+  expect_identical(at_resolve_masks(x[1], grid[1], "exclusive", "fat")$mask,
+                   x$fat)
+})

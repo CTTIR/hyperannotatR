@@ -1,5 +1,9 @@
 # hyperannotatR (development version)
 
+* `at_resolve_masks()` requires an explicit policy for repeated class
+  masks and retains missing votes, disagreement and layer identities.
+  The exclusive policy removes pixels shared by competing classes.
+
 * Read `SpecCube.dat` with or without a recording prefix, including in
   the batch queue. ENVI headers take precedence. Only a named recording
   can select a companion log, which must respect the app folder boundary.
