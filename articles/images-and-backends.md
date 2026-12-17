@@ -197,6 +197,26 @@ display-conversion semantics, which can lose sample depth and format
 metadata. TIFF mask imports likewise require the raw TIFF reader and a
 single finite integer plane.
 
+### Read an export with no filename prefix
+
+Some exports place a file called `SpecCube.dat` in each acquisition
+directory. The queue recognises this name and `*_SpecCube.dat`. A
+sibling ENVI header takes precedence. Keep metadata unpaired for the
+unprefixed form. Only the matching `*_meta.log` belongs to a prefixed
+recording. Verify dimensions against the integer header before supplying
+a nonstandard grid. For a 640 by 476 pixel export with 100 bands and no
+confirmed wavelength or unit record, use
+
+``` r
+
+layout_476 <- at_tivita_profile(width = 640L, height = 476L, bands = 100L,
+                               wavelengths = NULL, value_unit = "unknown")
+read_export <- function(path) {
+  img <- at_read_image(path, backend = "tivita", profile = layout_476)
+  at_tile(img, xrange = c(1L, 3L), yrange = c(1L, 2L), bands = c(1L, 100L))
+}
+```
+
 ## Reopening saved reader contracts
 
 ENVI source descriptors record the canonical paths, byte sizes and
@@ -488,7 +508,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file334140ddd484.const
+#> <annot_image> file2ed4334b27ce.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px
