@@ -191,3 +191,14 @@ test_that("staged mask imports check external legend sidecars before decoding", 
     expect_identical(rv$project, original)
   })
 })
+
+test_that("a TIVITA companion log is subject to the queue root", {
+  d <- boundary_tree()
+  cube <- file.path(d$root, "sample_SpecCube.dat")
+  writeBin(as.raw(0), cube)
+  log <- file.path(d$outside, "sample_meta.log")
+  writeLines("[Camera]", log)
+  boundary_link(log, file.path(d$root, "sample_meta.log"))
+  expect_false(.app_image_allowed(cube))
+  expect_length(.app_list_images(d$root), 0L)
+})

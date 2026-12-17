@@ -97,6 +97,59 @@ imported <- at_project(proj$image, back[["regions"]])
 identical(sort(at_rois(proj)$label), sort(at_rois(imported)$label))
 ```
 
+### Check object identity and membership after exchange
+
+Matching labels alone would miss a swapped object or a one-pixel shift.
+Compare the original and returned masks on the same image, then
+deliberately shift one synthetic rectangle to see the failure signal.
+This check concerns the declared pixel grid. Establish the identity
+of the source image before comparing geometries.
+
+```{r compare-return}
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+original_ids <- sort(at_rois(proj)$roi_id)
+returned_ids <- sort(at_rois(imported)$roi_id)
+raster <- function(p) as.matrix(at_mask(p, type = "binary"))
+check_roi(
+  identical(original_ids, returned_ids),
+  all(raster(proj) == raster(imported))
+)
+```
+
+```{r shifted-return}
+reference_box <- at_roi_rect(3, 5, 11, 9, "focus")
+shifted_box <- at_roi_rect(4, 5, 12, 9, "focus")
+cells <- function(r) {
+  as.matrix(at_mask(r, type = "binary", dims = c(16, 12))) > 0L
+}
+old_cells <- cells(reference_box)
+new_cells <- cells(shifted_box)
+change <- c(
+  lost = sum(old_cells & !new_cells),
+  retained = sum(old_cells & new_cells),
+  gained = sum(!old_cells & new_cells)
+)
+check_roi(unname(change) == c(4, 28, 4))
+change
+```
+
+```{r shift-map, fig.width=5.5, fig.height=3.5, fig.alt="An eight-column rectangle shifts by one pixel. The lost left and gained right edges each contain four cells.", fig.cap="The area is unchanged. Eight pixels change membership."}
+local({
+  old <- par(mar = c(1, 0, 0.6, 6), xpd = NA, bg = "white")
+  on.exit(par(old))
+  change_map <- old_cells + 2L * new_cells
+  colours <- c("#edf2f7", "#cb5a2c", "#1565c0", "#00796b")
+  image(t(change_map[nrow(change_map):1, ]), col = colours,
+        axes = FALSE, asp = 11 / 15)
+  legend("right", inset = -0.22, bty = "n", cex = 0.8, border = NA,
+         fill = colours[2:4], legend = c("Lost", "Gained", "Shared"))
+})
+```
+
 ### Coordinate levels and legacy imports
 
 An ROI can be stored at any level of a pyramidal image, and the writers'

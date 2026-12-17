@@ -214,6 +214,69 @@ Display products from `at_band_view()` (ratios, normalised differences, band
 means) carry their parent digest and band list and are never used as analysis
 input.
 
+## Issue a registration for one reviewed frame
+
+Use one observation in a synthetic frame. Its native grid has room
+for a two-pixel shift to the right in a 128-column review image.
+Independently verify the source grid and affine map before declaring
+them reviewed. The identifiers and digests here exercise the contract
+only.
+
+```{r registration-evidence}
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+review_image <- at_example_image("cube")
+affine <- list(
+  recording_id = "demo", frame_id = "frame-14", slot = 14L,
+  revision = "alignment-2", verified = TRUE,
+  matrix = rbind(c(1, 0, 2), c(0, 1, 0), c(0, 0, 1))
+)
+proposal <- list(
+  id = "target-14", recording_id = "demo", frame_id = "frame-14",
+  slot = 14L, track_id = "track-5", transform_id = "shift",
+  model_id = "synthetic", visibility = "visible", layer = "targets",
+  roi = at_roi_rect(10, 12, 20, 22, "focus")
+)
+pending <- at_import_proposals(at_project(review_image), list(proposal),
+                               list(shift = affine))
+decision <- at_review_observation(
+  pending, "target-14", "accept", at_annotation_revision(pending), "reader-1"
+)
+```
+
+The registration includes the original slot, revision and geometry
+digest. Supply the actual source and interpretation SHA-256 values in
+a real study. Keep the expected record on the trusted side for
+[local mask exchange](https://github.com/CTTIR/qupflowR/blob/main/vignettes/qupflowR.Rmd).
+
+```{r register-grid}
+issue <- function(size) {
+  at_registered_record(
+    decision, "target-14", source_sha256 = strrep("a", 64),
+    interpretation_sha256 = strrep("b", 64),
+    native_dims = size, transform = affine
+  )
+}
+expected <- issue(c(126L, 128L))
+check_roi(
+  expected$slot == 14L, expected$review == "reviewed",
+  expected$forward[3] == 2L, expected$inverse[3] == -2L
+)
+expected[c("frame_id", "slot", "native_dims", "view_dims")]
+```
+
+Test the oversize case. The visible polygon still fits but the whole
+native footprint extends two pixels beyond the review grid. Cropping
+that return would silently lose information.
+
+```{r reject-grid}
+outside <- tryCatch(issue(c(128L, 128L)), error = identity)
+check_roi(identical(outside$code, "OUTSIDE_FOOTPRINT"))
+```
+
 ## Deep-learning training datasets
 
 ```{r training}

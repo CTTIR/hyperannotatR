@@ -2,3 +2,4 @@
 # never convert line endings on checkout.
 tests/testthat/fixtures/** -text
 tests/fixtures/** -text
+inst/extdata/analytical/** -text

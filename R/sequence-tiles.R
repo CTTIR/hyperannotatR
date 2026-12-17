@@ -9,6 +9,13 @@
 #' @param slot One-based physical slot.
 #' @param rows,cols,bands One-based selectors. Supply all three for slot
 #'   reads. For an annotation image bands defaults to all bands.
+#' @param quality_layout Leave `NULL` for the SDK order. To use an independently
+#'   established stored cube layout, pass the `metadata$layout` list from a
+#'   source reviewed with `hypervideoR::hv_quality_layout()`. It must contain
+#'   `quality_layout = "column_major"`, the recording's `source_sha256`,
+#'   nonempty `evidence` and the matching `sdk` version. This option hashes
+#'   the recording on each call. The reader selects quality codes on the
+#'   full source grid before cropping. Only the quality order changes.
 #' @param image An annotation image or a result from at_read_slot.
 #' @param xrange,yrange Inclusive ranges for an annotation image.
 #' @param calibration List with positive scale multiplier, optional offset,
@@ -21,7 +28,7 @@
 #' @return A stored slot record including status and quality, or a calibrated
 #'   array with units, flags, calibration digest and source quality attributes.
 #' @export
-at_read_slot <- function(source, slot, rows, cols, bands) {
+at_read_slot <- function(source, slot, rows, cols, bands, quality_layout = NULL) {
   slot <- .check_count(slot, min = 1L)
   for (x in list(rows, cols, bands)) {
     if (!is.numeric(x) || !length(x) || any(!is.finite(x) | x <= 0 |
@@ -41,7 +48,19 @@ at_read_slot <- function(source, slot, rows, cols, bands) {
     .cuvis_fn("cuvis_init")()
     source <- .cuvis_fn("cuvis_session")(source)
   }
-  out <- read(source, slot, rows = rows, cols = cols, bands = bands, mode = "stored")
+  if (is.null(quality_layout)) {
+    out <- read(source, slot, rows = rows, cols = cols, bands = bands, mode = "stored")
+  } else {
+    .check_slot_layout(source, quality_layout, read)
+    out <- read(source, slot, rows = rows, cols = cols, bands = bands,
+                mode = "stored", quality_layout = quality_layout$quality_layout)
+    if (!identical(out$status, "missing")) {
+      if (!identical(out$provenance$quality_layout, quality_layout$quality_layout)) {
+        .at_abort("Reader returned a different quality layout.", code = "BACKEND_CONTRACT")
+      }
+      out$provenance$layout_evidence <- quality_layout
+    }
+  }
   if (identical(out$status, "ok")) {
     if (!identical(dim(out$values), c(length(rows), length(cols), length(bands)))) {
       .at_abort("Incompatible slot dimensions.", code = "BACKEND_CONTRACT")
@@ -49,6 +68,31 @@ at_read_slot <- function(source, slot, rows, cols, bands) {
     attr(out$values, "storage_unit") <- "counts"
   }
   structure(out, class = c("annot_slot", "list"))
+}
+
+.check_slot_layout <- function(source, layout, read) {
+  fields <- c("quality_layout", "source_sha256", "evidence", "sdk")
+  if (!is.list(layout) || anyDuplicated(names(layout)) ||
+      !setequal(names(layout), fields) ||
+      !all(vapply(layout, .is_string, logical(1))) ||
+      !identical(layout$quality_layout, "column_major") ||
+      !grepl("^[0-9a-f]{64}$", layout$source_sha256) ||
+      !nzchar(trimws(layout$evidence)) ||
+      !identical(layout$sdk, .cuvis_fn("cuvis_version")())) {
+    .at_abort("Supply a reviewed quality layout for this SDK.", code = "QUALITY_LAYOUT")
+  }
+  index <- tryCatch(.cuvis_fn("cuvis_slot_index"), error = function(e) NULL)
+  if (!"quality_layout" %in% names(formals(read)) ||
+      is.null(index) || !all(c("source_sha256", "slots") %in% names(formals(index)))) {
+    .at_abort("Update cuvis.r to verify quality layouts.", class = "capability",
+              code = "CAPABILITY_UNAVAILABLE")
+  }
+  # The empty selection checks the complete file identity without decoding a slot.
+  tryCatch(index(source, source_sha256 = layout$source_sha256, slots = integer()),
+           error = function(e) {
+             .at_abort("Could not verify the quality layout source.", code = "QUALITY_LAYOUT")
+           })
+  invisible(TRUE)
 }
 
 #' @rdname at_read_slot

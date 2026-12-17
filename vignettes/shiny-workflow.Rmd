@@ -176,6 +176,66 @@ annotation revision before calling `at_review_export()`. This review happens
 in R. Marking a queue entry complete in the browser cannot approve a track.
 A TIVITA scan stays a single acquisition unless a real sequence is documented.
 
+### Rehearse a correction before releasing a track
+
+This exercise runs without a browser. Two proposed regions share a
+parent–child relationship in one frame. The child layer appears first
+in the interface. Review order still follows the dependency.
+
+```{r rehearse-review}
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+demo <- at_project(at_example_image("cube"),
+                   list(at_layer("detail"), at_layer("outline")))
+tx <- list(same = list(
+  recording_id = "example", frame_id = "frame-8", slot = 8L,
+  verified = TRUE, revision = "manual-1", matrix = diag(3)
+))
+region <- function(key, box, parent = NULL) {
+  list(id = key, recording_id = "example", frame_id = "frame-8",
+       slot = 8L, track_id = "track-1", transform_id = "same",
+       model_id = "synthetic", visibility = "visible", layer = key,
+       roi = box, parent_id = parent)
+}
+records <- list(
+  region("outline", at_roi_rect(10, 12, 45, 50, "region")),
+  region("detail", at_roi_rect(18, 19, 25, 30, "patch"), "outline")
+)
+demo <- at_import_proposals(demo, records, tx)
+approve <- function(p, key) {
+  at_review_observation(p, key, "accept", at_annotation_revision(p),
+                        "reader-1")
+}
+approved <- approve(approve(demo, "outline"), "detail")
+check_roi(length(at_review_export(approved)) == 2L)
+```
+
+A new boundary can change the interpretation of a smaller region.
+Correct the outline, then verify that release is blocked. In practice
+the second reviewer must inspect the detail again before accepting it.
+
+```{r dependent-review}
+seen <- at_annotation_revision(approved)
+edited <- at_review_observation(
+  approved, "outline", "correct", seen, "reader-2",
+  at_roi_rect(12, 12, 46, 50, "region")
+)
+blocked <- tryCatch(at_review_export(edited), error = identity)
+stale <- tryCatch(
+  at_review_observation(edited, "detail", "accept", seen, "reader-1"),
+  error = identity
+)
+check_roi(
+  identical(blocked$code, "REVIEW_REQUIRED"),
+  identical(stale$code, "STALE_REVISION")
+)
+final <- approve(edited, "detail")
+vapply(at_review_export(final), function(x) x$decision, character(1))
+```
+
 ## Copy-forward for serial sections
 
 Adjacent serial sections often share most of their anatomy. Rather than redraw it, press `Shift`+`V` to copy the previous image's ROIs into the unlocked layers of the current one, then use the edit tool to move whole regions into place. Combined with `Shift`+`Enter` (commit and advance), a run of near-identical sections can be annotated in a few keystrokes each.

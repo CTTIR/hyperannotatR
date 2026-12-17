@@ -1,5 +1,21 @@
 # hyperannotatR (development version)
 
+* `at_resolve_masks()` requires an explicit policy for repeated class
+  masks and retains missing votes, disagreement and layer identities.
+  The exclusive policy removes pixels shared by competing classes.
+
+* Read `SpecCube.dat` with or without a recording prefix, including in
+  the batch queue. ENVI headers take precedence. Only a named recording
+  can select a companion log, which must respect the app folder boundary.
+
+* Run the reproducible analysis guide from any working directory. All eight
+  synthetic inputs are installed and checked against independent fixtures.
+
+* `at_read_slot()` accepts a reviewed Cubert quality layout for one
+  recording and SDK version. The default keeps SDK order.
+* Registered observations now invalidate every descendant across layers.
+  Export requires a reviewed lineage and a complete native footprint.
+  All eight guides add worked examples with executable checks.
 * `at_physical_tile()` now requires a clear Cubert frame and a quality
   plane by default. It masks unsupported pixels and retains the quality
   codes. Use `policy = "exploratory"` to inspect flagged values after

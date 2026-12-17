@@ -75,3 +75,40 @@ test_that("reads a real TIVITA cube from the workbench (integration)", {
   expect_identical(dim(tile), c(1L, 1L, 100L))
   expect_gt(mean(tile > 0 & tile < 1), 0.5) # reflectance-valued
 })
+
+test_that("a prefix-free SpecCube is readable without a fictitious log", {
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "SpecCube.dat")
+  con <- file(path, "wb")
+  writeBin(c(4L, 3L, 2L), con, endian = "big")
+  writeBin(as.double(1:24), con, size = 4L, endian = "big")
+  close(con)
+  profile <- at_tivita_profile(width = 4L, height = 3L, bands = 2L,
+                               wavelengths = NULL, value_unit = "unknown")
+  expect_true(.tivita_detect(path))
+  expect_false(.tivita_detect(file.path(dir, "OtherSpecCube.dat")))
+  expect_identical(at_backend_detect(path), "tivita")
+  img <- at_read_image(path, profile = profile)
+  expect_identical(names(img$source_descriptor$files), "payload")
+  expect_identical(.tivita_source_status(img), "available")
+  expect_equal(as.vector(at_tile(img, bands = 1L)), c(5, 3, 1, 11, 9, 7, 17, 15, 13, 23, 21, 19))
+  writeLines("ENVI", file.path(dir, "SpecCube.hdr"))
+  expect_identical(.tivita_source_status(img), "changed")
+})
+
+test_that("the queue distinguishes bare cubes from auxiliary images and ENVI", {
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "SpecCube.dat")
+  file.create(path, file.path(dir, "RGB image.png"))
+  expect_identical(basename(.app_list_images(dir)), "SpecCube.dat")
+  for (header in c("SpecCube.hdr", "SpecCube.dat.hdr")) {
+    hdr <- file.path(dir, header)
+    writeLines("ENVI", hdr)
+    expect_false(.tivita_detect(path))
+    expect_identical(at_backend_detect(path), "envi")
+    expect_setequal(basename(.app_list_images(dir)), c(header, "RGB image.png"))
+    unlink(hdr)
+  }
+  file.create(file.path(dir, "case_SpecCube.dat"))
+  expect_setequal(basename(.app_list_images(dir)), c("SpecCube.dat", "case_SpecCube.dat"))
+})

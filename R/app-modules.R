@@ -108,7 +108,7 @@
   }
   truncated <- length(found) >= max_files
   found <- sort(utils::head(found, max_files))
-  cubes <- found[grepl("_SpecCube\\.dat$", found, ignore.case = TRUE)]
+  cubes <- found[vapply(found, .tivita_is_speccube, logical(1))]
   if (length(cubes)) {
     found <- cubes
   } else {

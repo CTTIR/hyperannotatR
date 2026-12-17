@@ -471,7 +471,9 @@
   if (grepl("\\.(hdr|dat|img|raw|bin|bsq|bil|bip)$", path, ignore.case = TRUE)) {
     pair <- .envi_paths(path)
     if (file.exists(pair$hdr)) companions <- unlist(pair, use.names = FALSE)
-    else if (.tivita_is_speccube(path)) companions <- .tivita_sidecar(path)
+    else if (.tivita_is_speccube(path)) {
+      companions <- c(.tivita_sidecar(path), .tivita_companion_log(path))
+    }
   }
   companions <- companions[!is.na(companions) & file.exists(companions)]
   all(vapply(companions, .input_path_allowed, logical(1), root = root))

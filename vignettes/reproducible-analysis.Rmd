@@ -36,36 +36,29 @@ resource_files:
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(hyperannotatR)
 ```
 
 **CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
-This example follows persisted annotations through masks, raw pixel records,
-ROI spectra, image summaries, and agreement tables. It uses the small synthetic
-reference bundle in the source repository at
-`tests/testthat/fixtures/analytical/`. Its NumPy generator computes the numerical
-reference independently of hyperannotatR. The workflow never reads the expected JSON
-to calculate its results; the regression test uses that JSON only for comparison.
+This example follows saved annotations through masks, raw pixel records,
+ROI spectra, image summaries and agreement tables. You can run it from any
+working directory after installing hyperannotatR.
 
-The example functions are installed at `examples/reproducible-analysis.R`.
-They are reusable source code, not exported package APIs. The fixture bundle is
-kept in the repository tests rather than duplicated in the installed package.
-To reproduce this vignette, use a source checkout with the reviewed package code
-installed, or use `pkgload::load_all()` from that checkout first. Run the following
-code from the repository root (the vignette build uses the equivalent relative
-path from its own directory).
+The package ships a synthetic ENVI cube, two regions in one GeoJSON file
+and five agreement masks. The [independent NumPy generator](https://github.com/CTTIR/hyperannotatR/tree/main/tests/testthat/fixtures/analytical)
+defines the inputs and expected results. A regression test compares all eight
+installed inputs with those reference files. Only the tests read the expected
+results.
 
 ```{r load-example}
-source(system.file("examples", "reproducible-analysis.R", package = "hyperannotatR"))
-```
-
-```{r root-path, eval=FALSE}
-fixture_dir <- normalizePath("tests/testthat/fixtures/analytical")
-```
-
-```{r vignette-path, include=FALSE}
-fixture_dir <- normalizePath("../tests/testthat/fixtures/analytical", mustWork = TRUE)
+library(hyperannotatR)
+source(system.file(
+  "examples", "reproducible-analysis.R", package = "hyperannotatR",
+  mustWork = TRUE
+))
+fixture_dir <- system.file(
+  "extdata", "analytical", package = "hyperannotatR", mustWork = TRUE
+)
 ```
 
 Create the input once, then reopen it for every analysis. The synthetic entry ID
@@ -170,6 +163,53 @@ The example applies no ROI or label filters.
 This workflow produces numerical spectra and tables. It generates no image
 preview. Display normalisation for the mixed NaN/Inf RGB fixture remains outside
 this qualification; no RGB or native ImageMagick success is claimed.
+
+## Verify means against the raw pixel records
+
+An overlap gives one pixel two region memberships. Before calculating
+an image-wide mean, choose whether to weight pixels once or weight each
+membership. Here the intended denominator is the number of unique,
+finite observations per band. Rebuild that denominator from coordinates,
+without reading back the summary values.
+
+```{r audit-means}
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+members <- first$tables$pixel_memberships
+one_per_cell <- !duplicated(members[c("x", "y", "band")])
+finite <- is.finite(members$value)
+summary_table <- first$tables$image_statistics
+means <- vapply(summary_table$band, function(k) {
+  keep <- members$band == k & one_per_cell & finite
+  if (any(keep)) mean(members$value[keep]) else NA_real_
+}, numeric(1))
+check_roi(
+  sum(!finite) == 5L, sum(!finite & one_per_cell) == 4L,
+  isTRUE(all.equal(means, summary_table$mean, tolerance = 1e-12))
+)
+summary_table[c("band", "n_selected", "n_valid", "n_invalid", "mean")]
+```
+
+```{r audit-counts, fig.width=5.8, fig.height=3.8, fig.alt="Stacked horizontal bars show finite and nonfinite unique pixel counts for each of the three spectral bands.", fig.cap="The denominator includes every selected cell. Only the finite part contributes to a mean."}
+local({
+  old <- par(mar = c(4.7, 4.5, 2.7, 0.5), bg = "white")
+  on.exit(par(old))
+  counts <- rbind(summary_table$n_valid, summary_table$n_invalid)
+  colours <- c("#1565c0", "#e49332")
+  barplot(counts, horiz = TRUE, las = 1, border = NA, col = colours,
+          names.arg = paste("Band", summary_table$band),
+          xlab = "Unique selected pixels")
+  legend("top", inset = -0.22, xpd = NA, bty = "n", horiz = TRUE,
+         fill = colours, border = NA, legend = c("Finite", "Nonfinite"))
+})
+```
+
+The three bars come from one image. Preserve acquisition and subject
+grouping when splitting a study. Neither the repeated memberships nor
+the three spectral bands are independent subjects.
 
 ## Agreement with explicit alignment
 

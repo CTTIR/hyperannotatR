@@ -236,6 +236,50 @@ matrix(as.integer(bits), 8, 8)
 at_mask_legend(bits)[, c("value", "label", "n_px")]
 ```
 
+## Count shared pixels once
+
+The two rectangles above each cover 16 pixels. Their four shared
+pixels contribute to each region's own spectrum. For a pooled region
+select the union instead, keeping one copy of every pixel.
+
+```{r overlap-audit}
+check_roi <- function(...) {
+  if (!all(...)) {
+    cli::cli_abort("The annotation check failed.", class = "roi_example_error")
+  }
+}
+membership <- matrix(as.integer(bits), 8, 8)
+in_a <- bitwAnd(membership, 1L) > 0L
+in_b <- bitwAnd(membership, 2L) > 0L
+counts <- c(A = sum(in_a), B = sum(in_b), shared = sum(in_a & in_b),
+            unique = sum(in_a | in_b))
+check_roi(identical(as.integer(counts), c(16L, 16L, 4L, 28L)))
+counts
+```
+
+```{r membership-map, fig.width=5, fig.height=3.6, fig.alt="An eight by eight mask shows two overlapping squares. Four orange cells belong to both and pale cells lie outside them.", fig.cap="A bitfield preserves the four shared cells for both regions."}
+local({
+  old <- par(mar = c(1, 1, 1, 6), bg = "white", xpd = NA)
+  on.exit(par(old))
+  palette <- c("#edf2f7", "#1565c0", "#00796b", "#f7b348")
+  image(t(membership[8:1, ]), col = palette, axes = FALSE, asp = 1)
+  legend("right", inset = -0.29, legend = c("Outside", "A", "B", "Both"),
+         bty = "n", fill = palette, border = NA, cex = 0.85)
+})
+```
+
+A one-band toy field illustrates why the denominator matters. Make the
+four shared cells brighter than either exclusive region.
+
+```{r pooled-intensity}
+intensity <- matrix(10, 8, 8)
+intensity[in_a & in_b] <- 80
+unique_mean <- mean(intensity[in_a | in_b])
+membership_mean <- mean(c(intensity[in_a], intensity[in_b]))
+check_roi(unique_mean == 20, membership_mean == 27.5)
+c(unique_mean = unique_mean, membership_mean = membership_mean)
+```
+
 ## Masks from a project
 
 On a real project the mask spans the image grid. The bundled example carries one
@@ -349,6 +393,43 @@ of an eight-connected region are retained together as valid multipart
 geometry with the same pixel membership. Connectivity must be a single
 finite whole number; missing, fractional, other-valued or explicit vector
 arguments are invalid.
+
+## One class in multiple annotation layers
+
+A registration check comes first. Preserve the layer names and the source
+grid even when a class appears twice. A union can add pixels that a second
+reviewer excluded. Select the analysis layer before looking at outcomes
+and report a union as a separate sensitivity analysis.
+
+```{r repeated-class}
+layers <- list(primary = matrix(c(TRUE, TRUE, FALSE, NA), 2),
+               review = matrix(c(TRUE, FALSE, FALSE, TRUE), 2))
+grids <- c(primary = "scan-17-display", review = "scan-17-display")
+chosen <- at_resolve_masks(layers, grids, "select", "review")
+expanded <- at_resolve_masks(layers, grids, "union")
+check_roi(sum(chosen$disagree, na.rm = TRUE) == 1L,
+          sum(expanded$mask) - sum(chosen$mask) == 1L)
+chosen$support
+chosen$disagree
+```
+
+`NA` disagreement means there were too few votes to compare. Carry the
+returned layers and their digests with the analysis.
+
+For distinct classes drawn by **one** annotator, a protocol may instead
+exclude pixels assigned to multiple classes. Here both classes lose the
+shared pixel. Do this separately for each annotator. Compare the original
+and retained areas before comparing spectra.
+
+```{r exclusive-class}
+classes <- list(a = matrix(c(TRUE, TRUE, FALSE), 1),
+                b = matrix(c(FALSE, TRUE, TRUE), 1))
+grid <- c(a = "scan-17-display", b = "scan-17-display")
+only_a <- at_resolve_masks(classes, grid, "exclusive", "a")
+only_b <- at_resolve_masks(classes, grid, "exclusive", "b")
+check_roi(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
+          sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
+```
 
 Finally, `at_plot_mask()` renders a mask with its legend for a quick visual
 check:
