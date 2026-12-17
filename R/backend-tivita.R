@@ -93,6 +93,13 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
     profile$value_bytes
 }
 
+# The binary export can be named SpecCube.dat without an acquisition
+# prefix. Only an exact named sibling identifies an acquisition log.
+.tivita_companion_log <- function(path) {
+  if (!grepl("_SpecCube[.]dat$", basename(path))) return(NA_character_)
+  sub("_SpecCube[.]dat$", "_meta.log", path)
+}
+
 # Sidecar location for a SpecCube.
 .tivita_sidecar <- function(path) {
   cand <- c(paste0(path, ".tivita.json"),
@@ -111,7 +118,7 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
   }
   if (file.exists(.envi_paths(d[["path"]])$hdr)) return("changed")
   if (isTRUE(img$meta$standard_header)) {
-    exists_now <- file.exists(sub("_SpecCube[.]dat$", "_meta.log", d$path))
+    exists_now <- file.exists(.tivita_companion_log(d$path))
     if (exists_now != ("metadata" %in% names(d$files))) return("changed")
   }
   if (is.null(img[["meta"]][["profile_digest"]])) return("unresolved")
@@ -144,11 +151,11 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
   )
 }
 
-# TRUE for a bare "*_SpecCube.dat" without a sibling ENVI header. An export that
+# TRUE for a named or bare SpecCube without a sibling ENVI header. An export that
 # also ships a `.hdr` is left to the higher-priority envi backend, so the two
 # never both claim a file.
 .tivita_is_speccube <- function(path) {
-  grepl("_SpecCube\\.dat$", path, ignore.case = TRUE) &&
+  grepl("(^|_)SpecCube[.]dat$", basename(path), ignore.case = TRUE) &&
     !file.exists(.envi_paths(path)$hdr)
 }
 
@@ -209,7 +216,7 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
       .at_abort("Integer dimensions disagree with the SpecCube profile.",
                 code = "PROFILE_MISMATCH", call = call)
     }
-    log_path <- sub("_SpecCube[.]dat$", "_meta.log", path)
+    log_path <- .tivita_companion_log(path)
     if (file.exists(log_path)) {
       files <- c(files, .persisted_source_files(c(metadata = log_path)))
     }
@@ -313,7 +320,7 @@ at_tivita_profile <- function(name = .TIVITA_DEFAULT_PROFILE, width = 640L, heig
   }
   .at_abort(c(
     "Cannot read {.path {path}} as a Tivita cube.",
-    "x" = "It is neither an ENVI export (a {.file .hdr} plus binary) nor a {.file *_SpecCube.dat}.",
+    "x" = "Expected an ENVI pair, {.file SpecCube.dat} or {.file *_SpecCube.dat}.",
     "i" = "Export the cube in ENVI format (a {.file .hdr} plus binary), which is supported."
   ), code = "FORMAT_UNRECOGNISED", call = call)
 }
