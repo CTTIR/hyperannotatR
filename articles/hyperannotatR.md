@@ -15,14 +15,13 @@ survives round-trips to GeoJSON, QuPath and TIFF, and can be rasterised
 into the integer masks that downstream segmentation and classification
 pipelines expect.
 
-The following five-minute example covers the complete workflow. We begin
-from a bundled example image, build a small project, add a couple of
-regions, inspect them as a table and as a plot, summarise them, and
-finish by writing a labelled mask to disk. Everything here uses only the
-data that ships with the package, so you can run it verbatim; nothing
-touches the network, and the single file we write goes to a temporary
-directory. Function names share the `at_` prefix, which makes the API
-easy to explore by tab-completion once you have the broad shape in mind.
+The following five-minute example illustrates the complete workflow.
+Starting with an image supplied with the package, we create a small
+project, add two regions and inspect them in a table and a plot. We then
+summarise the regions and write a labelled mask to disk. The example can
+be run as supplied, using only the bundled data and without network
+access. The mask is exported to a temporary directory. The common `at_`
+prefix facilitates exploration of the functions by tab completion.
 
 ## An example image
 
@@ -63,15 +62,14 @@ at_bands(img)
 #> 3     3 B             NA NA       NA     3 missing
 ```
 
-This is an ordinary 512 by 512 RGB image with three bands and no
-spectral axis. A multiplex or cube image would report several bands,
-wavelengths and, often, multiple pyramid levels; the accessors above are
-the same regardless, which is what lets one annotation workflow span
-very different data. Coordinates follow the image convention used
-everywhere in hyperannotatR: the origin sits at the top-left corner, `y`
-increases downward, and pixel `(i, j)` has its centre at
-`(j - 0.5, i - 0.5)`. Keeping that in mind makes every ROI you draw land
-exactly where you expect.
+The 512 by 512 RGB image comprises three bands and has no spectral axis.
+A multiplex image or a cube would report several bands, wavelengths and,
+frequently, multiple pyramid levels. The same accessors are used in each
+case, allowing a common annotation workflow across data types.
+Throughout hyperannotatR, the origin is at the top-left corner, `y`
+increases downwards and the centre of pixel `(i, j)` is located at
+`(j - 0.5, i - 0.5)`. This convention determines where each ROI is
+placed.
 
 ## Building a project
 
@@ -137,15 +135,14 @@ sf::st_drop_geometry(roi_tbl)[, c("roi_id", "layer", "label", "geom_type",
 #> 2 roi_000000002 regions immune POLYGON       0  11292.         65
 ```
 
-Notice that the circle has been stored as a many-vertex polygon:
-hyperannotatR keeps every ROI as a genuine simple feature, so areas,
-overlaps and set operations are computed on the stored geometry.
+The circle is stored as a polygon with many vertices. As hyperannotatR
+retains each ROI as a simple feature, areas, overlaps and set operations
+are computed on the stored geometry. To select a subset,
 [`at_rois()`](https://cttir.github.io/hyperannotatR/reference/at_rois.md)
-also accepts `layer` and `label` arguments when you want to pull out a
-subset, and
+accepts the arguments `layer` and `label`. The counts and areas for each
+label are summarised from the same table by
 [`at_summary()`](https://cttir.github.io/hyperannotatR/reference/at_summary.md)
-rolls the same table up into per-label counts and areas — a quick sanity
-check before you commit to a mask.
+and can be checked before the mask is created.
 
 ``` r
 
@@ -192,16 +189,16 @@ m
 #> 2     2 immune regions roi_000000002 11296 #E69F00
 ```
 
-A pixel is filled when its centre lies inside the polygon (the default,
-`touches = FALSE`), using a half-open tie rule so that shared edges are
-never double-counted; set `touches = TRUE` if you would rather include
-any pixel the polygon so much as grazes. Where ROIs overlap, the
-`overlap` argument decides who wins: by default the region drawn last,
-but `"first"`, `"max"`, `"min"` and `"error"` are available, and
-`"bitor"` combines power-of-two class codes bitwise so that overlapping
-classes stay recoverable in a multiclass mask. The mask carries a
-self-describing legend, and because it is a plain integer matrix
-underneath you can tabulate it directly.
+By default (`touches = FALSE`), a pixel is filled if its centre lies
+within the polygon. A half-open rule resolves ties so that shared edges
+are never counted twice. With `touches = TRUE`, any pixel touched by the
+polygon is included. For overlapping ROIs, the `overlap` argument
+determines the value assigned to a pixel. By default, the last region
+drawn takes precedence. The alternatives include `"first"`, `"max"`,
+`"min"` and `"error"`. The option `"bitor"` combines power-of-two class
+codes bitwise, allowing overlapping classes to be recovered from a
+multiclass mask. The mask includes a self-describing legend. Its
+underlying integer matrix can be tabulated directly.
 
 ``` r
 
@@ -282,12 +279,11 @@ paired when comparing repeated observations from the same acquisition.
 
 ## Writing the mask to disk
 
-Finally, the mask is written to disk.
+Finally, the mask is written to a temporary directory. By default,
 [`at_write_mask()`](https://cttir.github.io/hyperannotatR/reference/at_write_mask.md)
-defaults to a 16-bit TIFF and, alongside it, a sidecar
-`<path>.legend.json` that records the value-to-label mapping, pyramid
-level and dimensions — so the file is never a bag of anonymous integers.
-We write to a temporary directory.
+writes a 16-bit TIFF and an accompanying `<path>.legend.json` file. The
+latter records the mapping of integer values to labels, the pyramid
+level and the dimensions.
 
 ``` r
 
@@ -301,7 +297,7 @@ The raster and its legend are available for subsequent processing or for
 reloading with
 [`at_read_mask()`](https://cttir.github.io/hyperannotatR/reference/at_read_mask.md).
 
-That is the whole loop: read, annotate, inspect, rasterise, export. From
-here, the **Images and backends** vignette explains how hyperannotatR
-reads pyramids and spectral cubes, and how to register a backend of your
-own.
+The workflow comprises reading, annotation, inspection, rasterisation
+and export. The **Images and backends** vignette describes how
+hyperannotatR reads pyramids and spectral cubes and how to register a
+custom backend.

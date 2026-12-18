@@ -111,15 +111,14 @@ validated simple-feature geometry in image pixel coordinates, so it
 survives round-trips to GeoJSON, QuPath and TIFF, and can be rasterised
 into the integer masks that downstream segmentation and classification
 pipelines expect.</p>
-<p>The following five-minute example covers the complete workflow. We
-begin from a bundled example image, build a small project, add a couple
-of regions, inspect them as a table and as a plot, summarise them, and
-finish by writing a labelled mask to disk. Everything here uses only the
-data that ships with the package, so you can run it verbatim; nothing
-touches the network, and the single file we write goes to a temporary
-directory. Function names share the <code>at_</code> prefix, which makes
-the API easy to explore by tab-completion once you have the broad shape
-in mind.</p>
+<p>The following five-minute example illustrates the complete workflow.
+Starting with an image supplied with the package, we create a small
+project, add two regions and inspect them in a table and a plot. We then
+summarise the regions and write a labelled mask to disk. The example can
+be run as supplied, using only the bundled data and without network
+access. The mask is exported to a temporary directory. The common
+<code>at_</code> prefix facilitates exploration of the functions by tab
+completion.</p>
 <div class="section level2">
 <h2 id="an-example-image">An example image<a class="anchor" aria-label="anchor" href="#an-example-image"></a>
 </h2>
@@ -151,15 +150,14 @@ carries the image’s metadata and serves pixels through
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 R             <span style="color: #BB0000;">NA</span> <span style="color: #BB0000;">NA</span>       <span style="color: #BB0000;">NA</span>     1 missing          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 G             <span style="color: #BB0000;">NA</span> <span style="color: #BB0000;">NA</span>       <span style="color: #BB0000;">NA</span>     2 missing          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 B             <span style="color: #BB0000;">NA</span> <span style="color: #BB0000;">NA</span>       <span style="color: #BB0000;">NA</span>     3 missing</span></span></code></pre></div>
-<p>This is an ordinary 512 by 512 RGB image with three bands and no
-spectral axis. A multiplex or cube image would report several bands,
-wavelengths and, often, multiple pyramid levels; the accessors above are
-the same regardless, which is what lets one annotation workflow span
-very different data. Coordinates follow the image convention used
-everywhere in hyperannotatR: the origin sits at the top-left corner,
-<code>y</code> increases downward, and pixel <code>(i, j)</code> has its
-centre at <code>(j - 0.5, i - 0.5)</code>. Keeping that in mind makes
-every ROI you draw land exactly where you expect.</p>
+<p>The 512 by 512 RGB image comprises three bands and has no spectral
+axis. A multiplex image or a cube would report several bands,
+wavelengths and, frequently, multiple pyramid levels. The same accessors
+are used in each case, allowing a common annotation workflow across data
+types. Throughout hyperannotatR, the origin is at the top-left corner,
+<code>y</code> increases downwards and the centre of pixel
+<code>(i, j)</code> is located at <code>(j - 0.5, i - 0.5)</code>. This
+convention determines where each ROI is placed.</p>
 </div>
 <div class="section level2">
 <h2 id="building-a-project">Building a project<a class="anchor" aria-label="anchor" href="#building-a-project"></a>
@@ -216,13 +214,13 @@ attributes.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> roi_000000001 regions tumour POLYGON       0  <span style="text-decoration: underline;">19</span>600           5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> roi_000000002 regions immune POLYGON       0  <span style="text-decoration: underline;">11</span>292.         65</span></span></code></pre></div>
-<p>Notice that the circle has been stored as a many-vertex polygon:
-hyperannotatR keeps every ROI as a genuine simple feature, so areas,
-overlaps and set operations are computed on the stored geometry.
-<code><a href="../reference/at_rois.html">at_rois()</a></code> also accepts <code>layer</code> and
-<code>label</code> arguments when you want to pull out a subset, and
-<code><a href="../reference/at_summary.html">at_summary()</a></code> rolls the same table up into per-label counts
-and areas — a quick sanity check before you commit to a mask.</p>
+<p>The circle is stored as a polygon with many vertices. As
+hyperannotatR retains each ROI as a simple feature, areas, overlaps and
+set operations are computed on the stored geometry. To select a subset,
+<code><a href="../reference/at_rois.html">at_rois()</a></code> accepts the arguments <code>layer</code> and
+<code>label</code>. The counts and areas for each label are summarised
+from the same table by <code><a href="../reference/at_summary.html">at_summary()</a></code> and can be checked
+before the mask is created.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_summary.html">at_summary</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_summary&gt;</span> <span style="color: #00BB00;">quick tour</span></span></span>
@@ -259,18 +257,17 @@ labelled mask is constructed.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 tumour regions roi_000000001 <span style="text-decoration: underline;">19</span>600 #999999</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 immune regions roi_000000002 <span style="text-decoration: underline;">11</span>296 #E69F00</span></span></code></pre></div>
-<p>A pixel is filled when its centre lies inside the polygon (the
-default, <code>touches = FALSE</code>), using a half-open tie rule so
-that shared edges are never double-counted; set
-<code>touches = TRUE</code> if you would rather include any pixel the
-polygon so much as grazes. Where ROIs overlap, the <code>overlap</code>
-argument decides who wins: by default the region drawn last, but
-<code>"first"</code>, <code>"max"</code>, <code>"min"</code> and
-<code>"error"</code> are available, and <code>"bitor"</code> combines
-power-of-two class codes bitwise so that overlapping classes stay
-recoverable in a multiclass mask. The mask carries a self-describing
-legend, and because it is a plain integer matrix underneath you can
-tabulate it directly.</p>
+<p>By default (<code>touches = FALSE</code>), a pixel is filled if its
+centre lies within the polygon. A half-open rule resolves ties so that
+shared edges are never counted twice. With <code>touches = TRUE</code>,
+any pixel touched by the polygon is included. For overlapping ROIs, the
+<code>overlap</code> argument determines the value assigned to a pixel.
+By default, the last region drawn takes precedence. The alternatives
+include <code>"first"</code>, <code>"max"</code>, <code>"min"</code> and
+<code>"error"</code>. The option <code>"bitor"</code> combines
+power-of-two class codes bitwise, allowing overlapping classes to be
+recovered from a multiclass mask. The mask includes a self-describing
+legend. Its underlying integer matrix can be tabulated directly.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_mask_legend.html">at_mask_legend</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
@@ -340,11 +337,11 @@ acquisition.</p>
 <div class="section level2">
 <h2 id="writing-the-mask-to-disk">Writing the mask to disk<a class="anchor" aria-label="anchor" href="#writing-the-mask-to-disk"></a>
 </h2>
-<p>Finally, the mask is written to disk. <code><a href="../reference/at_write_mask.html">at_write_mask()</a></code>
-defaults to a 16-bit TIFF and, alongside it, a sidecar
-<code>&lt;path&gt;.legend.json</code> that records the value-to-label
-mapping, pyramid level and dimensions — so the file is never a bag of
-anonymous integers. We write to a temporary directory.</p>
+<p>Finally, the mask is written to a temporary directory. By default,
+<code><a href="../reference/at_write_mask.html">at_write_mask()</a></code> writes a 16-bit TIFF and an accompanying
+<code>&lt;path&gt;.legend.json</code> file. The latter records the
+mapping of integer values to labels, the pyramid level and the
+dimensions.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"quick_tour_mask.tiff"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">out_path</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -352,10 +349,10 @@ anonymous integers. We write to a temporary directory.</p>
 <span><span class="co">#&gt; [1] "quick_tour_mask.tiff"             "quick_tour_mask.tiff.legend.json"</span></span></code></pre></div>
 <p>The raster and its legend are available for subsequent processing or
 for reloading with <code><a href="../reference/at_read_mask.html">at_read_mask()</a></code>.</p>
-<p>That is the whole loop: read, annotate, inspect, rasterise, export.
-From here, the <strong>Images and backends</strong> vignette explains
-how hyperannotatR reads pyramids and spectral cubes, and how to register
-a backend of your own.</p>
+<p>The workflow comprises reading, annotation, inspection, rasterisation
+and export. The <strong>Images and backends</strong> vignette describes
+how hyperannotatR reads pyramids and spectral cubes and how to register
+a custom backend.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
