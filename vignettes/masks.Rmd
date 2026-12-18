@@ -431,6 +431,22 @@ check_roi(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
           sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
 ```
 
+### Reconcile counts before comparing spectra
+
+Take the reference counts for the same scan, grid and annotator. If a
+table contains only class `a`, the remaining pixel of `b` still needs
+review. Keep the original label and its mask digest in the audit.
+
+```{r compare-mask-reference}
+counts <- at_compare_mask_counts(classes, grid, c(a = 1), "exclusive")
+counts[c("label", "original", "retained", "reference", "status")]
+check_roi(identical(counts$status, c("count_match", "missing_reference")))
+```
+
+An empty mask after the declared exclusion is a separate outcome. A count
+match alone cannot verify which pixels contributed to a median spectrum.
+Compare the registered positions and recompute the spectrum separately.
+
 Finally, `at_plot_mask()` renders a mask with its legend for a quick visual
 check:
 

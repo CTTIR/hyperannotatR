@@ -24,7 +24,7 @@ test_that("without a usable SDK the cuvis capability is unavailable and reads fa
 test_that("an installed CUVIS SDK reads a permitted local measurement with provenance", {
   fixture <- Sys.getenv("ANNOTATR_CUVIS_FIXTURE", "")
   skip_if(!nzchar(fixture) || !file.exists(fixture),
-          "needs ANNOTATR_CUVIS_FIXTURE pointing to a permitted .cu3s (open: Cubert real-data lane)")
+          "needs ANNOTATR_CUVIS_FIXTURE pointing to a permitted .cu3s with a stored cube")
   skip_if_not(.cuvis_status()$available,
               paste("needs cuvis.r with a usable CUVIS SDK:", .cuvis_status()$reason))
   img <- at_read_image(fixture)

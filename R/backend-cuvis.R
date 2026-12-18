@@ -4,10 +4,8 @@
 # calibration metadata. No proprietary library is copied into hyperannotatR; the
 # SDK is found at use time only.
 #
-# `cuvis.r` is not on CRAN or any public repository, so it is NOT declared in
-# Suggests (a dependency resolver such as pak cannot install it). It is called
-# dynamically behind an availability guard, so hyperannotatR builds, loads and
-# checks cleanly without it. Tested against cuvis.r 0.1.0 with CUVIS SDK 3.5.3.
+# Dynamic lookup lets this package build and load without the optional binding.
+# An image requires a stored cube. Explicit processing uses physical slots.
 
 .cuvis_tested_versions <- c(cuvis.r = "0.1.0", sdk = "3.5.3")
 
@@ -66,7 +64,23 @@
     .at_abort("Measurement {measurement} does not exist in {.path {basename(path)}}.",
               class = "io", code = "IMAGE_UNAVAILABLE", call = call)
   }
-  cube <- .cuvis_fn("cuvis_get_cube")(mesu) # [rows = y, cols = x, bands]
+  # Older bindings may lack channel enumeration. Never infer physical slot
+  # numbers from this reader's gap-compressed measurement indices.
+  channels <- tryCatch(.cuvis_fn("cuvis_channels"), error = function(e) NULL)
+  cube <- tryCatch({
+    if (is.function(channels)) {
+      ch <- channels(mesu)
+      if (sum(ch$key == "cube" & ch$type == "image", na.rm = TRUE) != 1L) {
+        cli::cli_abort("No unique stored spectral cube.", class = "at_cuvis_no_cube")
+      }
+    }
+    .cuvis_fn("cuvis_get_cube")(mesu)
+  }, error = function(e) {
+    .at_abort(c("Cannot read the stored cube for measurement {measurement}.",
+                "x" = conditionMessage(e),
+                "i" = "For sensor data, identify the physical slot and request raw mode with {.fn at_read_slot}."),
+              class = "io", code = "IMAGE_UNAVAILABLE", call = call)
+  })
   md <- tryCatch(.cuvis_fn("cuvis_get_metadata")(mesu), error = function(e) list())
   sdk_version <- tryCatch(.cuvis_fn("cuvis_version")(), error = function(e) NA_character_)
   wl <- as.numeric(attr(cube, "wavelengths"))

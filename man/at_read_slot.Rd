@@ -3,9 +3,17 @@
 \name{at_read_slot}
 \alias{at_read_slot}
 \alias{at_physical_tile}
-\title{Read a bounded stored Cubert slot or explicitly scale a native tile}
+\title{Read a bounded Cubert slot or explicitly scale a native tile}
 \usage{
-at_read_slot(source, slot, rows, cols, bands, quality_layout = NULL)
+at_read_slot(
+  source,
+  slot,
+  rows,
+  cols,
+  bands,
+  quality_layout = NULL,
+  mode = "stored"
+)
 
 at_physical_tile(
   image,
@@ -32,6 +40,11 @@ nonempty \code{evidence} and the matching \code{sdk} version. This option hashes
 the recording on each call. The reader selects quality codes on the
 full source grid before cropping. Only the quality order changes.}
 
+\item{mode}{Use \code{"stored"} to read an existing cube. For a sensor recording
+use \code{"raw"} to explicitly reconstruct native counts with the installed
+SDK. Retain the SDK provenance and both sets of frame flags. A layout
+reviewed for stored data cannot be applied to a reconstructed plane.}
+
 \item{image}{An annotation image or a result from at_read_slot.}
 
 \item{xrange, yrange}{Inclusive ranges for an annotation image.}
@@ -46,12 +59,12 @@ scaled values for inspection, including flagged counts. Inspect the
 verified calibration. TIVITA acquisition warnings block strict conversion.}
 }
 \value{
-A stored slot record including status and quality, or a calibrated
+A slot record including status and quality, or a calibrated
 array with units, flags, calibration digest and source quality attributes.
 }
 \description{
 Reuse an open cuvis.r session for multiple calls. Reads refer to physical
-slots including gaps. This route never selects a compressed replacement
-or reprocesses a measurement. It preserves frame flags and quality planes.
+slots including gaps. Stored mode never processes a measurement.
+Both routes preserve frame flags and available quality planes.
 The legacy image backend still materialises a single measurement.
 }

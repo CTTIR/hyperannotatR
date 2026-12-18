@@ -145,6 +145,7 @@ reference:
       - at_mask_derive
       - at_mask_agreement
       - at_resolve_masks
+      - at_compare_mask_counts
       - at_write_mask
       - at_read_mask
       - at_write_masks
