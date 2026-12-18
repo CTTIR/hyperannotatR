@@ -9,8 +9,8 @@ logo](figures/logo-dark.svg)
 
 ## Image handles and windowed readers
 
-Reading an image returns an `annot_image` with dimensions, pyramid
-levels, bands, pixel size and a tile accessor,
+The result of reading an image is an `annot_image` with dimensions,
+pyramid levels, bands, pixel size and a tile accessor,
 [`at_tile()`](https://cttir.github.io/hyperannotatR/reference/at_tile.md).
 The ENVI, TIVITA SpecCube and OME readers open only the metadata and
 read the requested windows from the file. The plain TIFF and raster
@@ -61,7 +61,7 @@ for the channels,
 for physical scale, and
 [`at_meta()`](https://cttir.github.io/hyperannotatR/reference/at_meta.md)
 for backend-specific keys such as the source path and data type. Each
-simply reads a field of the handle — no I/O is involved.
+accessor reads a field of the handle without performing I/O.
 
 ## Pyramid levels
 
@@ -89,11 +89,11 @@ data.frame(
 #> 3     2   128    128
 ```
 
-Levels matter for two reasons. First, an overview lets you display and
-navigate the whole image at reduced resolution; windowed readers can do
-this without reading full-resolution pixels. Second, an ROI drawn on a
-coarse level records the `level` it was created at, so its coordinates
-can be rescaled to level 0 (see
+Levels matter for two reasons. An overview permits inspection of the
+entire image at reduced resolution. Windowed readers can provide this
+overview without reading the full-resolution pixels. Second, an ROI
+drawn on a coarse level records the `level` it was created at, so its
+coordinates can be rescaled to level 0 (see
 [`at_roi_rescale()`](https://cttir.github.io/hyperannotatR/reference/at_roi_rescale.md)
 and
 [`at_transform()`](https://cttir.github.io/hyperannotatR/reference/at_transform.md)).
@@ -278,8 +278,8 @@ if the source cannot be revalidated.
 Whatever the backend, pixels come out through one function,
 [`at_tile()`](https://cttir.github.io/hyperannotatR/reference/at_tile.md),
 and always as a three-dimensional `[y, x, band]` numeric array — even
-for a single band. You choose the pyramid level, an optional pixel
-window, and an optional subset of bands.
+for a single band. Specify the pyramid level and, if required, a pixel
+window and a subset of bands.
 
 ``` r
 
@@ -304,9 +304,8 @@ dim(at_tile(mx, level = 2, bands = 1))
 #> [1] 128 128   1
 ```
 
-Spectral cubes are handled by the very same accessor; their band
-metadata simply carries wavelengths, which you can read back with the
-image accessors.
+The same accessor is used for spectral cubes. Wavelengths are recorded
+in the band metadata and can be retrieved with the image accessors.
 
 ``` r
 
@@ -534,7 +533,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file32a83020c6bd.const
+#> <annot_image> file2f3671af887e.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

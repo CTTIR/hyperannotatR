@@ -104,12 +104,13 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>hyperannotatR represents an annotation as a small hierarchy of plain
-R objects, each a validated layer built on the one below. This vignette
-describes that model: the pixel coordinate system every object shares,
-the four nested classes, how geometric validity is checked and repaired,
-and how coordinates move between pyramid levels. These few conventions
-are enough to use the rest of the package with confidence.</p>
+<p>In hyperannotatR, an annotation is represented by a small hierarchy
+of plain R objects. Each validated layer builds on the preceding one.
+This vignette describes that model: the pixel coordinate system every
+object shares, the four nested classes, how geometric validity is
+checked and repaired, and how coordinates move between pyramid levels.
+These few conventions are enough to use the rest of the package with
+confidence.</p>
 <div class="section level2">
 <h2 id="the-coordinate-system">The coordinate system<a class="anchor" aria-label="anchor" href="#the-coordinate-system"></a>
 </h2>
@@ -183,12 +184,12 @@ it returns an extended copy.</p>
 <span><span class="co">#&gt; ROIs: 2  |  labels: <span style="color: #0000BB;">"tumour"</span> and <span style="color: #0000BB;">"stroma"</span></span></span>
 <span><span class="co">#&gt; visible: TRUE  |  locked: FALSE  |  z: 1</span></span></code></pre></div>
 <p>An <strong><code>annot_project</code></strong> binds one image to a
-named set of layers and records provenance. It is the object you query,
-validate, rasterise, and export. <code><a href="../reference/at_rois.html">at_rois()</a></code> returns a tidy
-table in which coordinates, areas, and centroids are expressed at level
-0. The <code>level</code> column is therefore always 0;
-<code>source_level</code> records where each ROI was originally defined.
-Older query tables used <code>level</code> for that provenance:
+named set of layers and records provenance. This object is used for
+queries, validation, rasterisation and export. <code><a href="../reference/at_rois.html">at_rois()</a></code>
+returns a tidy table in which coordinates, areas, and centroids are
+expressed at level 0. The <code>level</code> column is therefore always
+0; <code>source_level</code> records where each ROI was originally
+defined. Older query tables used <code>level</code> for that provenance:
 consumers must switch to <code>source_level</code> when they need the
 stored level. Empty tables have the same schema. Querying never changes
 the stored ROI.</p>
@@ -225,7 +226,7 @@ each image in turn.</p>
 </h2>
 <p>Every constructor finalises its geometry: the CRS is cleared and, if
 the result is topologically invalid, <code><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">sf::st_make_valid()</a></code> is
-applied with a warning. ROIs you build in R are therefore valid by
+applied with a warning. ROIs created in R are therefore valid by
 construction. Geometry that arrives from elsewhere – imported GeoJSON, a
 QuPath project, a hand-edited file – carries no such guarantee, so
 hyperannotatR offers an explicit audit.</p>
@@ -233,8 +234,9 @@ hyperannotatR offers an explicit audit.</p>
 the whole project: self-intersections, zero-area or degenerate rings,
 duplicate vertices, reversed hole winding, <code>NA</code> coordinates,
 and vertices outside the image bounds, each tagged by severity and by
-whether it can be repaired automatically. Here we add one ROI that
-spills past the image edge and one with a duplicated vertex:</p>
+whether it can be repaired automatically. In this example, one ROI
+extends beyond the image boundary and a second ROI contains a duplicated
+vertex:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="va">proj</span>, <span class="st">"regions"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">430</span>, <span class="fl">430</span>, <span class="fl">620</span>, <span class="fl">620</span>, label <span class="op">=</span> <span class="st">"tumour"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dup</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_roi_polygon.html">at_roi_polygon</a></span><span class="op">(</span></span>
@@ -248,12 +250,12 @@ spills past the image edge and one with a duplicated vertex:</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> roi_000000004 out_of_bounds      warning  TRUE   </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> roi_000000005 duplicate_vertices warning  TRUE</span></span></code></pre></div>
-<p><code><a href="../reference/at_fix_geometry.html">at_fix_geometry()</a></code> repairs what it can: here it drops the
-duplicated vertex and pulls the rectangle that spills past the edge back
-inside the image bounds. Issues it cannot repair, such as zero-area
-rings or <code>NA</code> coordinates, are left in place and reported. To
-confine a single ROI to the image without the other repairs, use
-<code><a href="../reference/at_clamp.html">at_clamp()</a></code>.</p>
+<p><code><a href="../reference/at_fix_geometry.html">at_fix_geometry()</a></code> corrects the geometries where
+possible. In this example, the duplicated vertex is removed and the
+rectangle is brought back within the image bounds. Issues it cannot
+repair, such as zero-area rings or <code>NA</code> coordinates, are left
+in place and reported. To confine a single ROI to the image without the
+other repairs, use <code><a href="../reference/at_clamp.html">at_clamp()</a></code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_fix_geometry.html">at_fix_geometry</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Repaired 2 ROIs.</span></span>

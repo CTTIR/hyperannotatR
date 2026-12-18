@@ -7,7 +7,7 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-Annotating one image is a job for
+A single image can be annotated using
 [`at_project()`](https://cttir.github.io/hyperannotatR/reference/at_project.md)
 and the ROI constructors. Annotating a *queue* of images — repeated
 acquisitions, a time series, a folder of hyperspectral cubes — is what
@@ -26,7 +26,7 @@ launches it.
 The bundled ENVI cube has 40 bands. Open it in **Annotate**, select
 **Rectangle** and draw around one feature. Choose **Inspect spectrum**
 and click inside the region. Use **Summary** to compare the pixel
-spectrum with the region. The label names here are illustrative.
+spectrum with the region. The label names are provided for illustration.
 
 ``` r
 
@@ -56,7 +56,7 @@ sess <- at_example_session(3)
 sess
 #> <annot_session>
 #> images: 3  |  complete: 0  |  cursor: 1
-#> out_dir: /tmp/RtmpWpuXss/hyperannotatR-example-session-37674b8a8d89  |  autosave: TRUE
+#> out_dir: /tmp/RtmpfOERub/hyperannotatR-example-session-33dd706a8db5  |  autosave: TRUE
 ```
 
 Every image starts with status `"pending"`, the cursor sits on the first
@@ -139,8 +139,8 @@ cube with provenance.
 ## Reference lengths and estimated spatial scale
 
 A reference layer records repeated measurements of a visible dimension
-in each image. Create it with `role = "calibration_reference"` and a
-label for each dimension you intend to measure. An optional
+in each image. Use `role = "calibration_reference"` and specify a label
+for each dimension to be measured. An optional
 `reference_assumptions_mm` list gives an initial assumed length in
 millimetres for each label:
 
@@ -362,9 +362,9 @@ keeps edits in memory and the indicator stays unsaved until a save
 succeeds. Resume the last successful checkpoint with
 [`at_resume()`](https://cttir.github.io/hyperannotatR/reference/at_resume.md).
 
-Each new session gets its own temporary output directory, which R
-deletes when it exits, and the app warns about it; for real work pass a
-persistent `out_dir` to
+Each new session is assigned a temporary output directory, which R
+deletes on exit. The app displays a warning. For work that must be
+retained, specify a persistent `out_dir` in
 [`at_session()`](https://cttir.github.io/hyperannotatR/reference/at_session.md)
 or
 [`at_annotate()`](https://cttir.github.io/hyperannotatR/reference/at_annotate.md).
@@ -423,7 +423,7 @@ recovered <- at_resume(file.path(sess$out_dir, "_session.rds"))
 recovered
 #> <annot_session>
 #> images: 3  |  complete: 1  |  cursor: 2
-#> out_dir: /tmp/RtmpWpuXss/hyperannotatR-example-session-37674b8a8d89  |  autosave: TRUE
+#> out_dir: /tmp/RtmpfOERub/hyperannotatR-example-session-33dd706a8db5  |  autosave: TRUE
 ```
 
 The cursor, statuses, materialised projects, and templates all come back
@@ -488,14 +488,15 @@ refers to them.
 Everything the canvas does to a session is available as plain functions,
 which is what makes batches scriptable and testable. Inspect the queue
 with
-[`at_session_status()`](https://cttir.github.io/hyperannotatR/reference/at_session_status.md),
-walk it with
+[`at_session_status()`](https://cttir.github.io/hyperannotatR/reference/at_session_status.md)
+and navigate with
 [`at_next()`](https://cttir.github.io/hyperannotatR/reference/at_next.md)
 /
 [`at_prev()`](https://cttir.github.io/hyperannotatR/reference/at_prev.md)
 /
-[`at_goto()`](https://cttir.github.io/hyperannotatR/reference/at_goto.md),
-and read a richer progress report — one column per label — with
+[`at_goto()`](https://cttir.github.io/hyperannotatR/reference/at_goto.md).
+A more detailed progress report with one column per label is available
+from
 [`at_manifest()`](https://cttir.github.io/hyperannotatR/reference/at_manifest.md).
 
 ``` r
@@ -504,9 +505,9 @@ at_session_status(sess)
 #> # A tibble: 3 × 9
 #>     idx entry_id              export_stem path  name  status project_path n_rois
 #>   <int> <chr>                 <chr>       <chr> <chr> <chr>  <chr>         <int>
-#> 1     1 entry_at_3767306310d… entry_at_3… /tmp… imag… compl… NA                0
-#> 2     2 entry_at_3767306310d… entry_at_3… /tmp… imag… pendi… NA                0
-#> 3     3 entry_at_3767306310d… entry_at_3… /tmp… imag… pendi… NA                0
+#> 1     1 entry_at_33dd7b22452… entry_at_3… /tmp… imag… compl… NA                0
+#> 2     2 entry_at_33dd7b22452… entry_at_3… /tmp… imag… pendi… NA                0
+#> 3     3 entry_at_33dd7b22452… entry_at_3… /tmp… imag… pendi… NA                0
 #> # ℹ 1 more variable: modified <dttm>
 
 at_manifest(sess)

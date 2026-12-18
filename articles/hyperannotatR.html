@@ -104,28 +104,29 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>hyperannotatR helps you draw, organise and export regions of interest
-(ROIs) across ordinary images, whole-slide microscopy and hyperspectral
-data cubes. Every annotation is stored as a validated simple-feature
-geometry in image pixel coordinates, so it survives round-trips to
-GeoJSON, QuPath and TIFF, and can be rasterised into the integer masks
-that downstream segmentation and classification pipelines expect.</p>
-<p>This vignette is a five-minute, end-to-end tour. We begin from a
-bundled example image, build a small project, add a couple of regions,
-inspect them as a table and as a plot, summarise them, and finish by
-writing a labelled mask to disk. Everything here uses only the data that
-ships with the package, so you can run it verbatim; nothing touches the
-network, and the single file we write goes to a temporary directory.
-Function names share the <code>at_</code> prefix, which makes the API
-easy to explore by tab-completion once you have the broad shape in
-mind.</p>
+<p>hyperannotatR supports the delineation, organisation and export of
+regions of interest (ROIs) across ordinary images, whole-slide
+microscopy and hyperspectral data cubes. Every annotation is stored as a
+validated simple-feature geometry in image pixel coordinates, so it
+survives round-trips to GeoJSON, QuPath and TIFF, and can be rasterised
+into the integer masks that downstream segmentation and classification
+pipelines expect.</p>
+<p>The following five-minute example covers the complete workflow. We
+begin from a bundled example image, build a small project, add a couple
+of regions, inspect them as a table and as a plot, summarise them, and
+finish by writing a labelled mask to disk. Everything here uses only the
+data that ships with the package, so you can run it verbatim; nothing
+touches the network, and the single file we write goes to a temporary
+directory. Function names share the <code>at_</code> prefix, which makes
+the API easy to explore by tab-completion once you have the broad shape
+in mind.</p>
 <div class="section level2">
 <h2 id="an-example-image">An example image<a class="anchor" aria-label="anchor" href="#an-example-image"></a>
 </h2>
 <p>The package bundles three small example assets, reachable through
 <code><a href="../reference/at_example_image.html">at_example_image()</a></code>: a <code>"tissue"</code> RGB raster, a
 four-channel <code>"multiplex"</code> pyramid, and a 40-band spectral
-<code>"cube"</code>. We will use the tissue image throughout.</p>
+<code>"cube"</code>. The same tissue image is used throughout.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">img</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"tissue"</span><span class="op">)</span></span>
 <span><span class="va">img</span></span>
@@ -135,8 +136,7 @@ four-channel <code>"multiplex"</code> pyramid, and a 40-band spectral
 <span><span class="co">#&gt; pixel size: 1 x 1 px</span></span></code></pre></div>
 <p>An <code>annot_image</code> is a handle over a pluggable backend: it
 carries the image’s metadata and serves pixels through
-<code><a href="../reference/at_tile.html">at_tile()</a></code>. A handful of accessors tell you what you are
-working with:</p>
+<code><a href="../reference/at_tile.html">at_tile()</a></code>. The following accessors describe the image:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_dims.html">at_dims</a></span><span class="op">(</span><span class="va">img</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 512 512</span></span>
@@ -166,7 +166,7 @@ every ROI you draw land exactly where you expect.</p>
 </h2>
 <p>A <em>layer</em> groups ROIs that share a purpose and a controlled
 set of labels; a <em>project</em> pairs an image with one or more layers
-plus provenance. We create an empty layer and hand it to
+plus provenance. An empty layer is created and passed to
 <code><a href="../reference/at_project.html">at_project()</a></code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_layer.html">at_layer</a></span><span class="op">(</span><span class="st">"regions"</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumour"</span>, <span class="st">"immune"</span><span class="op">)</span><span class="op">)</span></span>
@@ -176,18 +176,18 @@ plus provenance. We create an empty layer and hand it to
 <span><span class="co">#&gt; image: <span style="color: #0000BB;">"example_tissue.png"</span></span></span>
 <span><span class="co">#&gt; layers: 1  |  ROIs: 0</span></span>
 <span><span class="co">#&gt;   <span style="color: #00BB00;">regions</span>: 0 ROIs, labels <span style="color: #0000BB;">"tumour"</span> and <span style="color: #0000BB;">"immune"</span></span></span></code></pre></div>
-<p>Every project mutator is pure: it returns a modified copy and never
-alters its input, which makes annotation pipelines safe to compose and
-easy to reason about.</p>
+<p>Every project mutator is a pure function. It returns a modified copy,
+leaving the input unchanged. The individual steps can therefore be
+combined safely and their effects examined separately.</p>
 </div>
 <div class="section level2">
 <h2 id="adding-some-regions">Adding some regions<a class="anchor" aria-label="anchor" href="#adding-some-regions"></a>
 </h2>
-<p>Now we draw two ROIs and attach each to the <code>regions</code>
-layer with <code><a href="../reference/at_add_roi.html">at_add_roi()</a></code>. A rectangle is given by its
-corners, a circle by a centre and radius; both accept a
-<code>label</code> drawn from the layer’s vocabulary. The native pipe
-keeps the flow readable.</p>
+<p>Two ROIs are then drawn and added to the <code>regions</code> layer
+with <code><a href="../reference/at_add_roi.html">at_add_roi()</a></code>. A rectangle is given by its corners, a
+circle by a centre and radius; both accept a <code>label</code> drawn
+from the layer’s vocabulary. The native pipe keeps the flow
+readable.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">project</span> <span class="op">&lt;-</span> <span class="va">project</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/at_add_roi.html">at_add_roi</a></span><span class="op">(</span><span class="st">"regions"</span>, <span class="fu"><a href="../reference/at_roi_rect.html">at_roi_rect</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">150</span>, <span class="fl">260</span>, <span class="fl">290</span>, label <span class="op">=</span> <span class="st">"tumour"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -204,9 +204,9 @@ provenance of the finished annotation set is always available.</p>
 <h2 id="inspecting-the-annotations">Inspecting the annotations<a class="anchor" aria-label="anchor" href="#inspecting-the-annotations"></a>
 </h2>
 <p><code><a href="../reference/at_rois.html">at_rois()</a></code> returns a tidy tibble with one row per ROI.
-Geometry, area and centroid are reported at pyramid level 0, and the
-table carries an <code>sf</code> geometry column; here we drop it to
-focus on the attributes.</p>
+Geometry, area and centroid are reported at pyramid level 0. The
+<code>sf</code> geometry column is omitted here to examine the remaining
+attributes.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">roi_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
 <span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="va">roi_tbl</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"roi_id"</span>, <span class="st">"layer"</span>, <span class="st">"label"</span>, <span class="st">"geom_type"</span>,</span>
@@ -247,8 +247,8 @@ own line renders the figure.</p>
 segmentation and classification code can consume directly.
 <code><a href="../reference/at_mask.html">at_mask()</a></code> offers three flavours — a <code>"binary"</code>
 foreground mask, a <code>"labelled"</code> mask with one value per ROI,
-and a <code>"multiclass"</code> mask with one value per label class. We
-build a labelled mask.</p>
+and a <code>"multiclass"</code> mask with one value per label class. A
+labelled mask is constructed.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_mask.html">at_mask</a></span><span class="op">(</span><span class="va">project</span>, type <span class="op">=</span> <span class="st">"labelled"</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
@@ -340,8 +340,8 @@ acquisition.</p>
 <div class="section level2">
 <h2 id="writing-the-mask-to-disk">Writing the mask to disk<a class="anchor" aria-label="anchor" href="#writing-the-mask-to-disk"></a>
 </h2>
-<p>Finally we write the mask out. <code><a href="../reference/at_write_mask.html">at_write_mask()</a></code> defaults
-to a 16-bit TIFF and, alongside it, a sidecar
+<p>Finally, the mask is written to disk. <code><a href="../reference/at_write_mask.html">at_write_mask()</a></code>
+defaults to a 16-bit TIFF and, alongside it, a sidecar
 <code>&lt;path&gt;.legend.json</code> that records the value-to-label
 mapping, pyramid level and dimensions — so the file is never a bag of
 anonymous integers. We write to a temporary directory.</p>
@@ -350,9 +350,8 @@ anonymous integers. We write to a temporary directory.</p>
 <span><span class="fu"><a href="../reference/at_write_mask.html">at_write_mask</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">out_path</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, pattern <span class="op">=</span> <span class="st">"quick_tour_mask"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "quick_tour_mask.tiff"             "quick_tour_mask.tiff.legend.json"</span></span></code></pre></div>
-<p>Both the raster and its legend appear, ready to hand to the next
-stage of your pipeline (or to reload with
-<code><a href="../reference/at_read_mask.html">at_read_mask()</a></code>).</p>
+<p>The raster and its legend are available for subsequent processing or
+for reloading with <code><a href="../reference/at_read_mask.html">at_read_mask()</a></code>.</p>
 <p>That is the whole loop: read, annotate, inspect, rasterise, export.
 From here, the <strong>Images and backends</strong> vignette explains
 how hyperannotatR reads pyramids and spectral cubes, and how to register

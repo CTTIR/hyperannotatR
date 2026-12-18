@@ -7,28 +7,29 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-hyperannotatR helps you draw, organise and export regions of interest
-(ROIs) across ordinary images, whole-slide microscopy and hyperspectral
-data cubes. Every annotation is stored as a validated simple-feature
-geometry in image pixel coordinates, so it survives round-trips to
-GeoJSON, QuPath and TIFF, and can be rasterised into the integer masks
-that downstream segmentation and classification pipelines expect.
+hyperannotatR supports the delineation, organisation and export of
+regions of interest (ROIs) across ordinary images, whole-slide
+microscopy and hyperspectral data cubes. Every annotation is stored as a
+validated simple-feature geometry in image pixel coordinates, so it
+survives round-trips to GeoJSON, QuPath and TIFF, and can be rasterised
+into the integer masks that downstream segmentation and classification
+pipelines expect.
 
-This vignette is a five-minute, end-to-end tour. We begin from a bundled
-example image, build a small project, add a couple of regions, inspect
-them as a table and as a plot, summarise them, and finish by writing a
-labelled mask to disk. Everything here uses only the data that ships
-with the package, so you can run it verbatim; nothing touches the
-network, and the single file we write goes to a temporary directory.
-Function names share the `at_` prefix, which makes the API easy to
-explore by tab-completion once you have the broad shape in mind.
+The following five-minute example covers the complete workflow. We begin
+from a bundled example image, build a small project, add a couple of
+regions, inspect them as a table and as a plot, summarise them, and
+finish by writing a labelled mask to disk. Everything here uses only the
+data that ships with the package, so you can run it verbatim; nothing
+touches the network, and the single file we write goes to a temporary
+directory. Function names share the `at_` prefix, which makes the API
+easy to explore by tab-completion once you have the broad shape in mind.
 
 ## An example image
 
 The package bundles three small example assets, reachable through
 [`at_example_image()`](https://cttir.github.io/hyperannotatR/reference/at_example_image.md):
 a `"tissue"` RGB raster, a four-channel `"multiplex"` pyramid, and a
-40-band spectral `"cube"`. We will use the tissue image throughout.
+40-band spectral `"cube"`. The same tissue image is used throughout.
 
 ``` r
 
@@ -43,7 +44,7 @@ img
 An `annot_image` is a handle over a pluggable backend: it carries the
 image’s metadata and serves pixels through
 [`at_tile()`](https://cttir.github.io/hyperannotatR/reference/at_tile.md).
-A handful of accessors tell you what you are working with:
+The following accessors describe the image:
 
 ``` r
 
@@ -76,7 +77,7 @@ exactly where you expect.
 
 A *layer* groups ROIs that share a purpose and a controlled set of
 labels; a *project* pairs an image with one or more layers plus
-provenance. We create an empty layer and hand it to
+provenance. An empty layer is created and passed to
 [`at_project()`](https://cttir.github.io/hyperannotatR/reference/at_project.md).
 
 ``` r
@@ -90,13 +91,13 @@ project
 #>   regions: 0 ROIs, labels "tumour" and "immune"
 ```
 
-Every project mutator is pure: it returns a modified copy and never
-alters its input, which makes annotation pipelines safe to compose and
-easy to reason about.
+Every project mutator is a pure function. It returns a modified copy,
+leaving the input unchanged. The individual steps can therefore be
+combined safely and their effects examined separately.
 
 ## Adding some regions
 
-Now we draw two ROIs and attach each to the `regions` layer with
+Two ROIs are then drawn and added to the `regions` layer with
 [`at_add_roi()`](https://cttir.github.io/hyperannotatR/reference/at_add_roi.md).
 A rectangle is given by its corners, a circle by a centre and radius;
 both accept a `label` drawn from the layer’s vocabulary. The native pipe
@@ -121,8 +122,8 @@ of the finished annotation set is always available.
 
 [`at_rois()`](https://cttir.github.io/hyperannotatR/reference/at_rois.md)
 returns a tidy tibble with one row per ROI. Geometry, area and centroid
-are reported at pyramid level 0, and the table carries an `sf` geometry
-column; here we drop it to focus on the attributes.
+are reported at pyramid level 0. The `sf` geometry column is omitted
+here to examine the remaining attributes.
 
 ``` r
 
@@ -176,7 +177,7 @@ and classification code can consume directly.
 [`at_mask()`](https://cttir.github.io/hyperannotatR/reference/at_mask.md)
 offers three flavours — a `"binary"` foreground mask, a `"labelled"`
 mask with one value per ROI, and a `"multiclass"` mask with one value
-per label class. We build a labelled mask.
+per label class. A labelled mask is constructed.
 
 ``` r
 
@@ -281,7 +282,7 @@ paired when comparing repeated observations from the same acquisition.
 
 ## Writing the mask to disk
 
-Finally we write the mask out.
+Finally, the mask is written to disk.
 [`at_write_mask()`](https://cttir.github.io/hyperannotatR/reference/at_write_mask.md)
 defaults to a 16-bit TIFF and, alongside it, a sidecar
 `<path>.legend.json` that records the value-to-label mapping, pyramid
@@ -296,9 +297,9 @@ list.files(tempdir(), pattern = "quick_tour_mask")
 #> [1] "quick_tour_mask.tiff"             "quick_tour_mask.tiff.legend.json"
 ```
 
-Both the raster and its legend appear, ready to hand to the next stage
-of your pipeline (or to reload with
-[`at_read_mask()`](https://cttir.github.io/hyperannotatR/reference/at_read_mask.md)).
+The raster and its legend are available for subsequent processing or for
+reloading with
+[`at_read_mask()`](https://cttir.github.io/hyperannotatR/reference/at_read_mask.md).
 
 That is the whole loop: read, annotate, inspect, rasterise, export. From
 here, the **Images and backends** vignette explains how hyperannotatR

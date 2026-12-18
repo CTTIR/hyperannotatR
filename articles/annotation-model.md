@@ -7,12 +7,12 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-hyperannotatR represents an annotation as a small hierarchy of plain R
-objects, each a validated layer built on the one below. This vignette
-describes that model: the pixel coordinate system every object shares,
-the four nested classes, how geometric validity is checked and repaired,
-and how coordinates move between pyramid levels. These few conventions
-are enough to use the rest of the package with confidence.
+In hyperannotatR, an annotation is represented by a small hierarchy of
+plain R objects. Each validated layer builds on the preceding one. This
+vignette describes that model: the pixel coordinate system every object
+shares, the four nested classes, how geometric validity is checked and
+repaired, and how coordinates move between pyramid levels. These few
+conventions are enough to use the rest of the package with confidence.
 
 ## The coordinate system
 
@@ -96,8 +96,8 @@ regions
 ```
 
 An **`annot_project`** binds one image to a named set of layers and
-records provenance. It is the object you query, validate, rasterise, and
-export.
+records provenance. This object is used for queries, validation,
+rasterisation and export.
 [`at_rois()`](https://cttir.github.io/hyperannotatR/reference/at_rois.md)
 returns a tidy table in which coordinates, areas, and centroids are
 expressed at level 0. The `level` column is therefore always 0;
@@ -144,7 +144,7 @@ at_session_status(sess)[, c("idx", "name", "status")]
 Every constructor finalises its geometry: the CRS is cleared and, if the
 result is topologically invalid,
 [`sf::st_make_valid()`](https://r-spatial.github.io/sf/reference/valid.html)
-is applied with a warning. ROIs you build in R are therefore valid by
+is applied with a warning. ROIs created in R are therefore valid by
 construction. Geometry that arrives from elsewhere – imported GeoJSON, a
 QuPath project, a hand-edited file – carries no such guarantee, so
 hyperannotatR offers an explicit audit.
@@ -154,8 +154,8 @@ reports one row per problem across the whole project:
 self-intersections, zero-area or degenerate rings, duplicate vertices,
 reversed hole winding, `NA` coordinates, and vertices outside the image
 bounds, each tagged by severity and by whether it can be repaired
-automatically. Here we add one ROI that spills past the image edge and
-one with a duplicated vertex:
+automatically. In this example, one ROI extends beyond the image
+boundary and a second ROI contains a duplicated vertex:
 
 ``` r
 
@@ -174,11 +174,11 @@ at_check_geometry(proj)
 ```
 
 [`at_fix_geometry()`](https://cttir.github.io/hyperannotatR/reference/at_fix_geometry.md)
-repairs what it can: here it drops the duplicated vertex and pulls the
-rectangle that spills past the edge back inside the image bounds. Issues
-it cannot repair, such as zero-area rings or `NA` coordinates, are left
-in place and reported. To confine a single ROI to the image without the
-other repairs, use
+corrects the geometries where possible. In this example, the duplicated
+vertex is removed and the rectangle is brought back within the image
+bounds. Issues it cannot repair, such as zero-area rings or `NA`
+coordinates, are left in place and reported. To confine a single ROI to
+the image without the other repairs, use
 [`at_clamp()`](https://cttir.github.io/hyperannotatR/reference/at_clamp.md).
 
 ``` r

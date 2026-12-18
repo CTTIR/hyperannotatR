@@ -7,24 +7,24 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-Annotations are only useful if they can leave the tool that made them.
-hyperannotatR stores every region of interest as a validated
-simple-feature geometry in image pixel coordinates, with an explicit
-pyramid level attached, which makes it straightforward to hand work off
-to a viewer such as QuPath, to a GIS-flavoured GeoJSON consumer, or to a
-Python segmentation pipeline, and to take the results back again.
-Because the geometry model is the same one used internally, an export
-followed by an import is a genuine round-trip rather than a lossy
-approximation, and this vignette shows a live one for each format so you
-can see that labels, identities, and coordinates survive intact.
+For subsequent use in other applications, annotations must be
+transferable between tools. hyperannotatR stores every region of
+interest as a validated simple-feature geometry in image pixel
+coordinates, with an explicit pyramid level attached, which makes it
+straightforward to hand work off to a viewer such as QuPath, to a
+GIS-flavoured GeoJSON consumer, or to a Python segmentation pipeline,
+and to take the results back again. The same geometry model is used
+internally and for data exchange. For each format, an export followed by
+reimport demonstrates the preservation of labels, identities and
+coordinates.
 
-A guiding principle runs through all four formats below: the coordinate
-convention never changes silently. Coordinates are written in image
-pixels unless you deliberately ask otherwise, so a polygon you exported
-lands back on exactly the same pixels when you read it in.
+In all four formats, the coordinate convention is never changed
+silently. Coordinates are written in image pixels unless you
+deliberately ask otherwise, so a polygon you exported lands back on
+exactly the same pixels when you read it in.
 
-We use the bundled example project throughout: three labelled rectangles
-on a small tissue raster.
+Throughout the following examples, the supplied project comprises three
+labelled rectangles on a small tissue raster.
 
 ``` r
 
@@ -78,8 +78,8 @@ cat(readLines(gj)[1:22], sep = "\n")
 #>         "label": "tumour",
 ```
 
-The `roi_id` is preserved verbatim, so an ROI keeps its identity across
-the boundary and you can join exported measurements back to the original
+The `roi_id` is preserved verbatim. Each ROI can thus be identified
+after export and the corresponding measurements linked to the original
 annotation. Reading the file back with
 [`at_read_geojson()`](https://cttir.github.io/hyperannotatR/reference/at_read_geojson.md)
 reconstructs one `annot_layer` per distinct `layer` property. We rebuild
@@ -215,9 +215,9 @@ supply the level when it is not 0.
 hyperannotatR’s convention is image orientation: the origin is top-left
 and *y* increases downward. Many GIS tools instead expect *y* to
 increase upward. Set `flip_y = TRUE` to write coordinates in that upward
-convention; the y-axis is mirrored about the image height. If you write
-flipped, you must read flipped, supplying the same `height` so the
-inversion is undone:
+convention; the y-axis is mirrored about the image height. For data
+written with flipped coordinates, the same flip and the same `height`
+must be used on reading to reverse the transformation:
 
 ``` r
 
@@ -244,16 +244,17 @@ real QuPath 0.7.0 installation: `objectType` (`annotation`, or
 `detection` for mask-derived ROIs), a `classification` with its `name`
 (or the `names` of a derived class such as `"Tumor: Positive"`) and an
 `[r, g, b]` `color`, and `isLocked` for locked ROIs. QuPath silently
-replaces feature ids that are not UUIDs, so each ROI gets a
-deterministic UUID (existing UUIDs are kept). The feature properties
-carry `level`, `source_level` and `coordinate_schema`, but QuPath keeps
-only `properties.metadata` through its own import and export, so
-hyperannotatR repeats what it needs there as strings: `annotatr_roi_id`,
-`annotatr_layer`, `annotatr_source`, `annotatr_level` (the stored ROI
-level, as in hyperannotatR 0.2.0), `annotatr_coordinate_schema` and
-`annotatr_coordinate_level`. QuPath 0.7.0 keeps these entries, so the
-original id and the coordinate level come back; if another tool drops
-the metadata, a non-UUID id cannot be recovered from the UUID.
+replaces feature ids that are not UUIDs. Each ROI is therefore assigned
+a deterministic UUID, retaining any existing UUID. The feature
+properties carry `level`, `source_level` and `coordinate_schema`, but
+QuPath keeps only `properties.metadata` through its own import and
+export, so hyperannotatR repeats what it needs there as strings:
+`annotatr_roi_id`, `annotatr_layer`, `annotatr_source`, `annotatr_level`
+(the stored ROI level, as in hyperannotatR 0.2.0),
+`annotatr_coordinate_schema` and `annotatr_coordinate_level`. QuPath
+0.7.0 keeps these entries, so the original id and the coordinate level
+come back; if another tool drops the metadata, a non-UUID id cannot be
+recovered from the UUID.
 
 [`at_read_qupath()`](https://cttir.github.io/hyperannotatR/reference/at_read_qupath.md)
 accepts a native feature array (QuPath’s default export), a

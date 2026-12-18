@@ -107,8 +107,8 @@
 <div class="section level2">
 <h2 id="image-handles-and-windowed-readers">Image handles and windowed readers<a class="anchor" aria-label="anchor" href="#image-handles-and-windowed-readers"></a>
 </h2>
-<p>Reading an image returns an <code>annot_image</code> with dimensions,
-pyramid levels, bands, pixel size and a tile accessor,
+<p>The result of reading an image is an <code>annot_image</code> with
+dimensions, pyramid levels, bands, pixel size and a tile accessor,
 <code><a href="../reference/at_tile.html">at_tile()</a></code>. The ENVI, TIVITA SpecCube and OME readers open
 only the metadata and read the requested windows from the file. The
 plain TIFF and raster readers read the complete image when it is opened;
@@ -145,8 +145,8 @@ already read.</p>
 needs: <code><a href="../reference/at_n_bands.html">at_n_bands()</a></code> and <code><a href="../reference/at_bands.html">at_bands()</a></code> for the
 channels, <code><a href="../reference/at_pixel_size.html">at_pixel_size()</a></code> for physical scale, and
 <code><a href="../reference/at_meta.html">at_meta()</a></code> for backend-specific keys such as the source path
-and data type. Each simply reads a field of the handle — no I/O is
-involved.</p>
+and data type. Each accessor reads a field of the handle without
+performing I/O.</p>
 </div>
 <div class="section level2">
 <h2 id="pyramid-levels">Pyramid levels<a class="anchor" aria-label="anchor" href="#pyramid-levels"></a>
@@ -172,11 +172,11 @@ three-level pyramidal TIFF.</p>
 <span><span class="co">#&gt; 1     0   512    512</span></span>
 <span><span class="co">#&gt; 2     1   256    256</span></span>
 <span><span class="co">#&gt; 3     2   128    128</span></span></code></pre></div>
-<p>Levels matter for two reasons. First, an overview lets you display
-and navigate the whole image at reduced resolution; windowed readers can
-do this without reading full-resolution pixels. Second, an ROI drawn on
-a coarse level records the <code>level</code> it was created at, so its
-coordinates can be rescaled to level 0 (see
+<p>Levels matter for two reasons. An overview permits inspection of the
+entire image at reduced resolution. Windowed readers can provide this
+overview without reading the full-resolution pixels. Second, an ROI
+drawn on a coarse level records the <code>level</code> it was created
+at, so its coordinates can be rescaled to level 0 (see
 <code><a href="../reference/at_roi_rescale.html">at_roi_rescale()</a></code> and <code><a href="../reference/at_transform.html">at_transform()</a></code>). Every
 geometry in hyperannotatR is anchored to a pyramid level; the coordinate
 convention is image pixels with the origin at the top-left and
@@ -397,9 +397,9 @@ pixels unavailable if the source cannot be revalidated.</p>
 </h2>
 <p>Whatever the backend, pixels come out through one function,
 <code><a href="../reference/at_tile.html">at_tile()</a></code>, and always as a three-dimensional
-<code>[y, x, band]</code> numeric array — even for a single band. You
-choose the pyramid level, an optional pixel window, and an optional
-subset of bands.</p>
+<code>[y, x, band]</code> numeric array — even for a single band.
+Specify the pyramid level and, if required, a pixel window and a subset
+of bands.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">mx</span>, level <span class="op">=</span> <span class="fl">0</span>, xrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">64</span><span class="op">)</span>, yrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">tile</span><span class="op">)</span></span>
@@ -416,9 +416,9 @@ request a thumbnail, read the coarsest level:</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">mx</span>, level <span class="op">=</span> <span class="fl">2</span>, bands <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 128 128   1</span></span></code></pre></div>
-<p>Spectral cubes are handled by the very same accessor; their band
-metadata simply carries wavelengths, which you can read back with the
-image accessors.</p>
+<p>The same accessor is used for spectral cubes. Wavelengths are
+recorded in the band metadata and can be retrieved with the image
+accessors.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_is_spectral.html">at_is_spectral</a></span><span class="op">(</span><span class="va">cu</span><span class="op">)</span></span>
@@ -623,7 +623,7 @@ registry, is auto-detected from the file, and serves tiles through
 <span></span>
 <span><span class="va">cimg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_image.html">at_read_image</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="va">cimg</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file32a83020c6bd.const</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2f3671af887e.const</span></span></span>
 <span><span class="co">#&gt; backend: <span style="color: #0000BB;">"const"</span>  |  dtype: <span style="color: #0000BB;">"double"</span></span></span>
 <span><span class="co">#&gt; size: 64 x 48 px  |  levels: 1  |  bands: 2</span></span>
 <span><span class="co">#&gt; pixel size: 1 x 1 px</span></span>

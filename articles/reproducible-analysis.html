@@ -104,9 +104,10 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>This example follows saved annotations through masks, raw pixel
-records, ROI spectra, image summaries and agreement tables. You can run
-it from any working directory after installing hyperannotatR.</p>
+<p>Starting from saved annotations, the example illustrates the
+derivation of masks, raw pixel records, ROI spectra, image summaries and
+agreement tables. Once hyperannotatR is installed, the example can be
+run from any working directory.</p>
 <p>The package ships a synthetic ENVI cube, two regions in one GeoJSON
 file and five agreement masks. The <a href="https://github.com/CTTIR/hyperannotatR/tree/main/tests/testthat/fixtures/analytical" class="external-link">independent
 NumPy generator</a> defines the inputs and expected results. A
@@ -279,9 +280,9 @@ raw tables include <code>sample_status</code> (<code>finite</code>,
 <code>NA</code>, <code>NaN</code>, <code>+Inf</code>, <code>-Inf</code>)
 to preserve distinctions that CSV missing-value serialisation could
 collapse. The four unselected background cells are a spatial exclusion,
-separate from invalid selected samples. <code>n_excluded_rois</code>
-counts ROIs with no selected cells; it is zero here. The example applies
-no ROI or label filters.</p>
+separate from invalid selected samples. The number of ROIs without
+selected cells, <code>n_excluded_rois</code>, is zero in this example.
+The example applies no ROI or label filters.</p>
 <p>This workflow produces numerical spectra and tables. It generates no
 image preview. Display normalisation for the mixed NaN/Inf RGB fixture
 remains outside this qualification; no RGB or native ImageMagick success
@@ -292,8 +293,8 @@ is claimed.</p>
 </h2>
 <p>An overlap gives one pixel two region memberships. Before calculating
 an image-wide mean, choose whether to weight pixels once or weight each
-membership. Here the intended denominator is the number of unique,
-finite observations per band. Rebuild that denominator from coordinates,
+membership. For each band, the intended denominator is the number of
+unique, finite observations. Rebuild that denominator from coordinates,
 without reading back the summary values.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check_roi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
@@ -516,7 +517,7 @@ outputs.</p>
 Pixels, bands and ROI means are not independent image replicates.
 Inferential uncertainty requires the study’s independent sampling unit
 (for example a donor, specimen or image, as justified by its design),
-with nesting and overlap handled explicitly. There is no resampling here
+with nesting and overlap handled explicitly. No resampling is performed
 and the recorded seed is null. Any added resampling must declare its
 seed and independent unit. No model training or clinical claim is part
 of this example.</p>

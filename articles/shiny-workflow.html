@@ -104,8 +104,8 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>Annotating one image is a job for <code><a href="../reference/at_project.html">at_project()</a></code> and the
-ROI constructors. Annotating a <em>queue</em> of images — repeated
+<p>A single image can be annotated using <code><a href="../reference/at_project.html">at_project()</a></code> and
+the ROI constructors. Annotating a <em>queue</em> of images — repeated
 acquisitions, a time series, a folder of hyperspectral cubes — is what
 the annotation app is for. It wraps a Shiny app and a self-contained
 HTML5 canvas around a resumable <strong>session</strong>, so you can
@@ -121,7 +121,8 @@ testing), and <code><a href="../reference/at_annotate.html">at_annotate()</a></c
 <strong>Annotate</strong>, select <strong>Rectangle</strong> and draw
 around one feature. Choose <strong>Inspect spectrum</strong> and click
 inside the region. Use <strong>Summary</strong> to compare the pixel
-spectrum with the region. The label names here are illustrative.</p>
+spectrum with the region. The label names are provided for
+illustration.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a></span><span class="op">)</span></span>
 <span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span></span>
@@ -144,7 +145,7 @@ into a temporary directory so the queue has real files to iterate.</p>
 <span><span class="va">sess</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 0  |  cursor: 1</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpWpuXss/hyperannotatR-example-session-37674b8a8d89</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpfOERub/hyperannotatR-example-session-33dd706a8db5</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>Every image starts with status <code>"pending"</code>, the cursor
 sits on the first image, and per-image projects are materialised lazily
 — nothing is read from disk until you visit it.</p>
@@ -216,9 +217,8 @@ cube with provenance.</p>
 <h2 id="reference-lengths-and-estimated-spatial-scale">Reference lengths and estimated spatial scale<a class="anchor" aria-label="anchor" href="#reference-lengths-and-estimated-spatial-scale"></a>
 </h2>
 <p>A reference layer records repeated measurements of a visible
-dimension in each image. Create it with
-<code>role = "calibration_reference"</code> and a label for each
-dimension you intend to measure. An optional
+dimension in each image. Use <code>role = "calibration_reference"</code>
+and specify a label for each dimension to be measured. An optional
 <code>reference_assumptions_mm</code> list gives an initial assumed
 length in millimetres for each label:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -490,15 +490,15 @@ marked unsaved and keeps the previous valid checkpoint; press
 keeps edits in memory and the indicator stays unsaved until a save
 succeeds. Resume the last successful checkpoint with
 <code><a href="../reference/at_resume.html">at_resume()</a></code>.</p>
-<p>Each new session gets its own temporary output directory, which R
-deletes when it exits, and the app warns about it; for real work pass a
-persistent <code>out_dir</code> to <code><a href="../reference/at_session.html">at_session()</a></code> or
-<code><a href="../reference/at_annotate.html">at_annotate()</a></code>. In scripts, <code><a href="../reference/at_save_session.html">at_save_session()</a></code>
-refuses to replace an existing checkpoint unless you pass
-<code>overwrite = TRUE</code>, also when you omit <code>path</code>; app
-autosave asks for replacement explicitly. Before the app first replaces
-an existing <code>_session.rds</code> that holds another queue, or ROIs
-the new checkpoint lacks, it keeps a timestamped
+<p>Each new session is assigned a temporary output directory, which R
+deletes on exit. The app displays a warning. For work that must be
+retained, specify a persistent <code>out_dir</code> in
+<code><a href="../reference/at_session.html">at_session()</a></code> or <code><a href="../reference/at_annotate.html">at_annotate()</a></code>. In scripts,
+<code><a href="../reference/at_save_session.html">at_save_session()</a></code> refuses to replace an existing checkpoint
+unless you pass <code>overwrite = TRUE</code>, also when you omit
+<code>path</code>; app autosave asks for replacement explicitly. Before
+the app first replaces an existing <code>_session.rds</code> that holds
+another queue, or ROIs the new checkpoint lacks, it keeps a timestamped
 <code>_session-*.previous.rds</code> copy.</p>
 <p>All browser tabs of one app object share its in-memory queue, so
 reloading the page or opening a second tab continues from the latest
@@ -544,7 +544,7 @@ deployment needs its own access controls.</p>
 <span><span class="va">recovered</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_session&gt;</span></span></span>
 <span><span class="co">#&gt; images: 3  |  complete: 1  |  cursor: 2</span></span>
-<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpWpuXss/hyperannotatR-example-session-37674b8a8d89</span>  |  autosave: TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; out_dir: <span style="color: #0000BB;">/tmp/RtmpfOERub/hyperannotatR-example-session-33dd706a8db5</span>  |  autosave: TRUE</span></span></code></pre></div>
 <p>The cursor, statuses, materialised projects, and templates all come
 back intact.</p>
 <p>File-backed images are saved as a versioned source descriptor (the
@@ -598,18 +598,18 @@ refers to them.</p>
 </h2>
 <p>Everything the canvas does to a session is available as plain
 functions, which is what makes batches scriptable and testable. Inspect
-the queue with <code><a href="../reference/at_session_status.html">at_session_status()</a></code>, walk it with
+the queue with <code><a href="../reference/at_session_status.html">at_session_status()</a></code> and navigate with
 <code><a href="../reference/at_next.html">at_next()</a></code> / <code><a href="../reference/at_prev.html">at_prev()</a></code> /
-<code><a href="../reference/at_goto.html">at_goto()</a></code>, and read a richer progress report — one column
-per label — with <code><a href="../reference/at_manifest.html">at_manifest()</a></code>.</p>
+<code><a href="../reference/at_goto.html">at_goto()</a></code>. A more detailed progress report with one column
+per label is available from <code><a href="../reference/at_manifest.html">at_manifest()</a></code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_session_status.html">at_session_status</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 9</span></span></span>
 <span><span class="co">#&gt;     idx entry_id              export_stem path  name  status project_path n_rois</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_3767306310d… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_3767306310d… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_3767306310d… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 entry_at_33dd7b22452… entry_at_3… /tmp… imag… compl… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 entry_at_33dd7b22452… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 entry_at_33dd7b22452… entry_at_3… /tmp… imag… pendi… <span style="color: #BB0000;">NA</span>                0</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: modified &lt;dttm&gt;</span></span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/at_manifest.html">at_manifest</a></span><span class="op">(</span><span class="va">sess</span><span class="op">)</span></span>

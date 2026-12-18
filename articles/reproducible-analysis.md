@@ -7,9 +7,10 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-This example follows saved annotations through masks, raw pixel records,
-ROI spectra, image summaries and agreement tables. You can run it from
-any working directory after installing hyperannotatR.
+Starting from saved annotations, the example illustrates the derivation
+of masks, raw pixel records, ROI spectra, image summaries and agreement
+tables. Once hyperannotatR is installed, the example can be run from any
+working directory.
 
 The package ships a synthetic ENVI cube, two regions in one GeoJSON file
 and five agreement masks. The [independent NumPy
@@ -162,9 +163,9 @@ because the positive infinity in the overlap belongs to both ROIs. The
 raw tables include `sample_status` (`finite`, `NA`, `NaN`, `+Inf`,
 `-Inf`) to preserve distinctions that CSV missing-value serialisation
 could collapse. The four unselected background cells are a spatial
-exclusion, separate from invalid selected samples. `n_excluded_rois`
-counts ROIs with no selected cells; it is zero here. The example applies
-no ROI or label filters.
+exclusion, separate from invalid selected samples. The number of ROIs
+without selected cells, `n_excluded_rois`, is zero in this example. The
+example applies no ROI or label filters.
 
 This workflow produces numerical spectra and tables. It generates no
 image preview. Display normalisation for the mixed NaN/Inf RGB fixture
@@ -175,8 +176,8 @@ is claimed.
 
 An overlap gives one pixel two region memberships. Before calculating an
 image-wide mean, choose whether to weight pixels once or weight each
-membership. Here the intended denominator is the number of unique,
-finite observations per band. Rebuild that denominator from coordinates,
+membership. For each band, the intended denominator is the number of
+unique, finite observations. Rebuild that denominator from coordinates,
 without reading back the summary values.
 
 ``` r
@@ -411,7 +412,7 @@ This is a descriptive example for one image and two overlapping ROIs.
 Pixels, bands and ROI means are not independent image replicates.
 Inferential uncertainty requires the study’s independent sampling unit
 (for example a donor, specimen or image, as justified by its design),
-with nesting and overlap handled explicitly. There is no resampling here
+with nesting and overlap handled explicitly. No resampling is performed
 and the recorded seed is null. Any added resampling must declare its
 seed and independent unit. No model training or clinical claim is part
 of this example.

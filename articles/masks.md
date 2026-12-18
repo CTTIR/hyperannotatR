@@ -7,11 +7,10 @@ logo](figures/logo-dark.svg)
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-A *mask* is the artefact that turns hand-drawn regions into something a
-segmentation or classification pipeline can consume: an integer raster
-on the same pixel grid as the image, where each pixel carries the
-identity of the region it belongs to. In hyperannotatR the mask is the
-core deliverable, and
+For segmentation or classification, hand-drawn regions are represented
+by a *mask*: an integer raster on the same pixel grid as the image,
+where each pixel carries the identity of the region it belongs to. In
+hyperannotatR the mask is the core deliverable, and
 [`at_mask()`](https://cttir.github.io/hyperannotatR/reference/at_mask.md)
 is the function that produces it from an `annot_roi`, an `annot_layer`,
 or a whole `annot_project`.
@@ -59,11 +58,12 @@ suitable byte limit before calling
 or choose a coarser pyramid level when available.
 
 The estimate is a preflight check, not a guarantee about total process
-memory (RSS). It excludes geometry and native-library overhead.
+memory (RSS). It excludes geometry and native-library overhead. As
 [`at_mask_stack()`](https://cttir.github.io/hyperannotatR/reference/at_mask_stack.md)
-retains per-layer masks and builds a combined stack, so this per-grid
-check does not bound its aggregate memory use. Account for the number of
-layers and other live arrays when choosing a limit.
+retains the masks of the individual layers and constructs a combined
+stack, the check for a single grid does not limit aggregate memory use.
+Account for the number of layers and other live arrays when choosing a
+limit.
 
 ## Encoding metadata and alignment
 
@@ -217,8 +217,8 @@ on
 
 With `touches = FALSE` only the pixels whose centres sit inside the
 rectangle are kept; with `touches = TRUE` the partially clipped border
-pixels join too. Prefer the default for area-faithful masks, and
-`touches = TRUE` only when you must not drop thin structures.
+pixels join too. For area-faithful masks, use the default setting.
+Select `touches = TRUE` only if thin structures must be retained.
 
 ## Overlap resolution
 
@@ -424,7 +424,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797589388
+#>           "mtime": 1797610727
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -460,7 +460,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-18T10:24:38+0000",
+#>   "created": "2026-12-18T16:20:42+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],
@@ -516,8 +516,8 @@ fractional/nonfinite samples and out-of-range values before creating or
 overwriting the destination. TIFF writing needs `tiff` or a `magick`
 build with exact greyscale support; PNG needs the latter. An unavailable
 lossless writer produces a capability error. Single-choice arguments
-require a scalar: omitted defaults choose the first documented value,
-while explicitly supplied vectors are invalid.
+require a scalar. If the argument is omitted, the first documented value
+is used. Explicitly supplied vectors are invalid.
 
 ## Downstream consumption
 
@@ -614,9 +614,10 @@ chosen$disagree
 returned layers and their digests with the analysis.
 
 For distinct classes drawn by **one** annotator, a protocol may instead
-exclude pixels assigned to multiple classes. Here both classes lose the
-shared pixel. Do this separately for each annotator. Compare the
-original and retained areas before comparing spectra.
+exclude pixels assigned to multiple classes. In this example, the shared
+pixel is excluded from both classes. Do this separately for each
+annotator. Compare the original and retained areas before comparing
+spectra.
 
 ``` r
 

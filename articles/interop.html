@@ -104,22 +104,22 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>Annotations are only useful if they can leave the tool that made
-them. hyperannotatR stores every region of interest as a validated
-simple-feature geometry in image pixel coordinates, with an explicit
-pyramid level attached, which makes it straightforward to hand work off
-to a viewer such as QuPath, to a GIS-flavoured GeoJSON consumer, or to a
-Python segmentation pipeline, and to take the results back again.
-Because the geometry model is the same one used internally, an export
-followed by an import is a genuine round-trip rather than a lossy
-approximation, and this vignette shows a live one for each format so you
-can see that labels, identities, and coordinates survive intact.</p>
-<p>A guiding principle runs through all four formats below: the
-coordinate convention never changes silently. Coordinates are written in
-image pixels unless you deliberately ask otherwise, so a polygon you
-exported lands back on exactly the same pixels when you read it in.</p>
-<p>We use the bundled example project throughout: three labelled
-rectangles on a small tissue raster.</p>
+<p>For subsequent use in other applications, annotations must be
+transferable between tools. hyperannotatR stores every region of
+interest as a validated simple-feature geometry in image pixel
+coordinates, with an explicit pyramid level attached, which makes it
+straightforward to hand work off to a viewer such as QuPath, to a
+GIS-flavoured GeoJSON consumer, or to a Python segmentation pipeline,
+and to take the results back again. The same geometry model is used
+internally and for data exchange. For each format, an export followed by
+reimport demonstrates the preservation of labels, identities and
+coordinates.</p>
+<p>In all four formats, the coordinate convention is never changed
+silently. Coordinates are written in image pixels unless you
+deliberately ask otherwise, so a polygon you exported lands back on
+exactly the same pixels when you read it in.</p>
+<p>Throughout the following examples, the supplied project comprises
+three labelled rectangles on a small tissue raster.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_example_project.html">at_example_project</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/at_rois.html">at_rois</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"roi_id"</span>, <span class="st">"layer"</span>, <span class="st">"label"</span>, <span class="st">"geom_type"</span>, <span class="st">"area_px"</span><span class="op">)</span><span class="op">]</span></span>
@@ -169,9 +169,9 @@ lets a file survive a return trip.</p>
 <span><span class="co">#&gt;         "roi_id": "roi_000000001",</span></span>
 <span><span class="co">#&gt;         "layer": "regions",</span></span>
 <span><span class="co">#&gt;         "label": "tumour",</span></span></code></pre></div>
-<p>The <code>roi_id</code> is preserved verbatim, so an ROI keeps its
-identity across the boundary and you can join exported measurements back
-to the original annotation. Reading the file back with
+<p>The <code>roi_id</code> is preserved verbatim. Each ROI can thus be
+identified after export and the corresponding measurements linked to the
+original annotation. Reading the file back with
 <code><a href="../reference/at_read_geojson.html">at_read_geojson()</a></code> reconstructs one <code>annot_layer</code>
 per distinct <code>layer</code> property. We rebuild a project on the
 original image and check that the labels came through intact.</p>
@@ -290,8 +290,9 @@ metadata supply the level when it is not 0.</p>
 top-left and <em>y</em> increases downward. Many GIS tools instead
 expect <em>y</em> to increase upward. Set <code>flip_y = TRUE</code> to
 write coordinates in that upward convention; the y-axis is mirrored
-about the image height. If you write flipped, you must read flipped,
-supplying the same <code>height</code> so the inversion is undone:</p>
+about the image height. For data written with flipped coordinates, the
+same flip and the same <code>height</code> must be used on reading to
+reverse the transformation:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_dims.html">at_dims</a></span><span class="op">(</span><span class="va">proj</span><span class="op">$</span><span class="va">image</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span><span class="va">gj_flip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".geojson"</span><span class="op">)</span></span>
@@ -318,9 +319,9 @@ natively, checked against a real QuPath 0.7.0 installation:
 <code>names</code> of a derived class such as
 <code>"Tumor: Positive"</code>) and an <code>[r, g, b]</code>
 <code>color</code>, and <code>isLocked</code> for locked ROIs. QuPath
-silently replaces feature ids that are not UUIDs, so each ROI gets a
-deterministic UUID (existing UUIDs are kept). The feature properties
-carry <code>level</code>, <code>source_level</code> and
+silently replaces feature ids that are not UUIDs. Each ROI is therefore
+assigned a deterministic UUID, retaining any existing UUID. The feature
+properties carry <code>level</code>, <code>source_level</code> and
 <code>coordinate_schema</code>, but QuPath keeps only
 <code>properties.metadata</code> through its own import and export, so
 hyperannotatR repeats what it needs there as strings:

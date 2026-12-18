@@ -104,13 +104,13 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/hyperannotatR" class="external-link">hyperannotatR</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>A <em>mask</em> is the artefact that turns hand-drawn regions into
-something a segmentation or classification pipeline can consume: an
-integer raster on the same pixel grid as the image, where each pixel
-carries the identity of the region it belongs to. In hyperannotatR the
-mask is the core deliverable, and <code><a href="../reference/at_mask.html">at_mask()</a></code> is the function
-that produces it from an <code>annot_roi</code>, an
-<code>annot_layer</code>, or a whole <code>annot_project</code>.</p>
+<p>For segmentation or classification, hand-drawn regions are
+represented by a <em>mask</em>: an integer raster on the same pixel grid
+as the image, where each pixel carries the identity of the region it
+belongs to. In hyperannotatR the mask is the core deliverable, and
+<code><a href="../reference/at_mask.html">at_mask()</a></code> is the function that produces it from an
+<code>annot_roi</code>, an <code>annot_layer</code>, or a whole
+<code>annot_project</code>.</p>
 <div class="section level2">
 <h2 id="three-mask-types">Three mask types<a class="anchor" aria-label="anchor" href="#three-mask-types"></a>
 </h2>
@@ -161,10 +161,10 @@ limit before calling <code><a href="../reference/at_mask.html">at_mask()</a></co
 level when available.</p>
 <p>The estimate is a preflight check, not a guarantee about total
 process memory (RSS). It excludes geometry and native-library overhead.
-<code><a href="../reference/at_mask_stack.html">at_mask_stack()</a></code> retains per-layer masks and builds a
-combined stack, so this per-grid check does not bound its aggregate
-memory use. Account for the number of layers and other live arrays when
-choosing a limit.</p>
+As <code><a href="../reference/at_mask_stack.html">at_mask_stack()</a></code> retains the masks of the individual
+layers and constructs a combined stack, the check for a single grid does
+not limit aggregate memory use. Account for the number of layers and
+other live arrays when choosing a limit.</p>
 </div>
 <div class="section level2">
 <h2 id="encoding-metadata-and-alignment">Encoding metadata and alignment<a class="anchor" aria-label="anchor" href="#encoding-metadata-and-alignment"></a>
@@ -318,9 +318,9 @@ rectangle with fractional bounds shows the contrast:</p>
 <span><span class="co">#&gt; [8,]    0    0    0    0    0    0    0    0</span></span></code></pre></div>
 <p>With <code>touches = FALSE</code> only the pixels whose centres sit
 inside the rectangle are kept; with <code>touches = TRUE</code> the
-partially clipped border pixels join too. Prefer the default for
-area-faithful masks, and <code>touches = TRUE</code> only when you must
-not drop thin structures.</p>
+partially clipped border pixels join too. For area-faithful masks, use
+the default setting. Select <code>touches = TRUE</code> only if thin
+structures must be retained.</p>
 </div>
 <div class="section level2">
 <h2 id="overlap-resolution">Overlap resolution<a class="anchor" aria-label="anchor" href="#overlap-resolution"></a>
@@ -504,7 +504,7 @@ it:</p>
 <span><span class="co">#&gt;         "schema_version": 1,</span></span>
 <span><span class="co">#&gt;         "signature": {</span></span>
 <span><span class="co">#&gt;           "size": 526756,</span></span>
-<span><span class="co">#&gt;           "mtime": 1797589388</span></span>
+<span><span class="co">#&gt;           "mtime": 1797610727</span></span>
 <span><span class="co">#&gt;         },</span></span>
 <span><span class="co">#&gt;         "files": null,</span></span>
 <span><span class="co">#&gt;         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",</span></span>
@@ -540,7 +540,7 @@ it:</p>
 <span><span class="co">#&gt;   },</span></span>
 <span><span class="co">#&gt;   "storage": null,</span></span>
 <span><span class="co">#&gt;   "annotatR_version": "0.4.0",</span></span>
-<span><span class="co">#&gt;   "created": "2026-12-18T10:24:38+0000",</span></span>
+<span><span class="co">#&gt;   "created": "2026-12-18T16:20:42+0000",</span></span>
 <span><span class="co">#&gt;   "mask_type": "multiclass",</span></span>
 <span><span class="co">#&gt;   "level": 0,</span></span>
 <span><span class="co">#&gt;   "dims": [512, 512],</span></span>
@@ -596,8 +596,8 @@ fractional/nonfinite samples and out-of-range values before creating or
 overwriting the destination. TIFF writing needs <code>tiff</code> or a
 <code>magick</code> build with exact greyscale support; PNG needs the
 latter. An unavailable lossless writer produces a capability error.
-Single-choice arguments require a scalar: omitted defaults choose the
-first documented value, while explicitly supplied vectors are
+Single-choice arguments require a scalar. If the argument is omitted,
+the first documented value is used. Explicitly supplied vectors are
 invalid.</p>
 </div>
 <div class="section level2">
@@ -686,10 +686,10 @@ outcomes and report a union as a separate sensitivity analysis.</p>
 compare. Carry the returned layers and their digests with the
 analysis.</p>
 <p>For distinct classes drawn by <strong>one</strong> annotator, a
-protocol may instead exclude pixels assigned to multiple classes. Here
-both classes lose the shared pixel. Do this separately for each
-annotator. Compare the original and retained areas before comparing
-spectra.</p>
+protocol may instead exclude pixels assigned to multiple classes. In
+this example, the shared pixel is excluded from both classes. Do this
+separately for each annotator. Compare the original and retained areas
+before comparing spectra.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">classes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
