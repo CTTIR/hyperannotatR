@@ -46,14 +46,14 @@ library(hyperannotatR)
 
 **CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
-Annotating one image is a job for `at_project()` and the ROI constructors. Annotating a *queue* of images — repeated acquisitions, a time series, a folder of hyperspectral cubes — is what the annotation app is for. It wraps a Shiny app and a self-contained HTML5 canvas around a resumable **session**, so you can work through many images while retaining your place, labels and edits. Save a checkpoint to preserve them after the app closes. `at_app()` builds the app as an ordinary `shiny.appobj` from explicit arguments (for embedding or testing), and `at_annotate()` launches it.
+A single image can be annotated using `at_project()` and the ROI constructors. Annotating a *queue* of images — repeated acquisitions, a time series, a folder of hyperspectral cubes — is what the annotation app is for. It wraps a Shiny app and a self-contained HTML5 canvas around a resumable **session**, so you can work through many images while retaining your place, labels and edits. Save a checkpoint to preserve them after the app closes. `at_app()` builds the app as an ordinary `shiny.appobj` from explicit arguments (for embedding or testing), and `at_annotate()` launches it.
 
 ## Try a spectral image
 
 The bundled ENVI cube has 40 bands. Open it in **Annotate**, select
 **Rectangle** and draw around one feature. Choose **Inspect spectrum** and
 click inside the region. Use **Summary** to compare the pixel spectrum with
-the region. The label names here are illustrative.
+the region. The label names are provided for illustration.
 
 ```{r spectral-app, eval = FALSE}
 library(hyperannotatR)
@@ -118,7 +118,7 @@ For spectral cubes the **Display** panel switches the canvas between natural col
 
 ## Reference lengths and estimated spatial scale
 
-A reference layer records repeated measurements of a visible dimension in each image. Create it with `role = "calibration_reference"` and a label for each dimension you intend to measure. An optional `reference_assumptions_mm` list gives an initial assumed length in millimetres for each label:
+A reference layer records repeated measurements of a visible dimension in each image. Use `role = "calibration_reference"` and specify a label for each dimension to be measured. An optional `reference_assumptions_mm` list gives an initial assumed length in millimetres for each label:
 
 ```{r reference-layer}
 reference <- at_layer(
@@ -244,7 +244,7 @@ Adjacent serial sections often share most of their anatomy. Rather than redraw i
 
 With `autosave = TRUE` (the default), the app writes the session to `_session.rds` in its `out_dir` after every annotation change. The badge shows *saved* only after the checkpoint has been written. A failed save leaves the current edits marked unsaved and keeps the previous valid checkpoint; press `s` to retry. With `autosave = FALSE`, navigation keeps edits in memory and the indicator stays unsaved until a save succeeds. Resume the last successful checkpoint with `at_resume()`.
 
-Each new session gets its own temporary output directory, which R deletes when it exits, and the app warns about it; for real work pass a persistent `out_dir` to `at_session()` or `at_annotate()`. In scripts, `at_save_session()` refuses to replace an existing checkpoint unless you pass `overwrite = TRUE`, also when you omit `path`; app autosave asks for replacement explicitly. Before the app first replaces an existing `_session.rds` that holds another queue, or ROIs the new checkpoint lacks, it keeps a timestamped `_session-*.previous.rds` copy.
+Each new session is assigned a temporary output directory, which R deletes on exit. The app displays a warning. For work that must be retained, specify a persistent `out_dir` in `at_session()` or `at_annotate()`. In scripts, `at_save_session()` refuses to replace an existing checkpoint unless you pass `overwrite = TRUE`, also when you omit `path`; app autosave asks for replacement explicitly. Before the app first replaces an existing `_session.rds` that holds another queue, or ROIs the new checkpoint lacks, it keeps a timestamped `_session-*.previous.rds` copy.
 
 All browser tabs of one app object share its in-memory queue, so reloading the page or opening a second tab continues from the latest edits; two tabs editing the same image keep the last edit. Loading another folder on the Data page writes the new queue into its own subfolder and keeps the previous queue, including its unsaved annotations and history, so **Restore previous queue** can bring it back. That recovery copy lives only in the running app: restore and save it before closing. An app attached to a control service refuses folder loads; the controller loads sessions instead.
 
@@ -288,7 +288,7 @@ App checkpoints write complete, uniquely named project files before replacing th
 
 ## The session API without the app
 
-Everything the canvas does to a session is available as plain functions, which is what makes batches scriptable and testable. Inspect the queue with `at_session_status()`, walk it with `at_next()` / `at_prev()` / `at_goto()`, and read a richer progress report — one column per label — with `at_manifest()`.
+Everything the canvas does to a session is available as plain functions, which is what makes batches scriptable and testable. Inspect the queue with `at_session_status()` and navigate with `at_next()` / `at_prev()` / `at_goto()`. A more detailed progress report with one column per label is available from `at_manifest()`.
 
 ```{r api}
 at_session_status(sess)

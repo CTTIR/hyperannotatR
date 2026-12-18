@@ -45,11 +45,12 @@ library(hyperannotatR)
 **CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
 hyperannotatR and the qupflowR package (a QuPath bridge, analysis and workflow
-package) exchange annotations, masks, hyperspectral metadata and deep-learning
-datasets through a small, versioned contract. qupflowR never reaches into
-hyperannotatR internals, Shiny state, `inst/` files or the browser DOM; it uses the
-public functions below, the files they write, or the optional local control
-service. This vignette describes that contract from the hyperannotatR side.
+package) support the exchange of annotations, masks, hyperspectral metadata
+and deep-learning datasets through a small, versioned contract. qupflowR never
+reaches into hyperannotatR internals, Shiny state, `inst/` files or the
+browser DOM; it uses the public functions below, the files they write, or the
+optional local control service. The contract is described here from the
+perspective of hyperannotatR.
 
 ## What this installation supports
 
@@ -159,11 +160,11 @@ patch$operations
 
 Committing is idempotent: the same key and patch replay the original receipt,
 while a reused key for a different patch is refused with
-`IDEMPOTENCY_CONFLICT`. Within one R session, a key is also tied to its original
-destination; an equivalent canonical path is accepted, but redirecting that
-key to another destination is a conflict. When the patch targets a project
-file, its annotation revision is checked before replacement, and replacing an
-existing file requires `overwrite = TRUE`.
+`IDEMPOTENCY_CONFLICT`. Within an R session, each key remains linked to its
+original destination. An equivalent canonical path is accepted. Redirecting
+the same key to another destination constitutes a conflict. When the patch
+targets a project file, its annotation revision is checked before replacement,
+and replacing an existing file requires `overwrite = TRUE`.
 
 ```{r commit}
 receipt <- at_commit_qupflowr(patch, idempotency_key = "vignette-commit")
@@ -216,11 +217,10 @@ input.
 
 ## Issue a registration for one reviewed frame
 
-Use one observation in a synthetic frame. Its native grid has room
-for a two-pixel shift to the right in a 128-column review image.
-Independently verify the source grid and affine map before declaring
-them reviewed. The identifiers and digests here exercise the contract
-only.
+Use one observation in a synthetic frame. Its native grid has room for a
+two-pixel shift to the right in a 128-column review image. Independently
+verify the source grid and affine map before declaring them reviewed. The
+identifiers and digests are used solely to test the contract.
 
 ```{r registration-evidence}
 check_roi <- function(...) {
@@ -303,9 +303,9 @@ value unit, calibration and transform digests, annotation revisions and review
 status counts. `at_training_check()` re-verifies the inventory, split leakage,
 mask dimensions, label range and a mask-to-ROI round trip.
 
-Model predictions come back as staged annotations. They must match the image
-dimensions and use only codes from the label map; reviewed annotations are
-never overwritten:
+Model predictions come back as staged annotations. The dimensions must match
+those of the image and only codes from the label map may be used. Reviewed
+annotations are never overwritten:
 
 ```{r predictions}
 pred <- matrix(0L, 512, 512)
@@ -360,13 +360,13 @@ remote <- at_control_connect(manifest_path, "/run/user/1000/annotatr.token")
 ```
 
 Every mutation carries a `request_id`, the `expected_revision` it is based on,
-an `idempotency_key` and the SHA-256 of its canonical payload. A stale revision
-is a conflict; a lost response is resolved with
-`at_control_request_status()`, and re-sending with the same key never applies
-a command twice. Keys belong to a control instance: independent clients may
-use the same key in different instances without sharing commit receipts.
-Events are read with a cursor; a cursor from another instance
-or older than the retained buffer yields `resync_required = TRUE`.
+an `idempotency_key` and the SHA-256 of its canonical payload. A stale
+revision constitutes a conflict. A lost response can be resolved using
+`at_control_request_status()`. Repeated submission with the same key never
+applies the command twice. Keys belong to a control instance: independent
+clients may use the same key in different instances without sharing commit
+receipts. Events are read with a cursor; a cursor from another instance or
+older than the retained buffer yields `resync_required = TRUE`.
 
 A few further rules matter to clients:
 

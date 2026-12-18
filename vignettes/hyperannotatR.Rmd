@@ -45,26 +45,27 @@ library(hyperannotatR)
 
 **CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
-hyperannotatR helps you draw, organise and export regions of interest (ROIs) across
-ordinary images, whole-slide microscopy and hyperspectral data cubes. Every
-annotation is stored as a validated simple-feature geometry in image pixel
-coordinates, so it survives round-trips to GeoJSON, QuPath and TIFF, and can be
-rasterised into the integer masks that downstream segmentation and
-classification pipelines expect.
+hyperannotatR supports the delineation, organisation and export of regions of
+interest (ROIs) across ordinary images, whole-slide microscopy and
+hyperspectral data cubes. Every annotation is stored as a validated
+simple-feature geometry in image pixel coordinates, so it survives round-trips
+to GeoJSON, QuPath and TIFF, and can be rasterised into the integer masks that
+downstream segmentation and classification pipelines expect.
 
-This vignette is a five-minute, end-to-end tour. We begin from a bundled example
-image, build a small project, add a couple of regions, inspect them as a table
-and as a plot, summarise them, and finish by writing a labelled mask to disk.
-Everything here uses only the data that ships with the package, so you can run it
-verbatim; nothing touches the network, and the single file we write goes to a
-temporary directory. Function names share the `at_` prefix, which makes the API
-easy to explore by tab-completion once you have the broad shape in mind.
+The following five-minute example covers the complete workflow. We begin from
+a bundled example image, build a small project, add a couple of regions,
+inspect them as a table and as a plot, summarise them, and finish by writing a
+labelled mask to disk. Everything here uses only the data that ships with the
+package, so you can run it verbatim; nothing touches the network, and the
+single file we write goes to a temporary directory. Function names share the
+`at_` prefix, which makes the API easy to explore by tab-completion once you
+have the broad shape in mind.
 
 ## An example image
 
 The package bundles three small example assets, reachable through
 `at_example_image()`: a `"tissue"` RGB raster, a four-channel `"multiplex"`
-pyramid, and a 40-band spectral `"cube"`. We will use the tissue image
+pyramid, and a 40-band spectral `"cube"`. The same tissue image is used
 throughout.
 
 ```{r image}
@@ -73,8 +74,8 @@ img
 ```
 
 An `annot_image` is a handle over a pluggable backend: it carries the image's
-metadata and serves pixels through `at_tile()`. A handful of accessors tell you
-what you are working with:
+metadata and serves pixels through `at_tile()`. The following accessors
+describe the image:
 
 ```{r image-meta}
 at_dims(img)
@@ -95,8 +96,8 @@ where you expect.
 ## Building a project
 
 A *layer* groups ROIs that share a purpose and a controlled set of labels; a
-*project* pairs an image with one or more layers plus provenance. We create an
-empty layer and hand it to `at_project()`.
+*project* pairs an image with one or more layers plus provenance. An empty
+layer is created and passed to `at_project()`.
 
 ```{r project}
 regions <- at_layer("regions", labels = c("tumour", "immune"))
@@ -104,16 +105,16 @@ project <- at_project(img, regions, name = "quick tour")
 project
 ```
 
-Every project mutator is pure: it returns a modified copy and never alters its
-input, which makes annotation pipelines safe to compose and easy to reason
-about.
+Every project mutator is a pure function. It returns a modified copy, leaving
+the input unchanged. The individual steps can therefore be combined safely and
+their effects examined separately.
 
 ## Adding some regions
 
-Now we draw two ROIs and attach each to the `regions` layer with `at_add_roi()`.
-A rectangle is given by its corners, a circle by a centre and radius; both accept
-a `label` drawn from the layer's vocabulary. The native pipe keeps the flow
-readable.
+Two ROIs are then drawn and added to the `regions` layer with `at_add_roi()`.
+A rectangle is given by its corners, a circle by a centre and radius; both
+accept a `label` drawn from the layer's vocabulary. The native pipe keeps the
+flow readable.
 
 ```{r rois}
 project <- project |>
@@ -128,8 +129,8 @@ finished annotation set is always available.
 ## Inspecting the annotations
 
 `at_rois()` returns a tidy tibble with one row per ROI. Geometry, area and
-centroid are reported at pyramid level 0, and the table carries an `sf` geometry
-column; here we drop it to focus on the attributes.
+centroid are reported at pyramid level 0. The `sf` geometry column is omitted
+here to examine the remaining attributes.
 
 ```{r rois-table}
 roi_tbl <- at_rois(project)
@@ -159,9 +160,10 @@ at_plot_overlay(project)
 ## Rasterising to a mask
 
 The core deliverable is a *mask*: an integer raster that segmentation and
-classification code can consume directly. `at_mask()` offers three flavours — a
-`"binary"` foreground mask, a `"labelled"` mask with one value per ROI, and a
-`"multiclass"` mask with one value per label class. We build a labelled mask.
+classification code can consume directly. `at_mask()` offers three flavours —
+a `"binary"` foreground mask, a `"labelled"` mask with one value per ROI, and
+a `"multiclass"` mask with one value per label class. A labelled mask is
+constructed.
 
 ```{r mask}
 m <- at_mask(project, type = "labelled")
@@ -237,10 +239,10 @@ paired when comparing repeated observations from the same acquisition.
 
 ## Writing the mask to disk
 
-Finally we write the mask out. `at_write_mask()` defaults to a 16-bit TIFF and,
-alongside it, a sidecar `<path>.legend.json` that records the value-to-label
-mapping, pyramid level and dimensions — so the file is never a bag of anonymous
-integers. We write to a temporary directory.
+Finally, the mask is written to disk. `at_write_mask()` defaults to a 16-bit
+TIFF and, alongside it, a sidecar `<path>.legend.json` that records the
+value-to-label mapping, pyramid level and dimensions — so the file is never a
+bag of anonymous integers. We write to a temporary directory.
 
 ```{r write}
 out_path <- file.path(tempdir(), "quick_tour_mask.tiff")
@@ -248,8 +250,8 @@ at_write_mask(m, out_path, overwrite = TRUE)
 list.files(tempdir(), pattern = "quick_tour_mask")
 ```
 
-Both the raster and its legend appear, ready to hand to the next stage of your
-pipeline (or to reload with `at_read_mask()`).
+The raster and its legend are available for subsequent processing or for
+reloading with `at_read_mask()`.
 
 That is the whole loop: read, annotate, inspect, rasterise, export. From here,
 the **Images and backends** vignette explains how hyperannotatR reads pyramids and
