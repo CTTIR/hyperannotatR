@@ -2,6 +2,14 @@
 
 ## hyperannotatR (development version)
 
+- `at_read_slot(mode = "raw")` explicitly reconstructs Cubert sensor
+  counts. Image reads report a missing stored cube without selecting a
+  preview or reprocessing the measurement.
+
+- [`at_compare_mask_counts()`](https://cttir.github.io/hyperannotatR/reference/at_compare_mask_counts.md)
+  identifies nonempty annotations with missing reference rows, records
+  unresolved pixels and checks per-class counts.
+
 - [`at_resolve_masks()`](https://cttir.github.io/hyperannotatR/reference/at_resolve_masks.md)
   requires an explicit policy for repeated class masks and retains
   missing votes, disagreement and layer identities. The exclusive policy

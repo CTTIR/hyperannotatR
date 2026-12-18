@@ -141,7 +141,7 @@ passing `backend =` explicitly.
 | `ometiff` | Metadata / native subset windows | RBioFormats + xml2; uint8/uint16/int16/int32/uint32/float32/float64 scalar fixtures plus uint16 CYX/anisotropic pyramids; Z/time reject, explicit multiple-series selection |
 | `tiff` | Eager / memory subset | Qualified raw TIFF sample types below; no window claim, ambiguous directories reject |
 | `raster` | Eager / memory subset | Display conversion to 0–255; original high-bit-depth intensities are not preserved |
-| `cuvis` | Eager / memory subset | CUVIS SDK through cuvis.r 0.1.0; exercised on local vendor data only, not in CI; no bounded-read claim |
+| `cuvis` | Eager / memory subset | Stored cube via cuvis.r and the CUVIS SDK. Use [`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md) for native windows. |
 | Third-party | Declared by registration / reader | Omitted capabilities remain unknown |
 
 Plain TIFF remains the explicit eager fallback. Its pyramid directories
@@ -416,6 +416,32 @@ Cubert recording, use
 and inspect the slot status, frame flags and quality plane before
 conversion.
 
+### Read a sensor recording
+
+A Cubert preview may open without a spectral cube.
+[`at_read_image()`](https://cttir.github.io/hyperannotatR/reference/at_read_image.md)
+requires a stored cube and reports `IMAGE_UNAVAILABLE` in this case.
+Identify the physical slot from the session index. Image measurement
+numbers omit gaps and can point to a different acquisition.
+
+``` r
+
+sensor_window <- function(session, slot) {
+  tile <- at_read_slot(session, slot, rows = 1:2, cols = 1:3,
+                       bands = 1:2, mode = "raw")
+  if (!identical(tile$status, "ok")) return(tile)
+  list(counts = tile$values, before = tile$before$measurement_flags,
+       after = tile$frame_flags, quality = tile$quality,
+       provenance = tile$provenance)
+}
+```
+
+Run `sensor_window(session, slot)` only when raw reconstruction is
+supported. Retain the source digest, SDK build, settings and original
+flags alongside the result. Reconstruction can change counts and flags.
+The resulting counts carry no reflectance calibration. A missing slot
+remains missing. Inspect quality in its original SDK order.
+
 ### Check the quality plane in the same grid
 
 A matching matrix size does not establish that a flag belongs to a given
@@ -508,7 +534,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file2ecd1268950d.const
+#> <annot_image> file2f1c73257034.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

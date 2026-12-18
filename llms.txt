@@ -286,7 +286,7 @@ Read images and register formats.
   : Read an image
 - [`at_read_slot()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
   [`at_physical_tile()`](https://cttir.github.io/hyperannotatR/reference/at_read_slot.md)
-  : Read a bounded stored Cubert slot or explicitly scale a native tile
+  : Read a bounded Cubert slot or explicitly scale a native tile
 - [`at_tile()`](https://cttir.github.io/hyperannotatR/reference/at_tile.md)
   : Read a tile from an image
 - [`at_dims()`](https://cttir.github.io/hyperannotatR/reference/at_dims.md)
@@ -541,6 +541,9 @@ Rasterise annotations and round-trip masks.
 
 - [`at_resolve_masks()`](https://cttir.github.io/hyperannotatR/reference/at_resolve_masks.md)
   : Resolve repeated binary annotations on one registered grid
+
+- [`at_compare_mask_counts()`](https://cttir.github.io/hyperannotatR/reference/at_compare_mask_counts.md)
+  : Compare registered label areas with a reference table
 
 - [`at_write_mask()`](https://cttir.github.io/hyperannotatR/reference/at_write_mask.md)
   : Write a mask to disk

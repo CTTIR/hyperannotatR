@@ -424,7 +424,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>         "schema_version": 1,
 #>         "signature": {
 #>           "size": 526756,
-#>           "mtime": 1797513353
+#>           "mtime": 1797579906
 #>         },
 #>         "files": null,
 #>         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",
@@ -460,7 +460,7 @@ cat(readLines(paste0(path, ".legend.json")), sep = "\n")
 #>   },
 #>   "storage": null,
 #>   "annotatR_version": "0.4.0",
-#>   "created": "2026-12-17T13:17:43+0000",
+#>   "created": "2026-12-18T07:46:48+0000",
 #>   "mask_type": "multiclass",
 #>   "level": 0,
 #>   "dims": [512, 512],
@@ -628,6 +628,27 @@ only_b <- at_resolve_masks(classes, grid, "exclusive", "b")
 check_roi(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
           sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
 ```
+
+### Reconcile counts before comparing spectra
+
+Take the reference counts for the same scan, grid and annotator. If a
+table contains only class `a`, the remaining pixel of `b` still needs
+review. Keep the original label and its mask digest in the audit.
+
+``` r
+
+counts <- at_compare_mask_counts(classes, grid, c(a = 1), "exclusive")
+counts[c("label", "original", "retained", "reference", "status")]
+#>   label original retained reference            status
+#> 1     a        2        1         1       count_match
+#> 2     b        2        1        NA missing_reference
+check_roi(identical(counts$status, c("count_match", "missing_reference")))
+```
+
+An empty mask after the declared exclusion is a separate outcome. A
+count match alone cannot verify which pixels contributed to a median
+spectrum. Compare the registered positions and recompute the spectrum
+separately.
 
 Finally,
 [`at_plot_mask()`](https://cttir.github.io/hyperannotatR/reference/at_plot_mask.md)

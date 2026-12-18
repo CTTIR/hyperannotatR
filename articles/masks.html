@@ -504,7 +504,7 @@ it:</p>
 <span><span class="co">#&gt;         "schema_version": 1,</span></span>
 <span><span class="co">#&gt;         "signature": {</span></span>
 <span><span class="co">#&gt;           "size": 526756,</span></span>
-<span><span class="co">#&gt;           "mtime": 1797513353</span></span>
+<span><span class="co">#&gt;           "mtime": 1797579906</span></span>
 <span><span class="co">#&gt;         },</span></span>
 <span><span class="co">#&gt;         "files": null,</span></span>
 <span><span class="co">#&gt;         "path": "/home/runner/work/_temp/Library/hyperannotatR/extdata/example_tissue.png",</span></span>
@@ -540,7 +540,7 @@ it:</p>
 <span><span class="co">#&gt;   },</span></span>
 <span><span class="co">#&gt;   "storage": null,</span></span>
 <span><span class="co">#&gt;   "annotatR_version": "0.4.0",</span></span>
-<span><span class="co">#&gt;   "created": "2026-12-17T13:17:43+0000",</span></span>
+<span><span class="co">#&gt;   "created": "2026-12-18T07:46:48+0000",</span></span>
 <span><span class="co">#&gt;   "mask_type": "multiclass",</span></span>
 <span><span class="co">#&gt;   "level": 0,</span></span>
 <span><span class="co">#&gt;   "dims": [512, 512],</span></span>
@@ -698,13 +698,32 @@ spectra.</p>
 <span><span class="va">only_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_resolve_masks.html">at_resolve_masks</a></span><span class="op">(</span><span class="va">classes</span>, <span class="va">grid</span>, <span class="st">"exclusive"</span>, <span class="st">"b"</span><span class="op">)</span></span>
 <span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">only_a</span><span class="op">$</span><span class="va">overlap</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">only_a</span><span class="op">$</span><span class="va">mask</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">only_b</span><span class="op">$</span><span class="va">mask</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">only_a</span><span class="op">$</span><span class="va">mask</span> <span class="op">&amp;</span> <span class="va">only_b</span><span class="op">$</span><span class="va">mask</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="reconcile-counts-before-comparing-spectra">Reconcile counts before comparing spectra<a class="anchor" aria-label="anchor" href="#reconcile-counts-before-comparing-spectra"></a>
+</h3>
+<p>Take the reference counts for the same scan, grid and annotator. If a
+table contains only class <code>a</code>, the remaining pixel of
+<code>b</code> still needs review. Keep the original label and its mask
+digest in the audit.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_compare_mask_counts.html">at_compare_mask_counts</a></span><span class="op">(</span><span class="va">classes</span>, <span class="va">grid</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="st">"exclusive"</span><span class="op">)</span></span>
+<span><span class="va">counts</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"original"</span>, <span class="st">"retained"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   label original retained reference            status</span></span>
+<span><span class="co">#&gt; 1     a        2        1         1       count_match</span></span>
+<span><span class="co">#&gt; 2     b        2        1        NA missing_reference</span></span>
+<span><span class="fu">check_roi</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">status</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"count_match"</span>, <span class="st">"missing_reference"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>An empty mask after the declared exclusion is a separate outcome. A
+count match alone cannot verify which pixels contributed to a median
+spectrum. Compare the registered positions and recompute the spectrum
+separately.</p>
 <p>Finally, <code><a href="../reference/at_plot_mask.html">at_plot_mask()</a></code> renders a mask with its legend
 for a quick visual check:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_plot_mask.html">at_plot_mask</a></span><span class="op">(</span><span class="va">mc</span><span class="op">)</span></span></code></pre></div>
 <p><img src="masks_files/figure-html/plot-1.png" class="r-plt" alt="Multi-class mask of the example project: a tumour square, a stroma rectangle and a necrosis band, each in its legend colour." width="576"></p>
 <p>Next, see the <strong>Interoperability</strong> vignette for GeoJSON,
 QuPath, and CSV exchange with other tools.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

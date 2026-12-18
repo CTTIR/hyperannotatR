@@ -74,6 +74,6 @@ at_summary_table(sess)
 #> # A tibble: 2 × 6
 #>   image        entry_id                   n_rois total_area_px mean_area sd_area
 #>   <chr>        <chr>                       <int>         <dbl>     <dbl>   <dbl>
-#> 1 example_cube entry_at_22c45d8d880f_000…      1           225       225      NA
-#> 2 example_cube entry_at_22c45d8d880f_000…      1           225       225      NA
+#> 1 example_cube entry_at_230f7dc100e8_000…      1           225       225      NA
+#> 2 example_cube entry_at_230f7dc100e8_000…      1           225       225      NA
 ```

@@ -259,8 +259,8 @@ not preserved</td>
 <tr class="even">
 <td><code>cuvis</code></td>
 <td>Eager / memory subset</td>
-<td>CUVIS SDK through cuvis.r 0.1.0; exercised on local vendor data
-only, not in CI; no bounded-read claim</td>
+<td>Stored cube via cuvis.r and the CUVIS SDK. Use
+<code><a href="../reference/at_read_slot.html">at_read_slot()</a></code> for native windows.</td>
 </tr>
 <tr class="odd">
 <td>Third-party</td>
@@ -514,6 +514,30 @@ For a Cubert recording, use <code><a href="../reference/at_read_slot.html">at_re
 slot status, frame flags and quality plane before conversion.</p>
 </div>
 <div class="section level3">
+<h3 id="read-a-sensor-recording">Read a sensor recording<a class="anchor" aria-label="anchor" href="#read-a-sensor-recording"></a>
+</h3>
+<p>A Cubert preview may open without a spectral cube.
+<code><a href="../reference/at_read_image.html">at_read_image()</a></code> requires a stored cube and reports
+<code>IMAGE_UNAVAILABLE</code> in this case. Identify the physical slot
+from the session index. Image measurement numbers omit gaps and can
+point to a different acquisition.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sensor_window</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">session</span>, <span class="va">slot</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">tile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_slot.html">at_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="va">slot</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, cols <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                       bands <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, mode <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">status</span>, <span class="st">"ok"</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">tile</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">values</span>, before <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">before</span><span class="op">$</span><span class="va">measurement_flags</span>,</span>
+<span>       after <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">frame_flags</span>, quality <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">quality</span>,</span>
+<span>       provenance <span class="op">=</span> <span class="va">tile</span><span class="op">$</span><span class="va">provenance</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Run <code>sensor_window(session, slot)</code> only when raw
+reconstruction is supported. Retain the source digest, SDK build,
+settings and original flags alongside the result. Reconstruction can
+change counts and flags. The resulting counts carry no reflectance
+calibration. A missing slot remains missing. Inspect quality in its
+original SDK order.</p>
+</div>
+<div class="section level3">
 <h3 id="check-the-quality-plane-in-the-same-grid">Check the quality plane in the same grid<a class="anchor" aria-label="anchor" href="#check-the-quality-plane-in-the-same-grid"></a>
 </h3>
 <p>A matching matrix size does not establish that a flag belongs to a
@@ -523,7 +547,7 @@ column-major quality plane, reuse the reviewed source from
 <code>hypervideoR::hv_quality_layout()</code>. Its declaration names the
 SDK version and file digest. Each opt-in call hashes the full recording.
 Use the block reader for repeated windows on long recordings.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reviewed_window</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">session</span>, <span class="va">source</span>, <span class="va">slot</span>, <span class="va">rows</span>, <span class="va">cols</span>, <span class="va">bands</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">declaration</span> <span class="op">&lt;-</span> <span class="va">source</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">layout</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">declaration</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
@@ -552,7 +576,7 @@ turns a request into a <code>[y, x, band]</code> array. Here is a
 complete, self-contained backend for a toy “constant image” format that
 stores only a size and a fill value, and synthesises pixels on
 demand.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">const_read</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">path</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span>                 <span class="co"># list(width, height, bands, value)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span>
@@ -593,13 +617,13 @@ demand.</p>
 <p>The new backend now behaves like any other — it appears in the
 registry, is auto-detected from the file, and serves tiles through
 <code><a href="../reference/at_tile.html">at_tile()</a></code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".const"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">64L</span>, height <span class="op">=</span> <span class="fl">48L</span>, bands <span class="op">=</span> <span class="fl">2L</span>, value <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cimg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_image.html">at_read_image</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="va">cimg</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2ecd1268950d.const</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2f1c73257034.const</span></span></span>
 <span><span class="co">#&gt; backend: <span style="color: #0000BB;">"const"</span>  |  dtype: <span style="color: #0000BB;">"double"</span></span></span>
 <span><span class="co">#&gt; size: 64 x 48 px  |  levels: 1  |  bands: 2</span></span>
 <span><span class="co">#&gt; pixel size: 1 x 1 px</span></span>
@@ -691,7 +715,7 @@ and decoded-array bytes under the caller’s image identity, including
 after a closed image reopens. Cache hits do not count as backend reads;
 header/metadata I/O is not included in the payload counter. This example
 makes two identical requests but records one backend tile read:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_close_image.html">at_close_image</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_example_image.html">at_example_image</a></span><span class="op">(</span><span class="st">"cube"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_read_stats.html">at_read_stats</a></span><span class="op">(</span><span class="va">cu</span>, reset <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/at_tile.html">at_tile</a></span><span class="op">(</span><span class="va">cu</span>, xrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, yrange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, bands <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
