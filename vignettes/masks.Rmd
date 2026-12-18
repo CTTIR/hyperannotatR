@@ -46,12 +46,11 @@ library(hyperannotatR)
 
 **CTTIR · Hyperspectral imaging** · [hyperannotatR](https://github.com/CTTIR/hyperannotatR) · [Suite](https://github.com/CTTIR/hyperloom)
 
-A *mask* is the artefact that turns hand-drawn regions into something a
-segmentation or classification pipeline can consume: an integer raster on the
-same pixel grid as the image, where each pixel carries the identity of the
-region it belongs to. In hyperannotatR the mask is the core deliverable, and
-`at_mask()` is the function that produces it from an `annot_roi`, an
-`annot_layer`, or a whole `annot_project`.
+For segmentation or classification, hand-drawn regions are represented by a
+*mask*: an integer raster on the same pixel grid as the image, where each
+pixel carries the identity of the region it belongs to. In hyperannotatR the
+mask is the core deliverable, and `at_mask()` is the function that produces it
+from an `annot_roi`, an `annot_layer`, or a whole `annot_project`.
 
 ## Three mask types
 
@@ -89,10 +88,10 @@ set a suitable byte limit before calling `at_mask()`, or choose a coarser
 pyramid level when available.
 
 The estimate is a preflight check, not a guarantee about total process memory
-(RSS). It excludes geometry and native-library overhead. `at_mask_stack()`
-retains per-layer masks and builds a combined stack, so this per-grid check
-does not bound its aggregate memory use. Account for the number of layers and
-other live arrays when choosing a limit.
+(RSS). It excludes geometry and native-library overhead. As `at_mask_stack()`
+retains the masks of the individual layers and constructs a combined stack,
+the check for a single grid does not limit aggregate memory use. Account for
+the number of layers and other live arrays when choosing a limit.
 
 ## Encoding metadata and alignment
 
@@ -203,8 +202,8 @@ on
 
 With `touches = FALSE` only the pixels whose centres sit inside the rectangle
 are kept; with `touches = TRUE` the partially clipped border pixels join too.
-Prefer the default for area-faithful masks, and `touches = TRUE` only when you
-must not drop thin structures.
+For area-faithful masks, use the default setting. Select `touches = TRUE` only
+if thin structures must be retained.
 
 ## Overlap resolution
 
@@ -330,11 +329,11 @@ TIFF export accepts `bits = 8L` or `bits = 16L` (the default) and preserves
 unsigned integer class codes in `[0, 255]` or `[0, 65535]`. PNG export remains
 8-bit only: values above 255 and all negative values reject before writing.
 `bits` controls TIFF only. Both formats reject fractional/nonfinite samples
-and out-of-range values before creating or overwriting the destination.
-TIFF writing needs `tiff` or a `magick` build with exact greyscale support;
-PNG needs the latter. An unavailable lossless writer produces a capability
-error. Single-choice arguments require a scalar: omitted defaults choose the
-first documented value, while explicitly supplied vectors are invalid.
+and out-of-range values before creating or overwriting the destination. TIFF
+writing needs `tiff` or a `magick` build with exact greyscale support; PNG
+needs the latter. An unavailable lossless writer produces a capability error.
+Single-choice arguments require a scalar. If the argument is omitted, the
+first documented value is used. Explicitly supplied vectors are invalid.
 
 ## Downstream consumption
 
@@ -417,9 +416,9 @@ chosen$disagree
 returned layers and their digests with the analysis.
 
 For distinct classes drawn by **one** annotator, a protocol may instead
-exclude pixels assigned to multiple classes. Here both classes lose the
-shared pixel. Do this separately for each annotator. Compare the original
-and retained areas before comparing spectra.
+exclude pixels assigned to multiple classes. In this example, the shared pixel
+is excluded from both classes. Do this separately for each annotator. Compare
+the original and retained areas before comparing spectra.
 
 ```{r exclusive-class}
 classes <- list(a = matrix(c(TRUE, TRUE, FALSE), 1),
@@ -430,6 +429,22 @@ only_b <- at_resolve_masks(classes, grid, "exclusive", "b")
 check_roi(sum(only_a$overlap) == 1, sum(only_a$mask) == 1,
           sum(only_b$mask) == 1, !any(only_a$mask & only_b$mask))
 ```
+
+### Reconcile counts before comparing spectra
+
+Take the reference counts for the same scan, grid and annotator. If a
+table contains only class `a`, the remaining pixel of `b` still needs
+review. Keep the original label and its mask digest in the audit.
+
+```{r compare-mask-reference}
+counts <- at_compare_mask_counts(classes, grid, c(a = 1), "exclusive")
+counts[c("label", "original", "retained", "reference", "status")]
+check_roi(identical(counts$status, c("count_match", "missing_reference")))
+```
+
+An empty mask after the declared exclusion is a separate outcome. A count
+match alone cannot verify which pixels contributed to a median spectrum.
+Compare the registered positions and recompute the spectrum separately.
 
 Finally, `at_plot_mask()` renders a mask with its legend for a quick visual
 check:

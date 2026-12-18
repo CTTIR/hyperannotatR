@@ -1,8 +1,8 @@
-#' Read a bounded stored Cubert slot or explicitly scale a native tile
+#' Read a bounded Cubert slot or explicitly scale a native tile
 #'
 #' Reuse an open cuvis.r session for multiple calls. Reads refer to physical
-#' slots including gaps. This route never selects a compressed replacement
-#' or reprocesses a measurement. It preserves frame flags and quality planes.
+#' slots including gaps. Stored mode never processes a measurement.
+#' Both routes preserve frame flags and available quality planes.
 #' The legacy image backend still materialises a single measurement.
 #'
 #' @param source An open cuvis.r session or a path.
@@ -16,6 +16,10 @@
 #'   nonempty `evidence` and the matching `sdk` version. This option hashes
 #'   the recording on each call. The reader selects quality codes on the
 #'   full source grid before cropping. Only the quality order changes.
+#' @param mode Use `"stored"` to read an existing cube. For a sensor recording
+#'   use `"raw"` to explicitly reconstruct native counts with the installed
+#'   SDK. Retain the SDK provenance and both sets of frame flags. A layout
+#'   reviewed for stored data cannot be applied to a reconstructed plane.
 #' @param image An annotation image or a result from at_read_slot.
 #' @param xrange,yrange Inclusive ranges for an annotation image.
 #' @param calibration List with positive scale multiplier, optional offset,
@@ -25,10 +29,18 @@
 #'   scaled values for inspection, including flagged counts. Inspect the
 #'   `valid` attribute for three-state Cubert support. Both policies require
 #'   verified calibration. TIVITA acquisition warnings block strict conversion.
-#' @return A stored slot record including status and quality, or a calibrated
+#' @return A slot record including status and quality, or a calibrated
 #'   array with units, flags, calibration digest and source quality attributes.
 #' @export
-at_read_slot <- function(source, slot, rows, cols, bands, quality_layout = NULL) {
+at_read_slot <- function(source, slot, rows, cols, bands, quality_layout = NULL,
+                         mode = "stored") {
+  if (!identical(mode, "stored") && !identical(mode, "raw")) {
+    .at_abort("Select exactly stored or raw mode.", code = "INVALID_MODE")
+  }
+  if (mode == "raw" && !is.null(quality_layout)) {
+    .at_abort("A stored quality layout cannot qualify a raw reconstruction.",
+              code = "QUALITY_LAYOUT")
+  }
   slot <- .check_count(slot, min = 1L)
   for (x in list(rows, cols, bands)) {
     if (!is.numeric(x) || !length(x) || any(!is.finite(x) | x <= 0 |
@@ -49,7 +61,7 @@ at_read_slot <- function(source, slot, rows, cols, bands, quality_layout = NULL)
     source <- .cuvis_fn("cuvis_session")(source)
   }
   if (is.null(quality_layout)) {
-    out <- read(source, slot, rows = rows, cols = cols, bands = bands, mode = "stored")
+    out <- read(source, slot, rows = rows, cols = cols, bands = bands, mode = mode)
   } else {
     .check_slot_layout(source, quality_layout, read)
     out <- read(source, slot, rows = rows, cols = cols, bands = bands,
@@ -62,6 +74,10 @@ at_read_slot <- function(source, slot, rows, cols, bands, quality_layout = NULL)
     }
   }
   if (identical(out$status, "ok")) {
+    if (mode == "raw" && (!identical(out$provenance$mode, "raw") ||
+        !isTRUE(out$after$processing_mode == 0L))) {
+      .at_abort("Reader did not confirm raw mode.", code = "BACKEND_CONTRACT")
+    }
     if (!identical(dim(out$values), c(length(rows), length(cols), length(bands)))) {
       .at_abort("Incompatible slot dimensions.", code = "BACKEND_CONTRACT")
     }

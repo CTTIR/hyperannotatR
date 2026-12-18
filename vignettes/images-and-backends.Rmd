@@ -48,15 +48,15 @@ library(hyperannotatR)
 
 ## Image handles and windowed readers
 
-Reading an image returns an `annot_image` with dimensions, pyramid levels,
-bands, pixel size and a tile accessor, `at_tile()`. The ENVI, TIVITA SpecCube
-and OME readers open only the metadata and read the requested windows from the
-file. The plain TIFF and raster readers read the complete image when it is
-opened; TIFF decoding runs in a separate R process, which isolates native
-decoder failures but does not reduce the memory the decoded image needs.
-`at_image_capabilities()` reports the effective strategy, including images that
-still hold a pixel snapshot in memory. Allow additional memory for decoder
-buffers, returned tiles and the tile cache.
+The result of reading an image is an `annot_image` with dimensions, pyramid
+levels, bands, pixel size and a tile accessor, `at_tile()`. The ENVI, TIVITA
+SpecCube and OME readers open only the metadata and read the requested windows
+from the file. The plain TIFF and raster readers read the complete image when
+it is opened; TIFF decoding runs in a separate R process, which isolates
+native decoder failures but does not reduce the memory the decoded image
+needs. `at_image_capabilities()` reports the effective strategy, including
+images that still hold a pixel snapshot in memory. Allow additional memory for
+decoder buffers, returned tiles and the tile cache.
 
 ```{r handle}
 img <- at_example_image("tissue")
@@ -74,9 +74,10 @@ at_image_capabilities(at_example_image("cube"))$window_read
 ```
 
 A handle also exposes accessors for everything an annotation workflow needs:
-`at_n_bands()` and `at_bands()` for the channels, `at_pixel_size()` for physical
-scale, and `at_meta()` for backend-specific keys such as the source path and
-data type. Each simply reads a field of the handle — no I/O is involved.
+`at_n_bands()` and `at_bands()` for the channels, `at_pixel_size()` for
+physical scale, and `at_meta()` for backend-specific keys such as the source
+path and data type. Each accessor reads a field of the handle without
+performing I/O.
 
 ## Pyramid levels
 
@@ -97,13 +98,14 @@ data.frame(
 )
 ```
 
-Levels matter for two reasons. First, an overview lets you display and navigate
-the whole image at reduced resolution; windowed readers can do this without
-reading full-resolution pixels. Second, an ROI drawn on a
-coarse level records the `level` it was created at, so its coordinates can be
+Levels matter for two reasons. An overview permits inspection of the entire
+image at reduced resolution. Windowed readers can provide this overview
+without reading the full-resolution pixels. Second, an ROI drawn on a coarse
+level records the `level` it was created at, so its coordinates can be
 rescaled to level 0 (see `at_roi_rescale()` and `at_transform()`). Every
-geometry in hyperannotatR is anchored to a pyramid level; the coordinate convention
-is image pixels with the origin at the top-left and `y` increasing downward.
+geometry in hyperannotatR is anchored to a pyramid level; the coordinate
+convention is image pixels with the origin at the top-left and `y` increasing
+downward.
 
 ## Backends
 
@@ -133,7 +135,7 @@ detection by passing `backend =` explicitly.
 | `ometiff` | Metadata / native subset windows | RBioFormats + xml2; uint8/uint16/int16/int32/uint32/float32/float64 scalar fixtures plus uint16 CYX/anisotropic pyramids; Z/time reject, explicit multiple-series selection |
 | `tiff` | Eager / memory subset | Qualified raw TIFF sample types below; no window claim, ambiguous directories reject |
 | `raster` | Eager / memory subset | Display conversion to 0–255; original high-bit-depth intensities are not preserved |
-| `cuvis` | Eager / memory subset | CUVIS SDK through cuvis.r 0.1.0; exercised on local vendor data only, not in CI; no bounded-read claim |
+| `cuvis` | Eager / memory subset | Stored cube via cuvis.r and the CUVIS SDK. Use `at_read_slot()` for native windows. |
 | Third-party | Declared by registration / reader | Omitted capabilities remain unknown |
 
 Plain TIFF remains the explicit eager fallback. Its pyramid directories are not
@@ -255,8 +257,8 @@ snapshot may make its pixels unavailable if the source cannot be revalidated.
 
 Whatever the backend, pixels come out through one function, `at_tile()`, and
 always as a three-dimensional `[y, x, band]` numeric array — even for a single
-band. You choose the pyramid level, an optional pixel window, and an optional
-subset of bands.
+band. Specify the pyramid level and, if required, a pixel window and a subset
+of bands.
 
 ```{r tile}
 tile <- at_tile(mx, level = 0, xrange = c(1, 64), yrange = c(1, 64))
@@ -276,8 +278,8 @@ dim(overview)
 dim(at_tile(mx, level = 2, bands = 1))
 ```
 
-Spectral cubes are handled by the very same accessor; their band metadata simply
-carries wavelengths, which you can read back with the image accessors.
+The same accessor is used for spectral cubes. Wavelengths are recorded in the
+band metadata and can be retrieved with the image accessors.
 
 ```{r spectral}
 cu <- at_example_image("cube")
@@ -355,6 +357,30 @@ apply the operation to an already processed reflectance export. For
 a TIVITA scan retain the log and band evidence with the original
 source. For a Cubert recording, use `at_read_slot()` and inspect the
 slot status, frame flags and quality plane before conversion.
+
+### Read a sensor recording
+
+A Cubert preview may open without a spectral cube. `at_read_image()`
+requires a stored cube and reports `IMAGE_UNAVAILABLE` in this case.
+Identify the physical slot from the session index. Image measurement
+numbers omit gaps and can point to a different acquisition.
+
+```{r cubert-sensor}
+sensor_window <- function(session, slot) {
+  tile <- at_read_slot(session, slot, rows = 1:2, cols = 1:3,
+                       bands = 1:2, mode = "raw")
+  if (!identical(tile$status, "ok")) return(tile)
+  list(counts = tile$values, before = tile$before$measurement_flags,
+       after = tile$frame_flags, quality = tile$quality,
+       provenance = tile$provenance)
+}
+```
+
+Run `sensor_window(session, slot)` only when raw reconstruction is
+supported. Retain the source digest, SDK build, settings and original
+flags alongside the result. Reconstruction can change counts and flags.
+The resulting counts carry no reflectance calibration. A missing slot
+remains missing. Inspect quality in its original SDK order.
 
 ### Check the quality plane in the same grid
 
