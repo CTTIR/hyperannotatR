@@ -114,7 +114,7 @@ rc <- at_export_qupflowr(at_example_project(), dest, overwrite = TRUE)
 #> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
 #> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
 rc$handoff_digest
-#> [1] "b76c878d143da0bb9aa0d7365db281e3dcf840bf0945fc7eefc9cee7290d7173"
+#> [1] "8d7c5a2fb0470b1a6b3041221aa7523532ff377a563ea76244dfe828d572d4d9"
 rc$files[, c("path", "format")]
 #> # A tibble: 5 × 2
 #>   path                                   format        
