@@ -76,6 +76,12 @@ Other interop:
 
 ``` r
 m <- at_interop_manifest(at_example_project())
+#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
+#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
+#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
+#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
+#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
+#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
 m$annotations$annotation_revision
 #> [1] "sha256:285adace363a3aedc9868919ce0e80790d2ca5d76faf12ded54675326844f1db"
 m$images[[1]]$image_id

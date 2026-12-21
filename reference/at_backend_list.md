@@ -39,12 +39,14 @@ Other backends:
 
 ``` r
 at_backend_list()
+#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
+#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
 #> # A tibble: 6 × 6
 #>   name    description             extensions available metadata_only window_read
 #>   <chr>   <chr>                   <chr>      <lgl>     <lgl>         <lgl>      
 #> 1 cuvis   Cubert hyperspectral (… cu3, cu3s  FALSE     FALSE         FALSE      
 #> 2 envi    ENVI header + binary c… hdr, dat,… TRUE      TRUE          TRUE       
-#> 3 ometiff OME-TIFF and qptiff (R… ome.tif, … TRUE      FALSE         FALSE      
+#> 3 ometiff OME-TIFF and qptiff (R… ome.tif, … FALSE     FALSE         FALSE      
 #> 4 raster  PNG, JPEG, and single-… png, jpg,… TRUE      FALSE         FALSE      
 #> 5 tiff    Pyramidal / multi-dire… tif, tiff  TRUE      FALSE         FALSE      
 #> 6 tivita  Diaspective Vision Tiv… dat, hdr   TRUE      TRUE          TRUE       

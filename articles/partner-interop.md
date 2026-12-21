@@ -21,13 +21,34 @@ hyperannotatR.
 ``` r
 
 caps <- at_interop_capabilities()
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
 caps
 #> <at_capabilities> hyperannotatR 0.4.0 for qupflowR
 #>   I0 supported   file interchange (handoff directory)
 #>   I1 supported   public R API
 #>   I2 planned     loopback control service - implemented and tested locally; no qualified qupflowR client run recorded
 #>   I3 planned     embeddable shiny.appobj - at_app() is implemented and tested locally; no qualified qupflowR embedding recorded
-#>   digest ba490c62d751046c8645612dbb1a8bb1bc92771bcd905729fb7ce7aa7c41c5e3
+#>   digest eb84767f5b84a2deac0467cb3b160d0ee615e57416cc60d97a82b76d0797479b
 caps$profiles$I2[c("status", "implemented", "available", "reason")]
 #> $status
 #> [1] "planned"
@@ -67,6 +88,27 @@ proj <- at_example_project()
 dest <- file.path(tempdir(), "qupflowr-handoff")
 receipt <- at_export_qupflowr(proj, dest, formats = c("qupath_geojson", "mask_tiff", "manifest"),
                               overwrite = TRUE)
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
 receipt$files[, c("path", "size_bytes", "format")]
 #> # A tibble: 5 × 3
 #>   path                                   size_bytes format        
@@ -77,7 +119,7 @@ receipt$files[, c("path", "size_bytes", "format")]
 #> 4 masks/regions_labelled.tif                   2936 mask_tiff     
 #> 5 masks/regions_labelled.tif.legend.json       1811 legend_json
 receipt$handoff_digest
-#> [1] "9c7d2459b6a9f402749f28910b4b12869cb6e9f04b0f78f30038ed57fbe58c44"
+#> [1] "cdc3afd138c4a6ed012983df8fa82c10bc3ce4850267f8d1d686413825cdf2e0"
 ```
 
 - `annotations_qupath.geojson` uses the QuPath 0.4+ dialect with a
@@ -391,6 +433,27 @@ sess <- at_example_session(3)
 for (i in seq_len(3)) sess$projects[[i]] <- at_example_project()
 ds <- at_training_export(sess, file.path(tempdir(), "training-dataset"), tile_size = 128,
                          mask_type = "labelled", seed = 11, overwrite = TRUE)
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
 ds$manifest$split_policy$algorithm
 #> [1] "groups ranked by sha256('<seed>:<group_id>'), cut by cumulative fractions rounded half up"
 ds$manifest$counts[c("tiles", "tiles_by_split", "excluded")]
@@ -508,7 +571,7 @@ state$state_revision
 #> [1] "0"
 at_control_command(handle, list(operation = "context.goto", payload = list(queue_index = 2),
                                 expected_revision = state$state_revision))$entry_id
-#> [1] "entry_at_2fb235f8c9c5_000000005"
+#> [1] "entry_at_31b883689c3_000000005"
 vapply(at_control_events(handle)$events, `[[`, character(1), "type")
 #> [1] "service.started" "image.changed"
 at_control_stop(handle)

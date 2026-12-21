@@ -191,12 +191,19 @@ a tile, detect a file, and report whether its optional dependencies are
 installed — so new formats can be added without touching core code.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/at_backend_list.html">at_backend_list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):</span></span>
+<span><span class="co">#&gt; URL</span></span>
+<span><span class="co">#&gt; 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':</span></span>
+<span><span class="co">#&gt; Timeout of 100 seconds was reached</span></span>
+<span><span class="co">#&gt; Warning in file.remove(bf_jar): cannot remove file</span></span>
+<span><span class="co">#&gt; '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No</span></span>
+<span><span class="co">#&gt; such file or directory'</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
 <span><span class="co">#&gt;   name    description             extensions available metadata_only window_read</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> cuvis   Cubert hyperspectral (… cu3, cu3s  FALSE     FALSE         FALSE      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> envi    ENVI header + binary c… hdr, dat,… TRUE      TRUE          TRUE       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> ometiff OME-TIFF and qptiff (R… ome.tif, … TRUE      FALSE         FALSE      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> ometiff OME-TIFF and qptiff (R… ome.tif, … FALSE     FALSE         FALSE      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> raster  PNG, JPEG, and single-… png, jpg,… TRUE      FALSE         FALSE      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> tiff    Pyramidal / multi-dire… tif, tiff  TRUE      FALSE         FALSE      </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> tivita  Diaspective Vision Tiv… dat, hdr   TRUE      TRUE          TRUE</span></span></code></pre></div>
@@ -623,7 +630,7 @@ registry, is auto-detected from the file, and serves tiles through
 <span></span>
 <span><span class="va">cimg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/at_read_image.html">at_read_image</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="va">cimg</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file2ece65176139.const</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;annot_image&gt;</span> <span style="color: #00BB00;">file30d82925f272.const</span></span></span>
 <span><span class="co">#&gt; backend: <span style="color: #0000BB;">"const"</span>  |  dtype: <span style="color: #0000BB;">"double"</span></span></span>
 <span><span class="co">#&gt; size: 64 x 48 px  |  levels: 1  |  bands: 2</span></span>
 <span><span class="co">#&gt; pixel size: 1 x 1 px</span></span>

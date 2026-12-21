@@ -111,12 +111,19 @@ installed — so new formats can be added without touching core code.
 ``` r
 
 at_backend_list()
+#> Warning in utils::download.file(bf_url, bf_jar, mode = "wb", quiet = FALSE):
+#> URL
+#> 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar':
+#> Timeout of 100 seconds was reached
+#> Warning in file.remove(bf_jar): cannot remove file
+#> '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No
+#> such file or directory'
 #> # A tibble: 6 × 6
 #>   name    description             extensions available metadata_only window_read
 #>   <chr>   <chr>                   <chr>      <lgl>     <lgl>         <lgl>      
 #> 1 cuvis   Cubert hyperspectral (… cu3, cu3s  FALSE     FALSE         FALSE      
 #> 2 envi    ENVI header + binary c… hdr, dat,… TRUE      TRUE          TRUE       
-#> 3 ometiff OME-TIFF and qptiff (R… ome.tif, … TRUE      FALSE         FALSE      
+#> 3 ometiff OME-TIFF and qptiff (R… ome.tif, … FALSE     FALSE         FALSE      
 #> 4 raster  PNG, JPEG, and single-… png, jpg,… TRUE      FALSE         FALSE      
 #> 5 tiff    Pyramidal / multi-dire… tif, tiff  TRUE      FALSE         FALSE      
 #> 6 tivita  Diaspective Vision Tiv… dat, hdr   TRUE      TRUE          TRUE
@@ -533,7 +540,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file2ece65176139.const
+#> <annot_image> file30d82925f272.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

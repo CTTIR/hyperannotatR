@@ -45,5 +45,5 @@ sess <- at_session(rep(at_example_path("cube"), 3))
 at_next(sess)
 #> <annot_session>
 #> images: 3  |  complete: 0  |  cursor: 2
-#> out_dir: /tmp/RtmpVcCaRk/hyperannotatR-session-22b811d439b9  |  autosave: TRUE
+#> out_dir: /tmp/RtmpAuReyw/hyperannotatR-session-23574fb3a313  |  autosave: TRUE
 ```
