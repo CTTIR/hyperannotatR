@@ -89,12 +89,6 @@ Other interop:
 ``` r
 dest <- file.path(tempdir(), "handoff-import-example")
 at_export_qupflowr(at_example_project(), dest, overwrite = TRUE)
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
 rep <- at_import_qupflowr(dest)
 rep$checks
 #> # A tibble: 4 × 3

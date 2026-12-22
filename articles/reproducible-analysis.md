@@ -3,6 +3,9 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+The Zenodo DOI `10.5281/zenodo.21889921` is reserved for `hyperannotatR`
+and will resolve after publication.
+
 **CTTIR · Hyperspectral imaging** ·
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)

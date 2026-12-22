@@ -3,6 +3,9 @@
 ![hyperannotatR logo](figures/logo.svg)![hyperannotatR
 logo](figures/logo-dark.svg)
 
+The Zenodo DOI `10.5281/zenodo.21889921` is reserved for `hyperannotatR`
+and will resolve after publication.
+
 **CTTIR · Hyperspectral imaging** ·
 [hyperannotatR](https://github.com/CTTIR/hyperannotatR) ·
 [Suite](https://github.com/CTTIR/hyperloom)
@@ -540,7 +543,7 @@ saveRDS(list(width = 64L, height = 48L, bands = 2L, value = 0.5), path)
 
 cimg <- at_read_image(path)
 cimg
-#> <annot_image> file304f4427e498.const
+#> <annot_image> file2e3e74861b90.const
 #> backend: "const"  |  dtype: "double"
 #> size: 64 x 48 px  |  levels: 1  |  bands: 2
 #> pixel size: 1 x 1 px

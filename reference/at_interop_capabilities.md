@@ -56,14 +56,8 @@ Other interop:
 
 ``` r
 caps <- at_interop_capabilities()
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
-#> Warning: URL 'https://downloads.openmicroscopy.org/bio-formats/7.3.0/artifacts/bioformats_package.jar': Timeout of 100 seconds was reached
-#> Warning: cannot remove file '/home/runner/.cache/R/RBioFormats/bioformats_package_7.3.0.jar', reason 'No such file or directory'
 caps$profiles$I0$status
 #> [1] "supported"
 caps$digest
-#> [1] "eb84767f5b84a2deac0467cb3b160d0ee615e57416cc60d97a82b76d0797479b"
+#> [1] "e0f358bb938284b23188babad7e85cb94a5d5dd14bce1a81a5c644debbb40bd5"
 ```
