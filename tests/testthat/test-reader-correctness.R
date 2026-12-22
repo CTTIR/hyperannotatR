@@ -102,7 +102,7 @@ test_that('A26 A27 automatic detection refuses lossy generic fallback', {
   }
 })
 test_that('A27 OME axes calibration channels and actual anisotropic levels agree', {
-  skip_if_not_installed('RBioFormats');skip_if_not_installed('xml2')
+  skip_if_not(ometiff_expected_available(), "RBioFormats or xml2 could not be loaded")
   img <- at_read_image(reader_fixture('reference.ome.tif','images'))
   expect_identical(img$dims,c(5L,4L));expect_equal(as.vector(at_tile(img)),as.vector(reader_cube()))
   expect_equal(img$pixel_size,c(.5,2));expect_equal(img$pixel_unit,'µm')

@@ -191,7 +191,7 @@
 # (.ome_window()). Z and time axes and multiple series need an explicit
 # selection, so they are refused instead of being flattened.
 .ometiff_read <- function(path, series = NULL, ..., call = rlang::caller_env()) {
-  if (!requireNamespace("RBioFormats", quietly = TRUE) || !requireNamespace("xml2", quietly = TRUE)) {
+  if (!.ometiff_available()) {
     .at_abort("The {.val ometiff} backend requires packages {.pkg RBioFormats} and {.pkg xml2} to preserve axes and calibration.",
               class = "capability", code = "CAPABILITY_UNAVAILABLE", call = call)
   }
@@ -296,6 +296,20 @@
   grepl("\\.(ome\\.tif|ome\\.tiff|qptiff)$", path, ignore.case = TRUE)
 }
 
+# Loading RBioFormats can download a Java archive. If that fails, don't
+# repeat the download on every backend listing or capability report. A
+# different installation or a successful explicit load restores availability.
+.ometiff_runtime <- new.env(parent = emptyenv())
+
 .ometiff_available <- function() {
-  requireNamespace("RBioFormats", quietly = TRUE) && requireNamespace("xml2", quietly = TRUE)
+  if (!requireNamespace("xml2", quietly = TRUE)) return(FALSE)
+  if (isNamespaceLoaded("RBioFormats")) {
+    .ometiff_runtime$failed_path <- NULL
+    return(TRUE)
+  }
+  path <- find.package("RBioFormats", quiet = TRUE)
+  if (!length(path) || identical(path, .ometiff_runtime$failed_path)) return(FALSE)
+  ok <- requireNamespace("RBioFormats", quietly = TRUE)
+  .ometiff_runtime$failed_path <- if (!ok) path
+  ok
 }

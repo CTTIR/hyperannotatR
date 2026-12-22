@@ -26,6 +26,19 @@ cuvis_expected_available <- function() {
                     error = function(e) FALSE))
 }
 
+# Independently check the runtime once. Each failed namespace load can
+# otherwise start another Bio-Formats Java archive download.
+ometiff_expected_available <- local({
+  available <- NULL
+  function() {
+    if (is.null(available)) {
+      available <<- requireNamespace("xml2", quietly = TRUE) &&
+        requireNamespace("RBioFormats", quietly = TRUE)
+    }
+    available
+  }
+})
+
 # ---- Image fixtures --------------------------------------------------------
 
 # 10x10 single-band image for exact pixel arithmetic (the mask reference case).

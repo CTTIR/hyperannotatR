@@ -72,6 +72,7 @@
 # Per-backend HSI capability rows.
 .hsi_backend_caps <- function() {
   cuvis <- .cuvis_status()
+  ometiff <- .ometiff_available()
   list(
     envi = .cap("supported", TRUE, TRUE, window_read = TRUE,
                 tested_versions = list(fixtures = .contract$fixture_version),
@@ -95,12 +96,12 @@
     tiff = .cap(if (requireNamespace("tiff", quietly = TRUE)) "supported" else "unavailable", TRUE,
                 requireNamespace("tiff", quietly = TRUE), window_read = FALSE,
                 reason = "spectral only with explicit per-band wavelengths; otherwise multichannel"),
-    ometiff = .cap(if (requireNamespace("RBioFormats", quietly = TRUE)) "planned" else "unavailable",
-                   TRUE, requireNamespace("RBioFormats", quietly = TRUE), window_read = FALSE,
-                   reason = if (requireNamespace("RBioFormats", quietly = TRUE)) {
+    ometiff = .cap(if (ometiff) "planned" else "unavailable",
+                   TRUE, ometiff, window_read = FALSE,
+                   reason = if (ometiff) {
                      "no qualified OME-TIFF fixture run recorded"
                    } else {
-                     "package RBioFormats is not installed"
+                     "RBioFormats or xml2 is missing or could not be loaded"
                    })
   )
 }

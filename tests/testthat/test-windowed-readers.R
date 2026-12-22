@@ -81,7 +81,7 @@ test_that('SpecCube window orientation and legacy eager handle both work', {
   expect_equal(at_tile(img,xrange=c(2,4),yrange=c(2,3),bands=c(3,1,3)),window_cube()[c(3,2),2:4,c(3,1,3),drop=FALSE])
 })
 test_that('OME metadata open and optional native subwindows preserve levels and duplicates', {
-  skip_if_not_installed('RBioFormats');skip_if_not_installed('xml2')
+  skip_if_not(ometiff_expected_available(), "RBioFormats or xml2 could not be loaded")
   .read_telemetry_reset()
   img<-at_read_image(window_fixture('reference-pyramid.ome.tif','images'))
   expect_null(img$handle$levels);expect_true(img$meta$capabilities$window_read)
@@ -141,7 +141,7 @@ test_that('bounded ENVI preserves raw nonfinite samples and unknown wavelength u
   expect_null(img$wavelength_unit)
 })
 test_that('native OME subsets preserve independent scalar types and nonfinite values', {
-  skip_if_not_installed('RBioFormats');skip_if_not_installed('xml2')
+  skip_if_not(ometiff_expected_available(), "RBioFormats or xml2 could not be loaded")
   cases<-list(uint8=c(0,1,127,255,255,100,2,0),uint16=c(0,1,32767,65535,65535,100,2,0),
     int16=c(-32768,-1,0,32767,1,2,3,4),int32=c(-2147483648,-1,0,2147483647,1,2,3,4),
     uint32=c(0,1,2147483648,4294967295,1,2,3,4),
@@ -156,7 +156,7 @@ test_that('native OME subsets preserve independent scalar types and nonfinite va
   }
 })
 test_that('OME cached windows reject replaced files and reopen after explicit relink', {
-  skip_if_not_installed('RBioFormats');skip_if_not_installed('xml2')
+  skip_if_not(ometiff_expected_available(), "RBioFormats or xml2 could not be loaded")
   p<-file.path(withr::local_tempdir(),'copy.ome.tif')
   file.copy(window_fixture('reference.ome.tif','images'),p)
   img<-at_read_image(p);before<-at_tile(img,xrange=c(1,2),yrange=c(1,2))

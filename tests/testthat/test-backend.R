@@ -13,7 +13,7 @@ test_that("core backends are available; optional backends reflect installation",
   expect_identical(avail[["tiff"]], requireNamespace("tiff", quietly = TRUE))
   expect_true(avail[["envi"]])
   expect_identical(avail[["cuvis"]], cuvis_expected_available())
-  expect_identical(avail[["ometiff"]], requireNamespace("RBioFormats", quietly = TRUE))
+  expect_identical(avail[["ometiff"]], ometiff_expected_available())
 })
 
 test_that("at_backend_get errors on unknown backends", {

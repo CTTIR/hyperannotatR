@@ -1,6 +1,5 @@
 test_that("OME core metadata supports accessors that inspect their call name", {
-  skip_if_not_installed("RBioFormats")
-  skip_if_not_installed("xml2")
+  skip_if_not(ometiff_expected_available(), "RBioFormats or xml2 could not be loaded")
   actual <- RBioFormats::coreMetadata
   local_mocked_bindings(coreMetadata = function(x, ...) {
     # RBioFormats 1.2.0 uses this name as a metadata-list key. A qualified

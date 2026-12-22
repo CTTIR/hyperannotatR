@@ -188,7 +188,7 @@ at_backend_detect <- function(path, call = rlang::caller_env()) {
       }
       if (n %in% c("tiff", "ometiff")) {
         .at_abort(
-          c("Raw {n} capability requires its optional reader package(s), which are not installed.",
+          c("Raw {n} capability requires its optional reader package(s), which are not installed or could not be loaded.",
             "i" = "See {.fn at_backend_list}; an explicit {.code backend = \"raster\"} selects display conversion."),
           class = "capability", code = "CAPABILITY_UNAVAILABLE", call = call
         )
@@ -268,7 +268,7 @@ at_read_image <- function(path, backend = NULL, ..., call = rlang::caller_env())
     cli::cli_abort(
       c(
         "Backend {.val {backend}} is not available.",
-        "x" = "Its required optional package(s) are not installed."
+        "x" = "Its required optional package(s) are not installed or could not be loaded."
       ),
       call = call
     )

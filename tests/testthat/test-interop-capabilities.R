@@ -47,6 +47,19 @@ test_that("HSI backend capabilities reflect installation and window reading", {
   expect_true("normalized_difference" %in% unlist(hsi$band_operations))
 })
 
+test_that("a capability report probes the OME runtime only once", {
+  calls <- 0L
+  local_mocked_bindings(.ometiff_available = function() {
+    calls <<- calls + 1L
+    FALSE
+  })
+  ome <- at_interop_capabilities(target = "hsi")$hsi$backends$ometiff
+  expect_identical(calls, 1L)
+  expect_false(ome$available)
+  expect_identical(ome$status, "unavailable")
+  expect_match(ome$reason, "RBioFormats")
+})
+
 test_that("control capabilities list the typed operations and no code-execution endpoint", {
   cc <- at_control_capabilities()
   expect_identical(cc$protocol, "annotatr-control-v1")

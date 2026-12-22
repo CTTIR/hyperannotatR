@@ -10,7 +10,7 @@ test_that("reading a .cu3 without cuvis.r errors informatively", {
 })
 
 test_that("reading a .qptiff without RBioFormats errors informatively", {
-  skip_if(requireNamespace("RBioFormats", quietly = TRUE))
+  skip_if(ometiff_expected_available())
   f <- withr::local_tempfile(fileext = ".qptiff")
   writeLines("x", f)
   expect_error(at_read_image(f), "not installed|RBioFormats|not available")
@@ -42,7 +42,7 @@ test_that("cuvis and ometiff report availability matching installation", {
   )
   expect_identical(
     at_backend_get("ometiff")$available_fn(),
-    requireNamespace("RBioFormats", quietly = TRUE)
+    ometiff_expected_available()
   )
 })
 
