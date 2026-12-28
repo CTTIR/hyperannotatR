@@ -596,9 +596,16 @@ ggplot2 plots.
 
 ## Import and export
 
-Interchange with GeoJSON, QuPath, CSV, and RDS; inspect and relink saved
-sources.
+Exchange SQLite, GeoJSON, QuPath, CSV and RDS files. Inspect and relink
+saved sources.
 
+- [`at_export_mobile()`](https://cttir.github.io/hyperannotatR/reference/at_export_mobile.md)
+  : Export annotations to a mobile SQLite database
+- [`at_read_mobile()`](https://cttir.github.io/hyperannotatR/reference/at_read_mobile.md)
+  : Read a mobile annotation snapshot
+- [`at_commit_mobile()`](https://cttir.github.io/hyperannotatR/reference/at_stage_mobile.md)
+  [`at_stage_mobile()`](https://cttir.github.io/hyperannotatR/reference/at_stage_mobile.md)
+  : Compare and accept changes from a mobile snapshot
 - [`at_write_geojson()`](https://cttir.github.io/hyperannotatR/reference/at_write_geojson.md)
   : Write a project's ROIs to GeoJSON
 - [`at_read_geojson()`](https://cttir.github.io/hyperannotatR/reference/at_read_geojson.md)

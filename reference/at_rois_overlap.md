@@ -61,5 +61,5 @@ at_rois_overlap(lyr)
 #> # A tibble: 1 × 4
 #>   id_a          id_b          overlap_px jaccard
 #>   <chr>         <chr>              <dbl>   <dbl>
-#> 1 roi_000000124 roi_000000125         25   0.143
+#> 1 roi_000000125 roi_000000126         25   0.143
 ```

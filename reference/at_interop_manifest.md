@@ -77,7 +77,7 @@ Other interop:
 ``` r
 m <- at_interop_manifest(at_example_project())
 m$annotations$annotation_revision
-#> [1] "sha256:285adace363a3aedc9868919ce0e80790d2ca5d76faf12ded54675326844f1db"
+#> [1] "sha256:e0c327f5f2fcb45faa483ba8074ff5ff13843842ce81cf7387f43d0e4122dd4d"
 m$images[[1]]$image_id
 #> [1] "sha256:3fa00078c93c3a7d"
 ```

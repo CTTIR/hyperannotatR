@@ -70,7 +70,7 @@ at_check_geometry(proj)
 #> # A tibble: 1 × 4
 #>   roi_id        issue         severity fixable
 #>   <chr>         <chr>         <chr>    <lgl>  
-#> 1 roi_000000028 out_of_bounds warning  TRUE   
+#> 1 roi_000000029 out_of_bounds warning  TRUE   
 fixed <- at_fix_geometry(proj)
 #> ✔ Repaired 1 ROI.
 at_check_geometry(fixed)

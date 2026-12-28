@@ -132,5 +132,5 @@ at_rois(proj, label = "stroma")[, c("roi_id", "label", "area_px")]
 #> # A tibble: 1 × 3
 #>   roi_id        label  area_px
 #>   <chr>         <chr>    <dbl>
-#> 1 roi_000000123 stroma    706.
+#> 1 roi_000000124 stroma    706.
 ```

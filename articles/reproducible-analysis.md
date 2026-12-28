@@ -382,7 +382,7 @@ first$settings$versions
 #> [1] "1.2.1"
 #> 
 #> $packages$jsonlite
-#> [1] "2.0.0"
+#> [1] "2.1.0"
 #> 
 #> $packages$rlang
 #> [1] "1.3.0"
