@@ -168,8 +168,12 @@ reference:
       - at_plot_spectrum
       - at_plot_summary
   - title: Import and export
-    desc: Interchange with GeoJSON, QuPath, CSV, and RDS; inspect and relink saved sources.
+    desc: Exchange SQLite, GeoJSON, QuPath, CSV and RDS files. Inspect and relink saved sources.
     contents:
+      - at_export_mobile
+      - at_read_mobile
+      - at_stage_mobile
+      - at_commit_mobile
       - at_write_geojson
       - at_read_geojson
       - at_roi_from_geojson

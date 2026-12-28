@@ -15,7 +15,8 @@
 # ROI attributes can hold partner JSON, so they are read with exact lookups
 # (`$` would partially match, e.g. "shape_note" for "shape").
 .geometry_fidelity <- function(r) {
-  if (identical(.jget(r$attributes, "qupath", "geometry_fidelity"), "approximated") ||
+  if (identical(r$attributes[["mobile_fidelity"]], "approximated") ||
+      identical(.jget(r$attributes, "qupath", "geometry_fidelity"), "approximated") ||
       isTRUE(r$attributes[["shape"]] %in% c("circle", "ellipse"))) {
     return("approximated")
   }

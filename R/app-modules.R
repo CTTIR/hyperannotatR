@@ -406,7 +406,7 @@ mod_canvas_ui <- function(id) {
   roi
 }
 
-# Copy every ROI of `from` into `to` as fresh, editable ROIs (new ids,
+# Copy eligible ROIs of `from` into `to` as fresh, editable ROIs (new ids,
 # source = "copied"). This powers the Shift+V copy-forward throughput feature.
 # A locked target layer is left unchanged.
 .copy_forward <- function(from, to) {
@@ -419,7 +419,12 @@ mod_canvas_ui <- function(id) {
     }
     if (isTRUE(to$layers[[nm]]$style$locked)) next
     for (r in from$layers[[nm]]$rois) {
+      # Copying drops source-specific attributes. Never bypass a review.
+      if (!is.null(r$attributes[["observation"]]) ||
+          .roi_is_proposal(r$source, r$attributes) ||
+          !identical(r$attributes[["review_status"]] %||% "reviewed", "reviewed")) next
       cp <- at_roi_from_sf(r$geometry, label = r$label, level = r$level, source = "copied")
+      if (!is.null(r$attributes[["review_status"]])) cp$attributes$review_status <- "unreviewed"
       cp$attributes$point_radius <- r$attributes$point_radius
       to <- at_add_roi(to, nm, cp)
     }
@@ -477,8 +482,9 @@ mod_canvas_server <- function(id, rv) {
       n_prop <- .count_proposals(rv$project)
       paste(rv$session$manifest$name[rv$cursor], "\u2014",
         if (isTRUE(rv$display_ready)) "Image ready" else rv$display_error %||% "Waiting for display",
-        if (n_prop > 0L) sprintf(paste("\u2014 %d proposed region%s (dashed): correct or erase what is wrong,",
-                                       "add what is missing, then Complete confirms them."),
+        if (n_prop > 0L) sprintf(paste("\u2014 %d proposed region%s (dashed).",
+                                       "Select a proposal and review it under Summary > ROIs.",
+                                       "Complete leaves reviews unchanged."),
                                  n_prop, if (n_prop == 1L) "" else "s") else "")
     })
     shiny::observeEvent(input$canvas_ready, {
@@ -730,6 +736,7 @@ mod_roitable_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
     shiny::h5("ROIs"),
+    shiny::uiOutput(ns("proposal_review")),
     shiny::tableOutput(ns("table")),
     shiny::textInput(ns("del_id"), "ROI ID to delete or select", placeholder = "roi_id"),
     .at_action(ns("select"), "Select ROI", fields = list(del_id = ns("del_id"))),
@@ -740,6 +747,7 @@ mod_roitable_ui <- function(id) {
 mod_roitable_server <- function(id, rv) {
   shiny::moduleServer(id, function(input, output, session) {
     .state_init(rv)
+    .proposal_review_server(input, output, session, rv)
     output$table <- shiny::renderTable({
       shiny::req(rv$project)
       rt <- at_rois(rv$project)
@@ -787,6 +795,14 @@ mod_export_ui <- function(id) {
     shiny::helpText("Downloads a .zip; a copy is also written to the session's export folder."),
     shiny::textOutput(ns("outcome")),
     shiny::tableOutput(ns("receipt")),
+    shiny::hr(),
+    shiny::h5("Mobile app"),
+    shiny::helpText("Download one unencrypted database for the selected scope.",
+                    "Check labels, IDs and any previews before sharing.",
+                    "Source paths, filenames, authors and raw cubes are omitted."),
+    shiny::checkboxInput(ns("mobile_previews"), "Include PNG previews",
+                         value = FALSE),
+    shiny::uiOutput(ns("mobile_action")),
     shiny::hr(),
     shiny::h5("qupflowR handoff"),
     shiny::helpText("Writes a neutral, SHA-256-inventoried handoff directory (QuPath GeoJSON,",
@@ -890,6 +906,39 @@ mod_export_server <- function(id, rv) {
                                    input$scope %||% "current")))
         }
         .zip_into(file, paths, dir)
+      }
+    )
+
+    output$mobile_action <- shiny::renderUI({
+      if (!requireNamespace("DBI", quietly = TRUE) ||
+          !requireNamespace("RSQLite", quietly = TRUE)) {
+        return(shiny::helpText("Install DBI and RSQLite for mobile export."))
+      }
+      if (isTRUE(input$mobile_previews) &&
+          !requireNamespace("magick", quietly = TRUE)) {
+        return(shiny::helpText("Install magick or turn off PNG previews."))
+      }
+      if (!length(.scope_indices(.app_mobile_session(rv), input$scope %||% "current"))) {
+        return(shiny::helpText("No images match this scope. Choose another scope."))
+      }
+      shiny::tagList(
+        shiny::downloadButton(session$ns("mobile"), "Download SQLite (.sqlite)"),
+        shiny::helpText(if (.app_mobile_linked(rv)) paste(
+          "This records a private baseline in mobile-receipts under the session output folder.",
+          "Keep it with the original session. Return the edited copy under Data.")
+          else "This session offers one-way downloads only."))
+    })
+    output$mobile <- shiny::downloadHandler(
+      filename = "hyperannotatR_mobile.sqlite",
+      contentType = "application/vnd.sqlite3",
+      content = function(file) {
+        .app_try({
+          s <- .app_mobile_session(rv)
+          receipts <- if (.app_mobile_linked(rv)) file.path(s$out_dir, "mobile-receipts")
+          at_export_mobile(s, file, scope = input$scope %||% "current",
+                           include_previews = isTRUE(input$mobile_previews),
+                           receipt_dir = receipts)
+        }, "Mobile export")
       }
     )
 
@@ -1151,6 +1200,7 @@ mod_data_ui <- function(id) {
       .at_action(ns("stage"), "Stage import", fields = list(handoff = ns("handoff")))
     ),
     shiny::div(class = "at-progress", role = "status", shiny::textOutput(ns("stage_msg"), inline = TRUE)),
+    mod_mobile_return_ui(ns("mobile")),
     shiny::h5("Current queue"),
     shiny::tableOutput(ns("table"))
   )
@@ -1165,6 +1215,7 @@ mod_data_ui <- function(id) {
 mod_data_server <- function(id, rv) {
   shiny::moduleServer(id, function(input, output, session) {
     .state_init(rv)
+    mod_mobile_return_server("mobile", rv)
     msg <- shiny::reactiveVal("")
     stage_msg <- shiny::reactiveVal("")
 

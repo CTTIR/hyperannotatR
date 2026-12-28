@@ -55,11 +55,10 @@ simple-feature geometry in image pixel coordinates, with an explicit pyramid
 level attached, which makes it straightforward to hand work off to a viewer
 such as QuPath, to a GIS-flavoured GeoJSON consumer, or to a Python
 segmentation pipeline, and to take the results back again. The same geometry
-model is used internally and for data exchange. For each format, an export
-followed by reimport demonstrates the preservation of labels, identities and
-coordinates.
+model is used internally and for data exchange. The examples below check
+labels, identities and coordinates after exchange. For a mobile app,
+you can also make a SQLite snapshot for offline viewing.
 
-In all four formats, the coordinate convention is never changed silently.
 Coordinates are written in image pixels unless you deliberately ask otherwise,
 so a polygon you exported lands back on exactly the same pixels when you read
 it in.
@@ -328,10 +327,50 @@ at_rois(at_project(proj$image, lyr_csv))[, c("label", "geom_type", "area_px")]
 Because WKT is understood by PostGIS, `sf`, Shapely, and most spatial
 databases, the CSV is often the shortest path into a wider geospatial stack.
 
+## SQLite for a mobile app
+
+Use `at_export_mobile()` to bundle a project or a session into one
+unencrypted file. The Shiny **Export** tab offers the same option under
+**Mobile app**. Choose **Include PNG previews** for an offline background
+image. Check the layer names, labels, IDs and any image content before
+sharing the file. The snapshot omits image filenames, authors, free text
+and raw spectral cubes.
+
+The example below reads the visible annotations for one image in draw
+order. An app can run the same query with its SQLite driver. Bind the
+selected queue entry ID to `?`. Repeated images can have different ratings,
+so keep `entry_id` in every join. Check the contract before reading rows.
+
+```{r mobile, eval=has_deps && requireNamespace("DBI", quietly=TRUE) && requireNamespace("RSQLite", quietly=TRUE)}
+path <- tempfile(fileext = ".sqlite")
+at_export_mobile(proj, path, include_previews = TRUE)
+db <- DBI::dbConnect(RSQLite::SQLite(), path, flags = RSQLite::SQLITE_RO)
+contract <- DBI::dbGetQuery(db, "SELECT value FROM metadata WHERE key = 'contract'")
+check_roi(identical(contract$value, "annotatr-mobile-v1"))
+images <- DBI::dbGetQuery(db, "SELECT * FROM images ORDER BY queue_position")
+sql <- "SELECT r.roi_id, r.label, l.colour, r.source, r.review_status, r.geometry_json
+        FROM rois r JOIN layers s USING (entry_id, layer)
+        JOIN labels l USING (entry_id, layer, label)
+        WHERE r.entry_id = ? AND s.visible = 1
+        ORDER BY s.z, s.layer_order, r.roi_order"
+rows <- DBI::dbGetQuery(db, sql, params = list(images$entry_id[1]))
+DBI::dbDisconnect(db)
+unlink(path)
+check_roi(setequal(rows$roi_id, at_rois(proj)$roi_id))
+rows[, c("label", "colour", "review_status")]
+```
+
+Read `previews.png` as a binary PNG for the same `entry_id`. Parse each
+non-NULL `geometry_json` as a GeoJSON geometry in full-resolution image
+pixels, with the origin at the top left. For a preview, multiply each x
+by `previews.width / images.width` and each y by
+`previews.height / images.height`. The app can distinguish unconfirmed
+proposals from reviewed ROIs using `source` and `review_status`.
+
 ## Export destinations and receipts
 
 Batch and split-mask exports (`at_export_all()`, `at_write_masks()` and the
-app's export) turn project, layer, ROI and class names into safe, portable
+app's ZIP export) turn project, layer, ROI and class names into safe, portable
 filename components and append deterministic suffixes to collisions, including
 names that differ only in case. Display labels stay in receipts and in the
 annotation and legend metadata. Exports preflight the complete bundle,

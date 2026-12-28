@@ -221,7 +221,16 @@
   force(hub)
   if (!is.null(hub)) hub$session <- .state_identify(hub$session)
   store <- if (is.null(hub)) .app_store(sess) else NULL
+  if (!is.null(store)) store$mobile_tabs <- shiny::reactiveVal(0L)
   function(input, output, session) {
+    # A mobile return replaces the shared checkpoint. Every other browser
+    # must close first, including tabs with their own history and cursor.
+    if (!is.null(store)) {
+      store$mobile_tabs(shiny::isolate(store$mobile_tabs()) + 1L)
+      session$onSessionEnded(function() {
+        store$mobile_tabs(shiny::isolate(store$mobile_tabs()) - 1L)
+      })
+    }
     s0 <- if (!is.null(hub)) hub$session else store$session
     rv <- .app_state(s0, read_only = read_only || isTRUE(hub$read_only), view = view,
                      store = store, generation = if (is.null(store)) 0 else store$generation,

@@ -1,5 +1,20 @@
 # hyperannotatR (development version)
 
+* Return an edited SQLite copy to its original R session using
+  `at_read_mobile()`, `at_stage_mobile()` and `at_commit_mobile()`. Pass a
+  private `receipt_dir` to `at_export_mobile()` or download from a writable
+  app session. Compare individual changes under Data, confirm conflicts
+  and deletions separately and retain previous annotations in the receipt.
+
+* Completing an image now leaves every proposal's review state intact.
+  Select a proposal under ROIs to confirm or reject it explicitly.
+  Editing a reviewed shape or class invalidates its previous decision.
+
+* `at_export_mobile()` and the app's Export tab write a single SQLite
+  database for offline use. It contains layer styles, label colours,
+  level-0 ROI geometry and review status. PNG previews are optional.
+  The file is unencrypted and omits source filenames, paths and authors.
+
 * `at_read_slot(mode = "raw")` explicitly reconstructs Cubert sensor
   counts. Image reads report a missing stored cube without selecting
   a preview or reprocessing the measurement.

@@ -140,14 +140,23 @@
 }
 
 # Protection is an app mutation rule, shared by every ingress and history path.
-.state_protected <- function(before, after) {
+.state_protected <- function(before, after, history = FALSE) {
   for (nm in names(before$layers)) {
     old <- before$layers[[nm]]; new <- after$layers[[nm]]
-    if (isTRUE(old$style$locked) && !identical(old, new)) return(TRUE)
-    for (roi in old$rois) if (isTRUE(roi$attributes$locked)) {
-      matches <- Filter(function(r) identical(r$id, roi$id), new$rois)
-      if (length(matches) != 1L || !identical(matches[[1]], roi)) return(TRUE)
-    }
+    if (identical(old, new)) next
+    if (isTRUE(old$style$locked)) return(TRUE)
+    # Rejecting an ROI can be undone. Ordinary edits and deletion must
+    # preserve the decision. Registered observations require their own API.
+    protected <- Filter(function(roi) {
+      isTRUE(roi$attributes[["locked"]]) ||
+        !is.null(roi$attributes[["observation"]]) ||
+        (!history && identical(roi$attributes[["review_status"]], "rejected"))
+    }, old$rois)
+    if (!length(protected)) next
+    ids <- vapply(new$rois, `[[`, "", "id")
+    at <- match(vapply(protected, `[[`, "", "id"), ids)
+    if (anyNA(at) || anyDuplicated(ids) ||
+        !identical(unname(protected), unname(new$rois[at]))) return(TRUE)
   }
   FALSE
 }
@@ -217,6 +226,9 @@
     return(invisible(FALSE))
   }
   if (identical(project$layers, rv$project$layers)) return(invisible(FALSE))
+  if (identical(action, "edit")) {
+    project <- .invalidate_edited_reviews(rv$project, project)
+  }
   .state_history(rv, c(rv$undo, list(list(layers = rv$project$layers))), list())
   .state_changed(rv, project, action)
 }
@@ -227,7 +239,8 @@
   if (!length(stack)) return(invisible(FALSE))
   snapshot <- stack[[length(stack)]]
   candidate <- rv$project; candidate$layers <- snapshot$layers
-  if (identical(rv$display_ready, FALSE) || .state_protected(rv$project, candidate)) return(invisible(FALSE))
+  if (identical(rv$display_ready, FALSE) ||
+      .state_protected(rv$project, candidate, history = TRUE)) return(invisible(FALSE))
   current <- list(layers = rv$project$layers)
   if (redo) .state_history(rv, c(rv$undo, list(current)), utils::head(stack, -1L))
   else .state_history(rv, utils::head(stack, -1L), c(rv$redo, list(current)))
@@ -333,10 +346,8 @@
     .app_notify(rv$save_error, type = "error", duration = NULL)
     return(invisible(FALSE))
   }
-  # Completing an image confirms the model proposals left on it.
-  if (complete && !is.null(rv$project) && .count_proposals(rv$project) > 0L) {
-    rv$project <- .confirm_proposals(rv$project, .app_rater())
-  }
+  # Completing an entry changes its queue status only. The checkpoint must
+  # preserve every individual review, even when persistence fails.
   .state_snapshot(rv)
   # The store also holds entries edited in other tabs of this app.
   candidate <- .app_store_candidate(rv)

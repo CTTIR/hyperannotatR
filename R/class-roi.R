@@ -127,6 +127,7 @@ new_annot_roi <- function(geometry,
 # QuPath measurements and nuclei) no longer hold once the geometry changes.
 .reshaped_attributes <- function(attrs) {
   attrs$shape <- NULL
+  attrs$mobile_fidelity <- NULL
   if (is.list(attrs$qupath)) {
     attrs$qupath[c("nucleus_geometry", "measurements", "roi_native",
                    "geometry_fidelity")] <- NULL

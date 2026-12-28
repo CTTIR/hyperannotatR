@@ -3,7 +3,7 @@
   out <- list()
   for (layer in project$layers) {
     for (r in layer$rois) {
-      obs <- r$attributes$observation
+      obs <- r$attributes[["observation"]]
       if (is.null(obs)) next
       if (!is.null(out[[obs$id]])) .at_abort("Duplicate observation id.")
       out[[obs$id]] <- list(layer = layer$name, roi = r, record = obs)

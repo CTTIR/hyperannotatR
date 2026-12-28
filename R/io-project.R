@@ -108,6 +108,9 @@ at_save_session <- function(session, path = NULL, overwrite = FALSE,
     cli::cli_abort(c("{.path {path}} already exists.",
                     "i" = "Pass {.code overwrite = TRUE} to replace it."), call = call)
   }
+  .check_string(path, call = call)
+  lock <- .checkpoint_lock(path)
+  on.exit(unlink(lock, recursive = TRUE))
   .atomic_save_rds(session, path, overwrite = overwrite, call = call)
   invisible(session)
 }

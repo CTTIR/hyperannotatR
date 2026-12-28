@@ -52,7 +52,7 @@ extracted from the original hyperspectral data**, not from the display image.
       .flow_step(5, "Unsure? Flag it", "Annotate", .flow_svg("flag"),
         "Flag opens a short form: reason, confidence, a note and an optional screenshot."),
       .flow_step(6, "Complete and continue", "Annotate \u2192 Summary / Export", .flow_svg("done"),
-        "Complete (Shift+Enter) saves and opens the next image. Results go to the shared database.")
+        "Complete saves the image status. Shift+Enter also advances. Review each model proposal separately.")
     ),
     shiny::div(class = "at-flow-sub",
       shiny::h6("Per image"),
@@ -117,9 +117,9 @@ Three columns: the **queue** (left), the **canvas and tools** (middle), and
   The badge next to Save shows the state (*unsaved*, *saved*, *staged*,
   *committed*, *read-only*), followed by the time of the last checkpoint and its
   folder; a warning appears when that folder is temporary and deleted when R
-  exits. **Complete** saves before marking the entry complete; **Shift+Enter**
-  also advances after a successful save. Reloading the page continues from the
-  latest edits.
+  exits. **Complete** saves the image as complete. **Shift+Enter** also moves
+  to the next image after a successful save. Both leave ROI reviews unchanged.
+  Reloading the page continues from the latest edits.
 - Tab to the canvas. Arrows move the cursor (Shift: 10 pixels); Enter or Space
   places point/rectangle anchors or line endpoints. Space adds polygon vertices
   and Enter finishes.
@@ -146,14 +146,35 @@ Three columns: the **queue** (left), the **canvas and tools** (middle), and
 ### 3. Summary
 Preview the derived **mask** (binary / labelled / multiclass, with an overlap
 policy), read the **spectra** of a pixel, ROI or layer with their unit and
-calibration state, and inspect or delete individual regions in the ROI table.
+calibration state, and inspect individual regions in the ROI table.
+
+Select one model proposal on the canvas or enter its ID and click **Select
+ROI**. Check the highlighted region, layer and label. Under **ROIs**, choose
+**Confirm proposal** or **Reject proposal**. The project records the decision,
+reviewer and time. Editing a reviewed proposal requires a fresh decision.
+Rejected proposals remain in the project. Locked and hidden proposals cannot
+be reviewed here. Use `at_review_observation()` for registered observations.
 
 ### 4. Export
 Choose the **formats** (mask TIFF, GeoJSON, QuPath GeoJSON, ROI CSV) and a
 **scope** (current / complete / all / flagged), then **Export & download** to get
-a `.zip`. A copy is also written to the session's export folder. A **qupflowR
-handoff** writes the neutral, hash-inventoried directory the partner package
-imports."
+a `.zip`. A copy is also written to the session's export folder.
+
+For a mobile app, choose the same **scope** and select **Download SQLite**
+to get one `.sqlite` file with the annotations, including unsaved edits.
+This download requires DBI and RSQLite. **Include PNG previews** adds image
+previews and requires magick. The database is unencrypted. Check labels, IDs
+and any previews before sharing it.
+
+When mobile return is available, keep the private `mobile-receipts` folder
+with the original session. In that session, open **Data** and upload the
+edited SQLite file under **Return from mobile**. Compare the changes, select
+the ones to apply and enter the reviewer. Choose **Review selection** and
+confirm each conflict and deletion. **Commit and save** checkpoints the whole
+session, including other unsaved work, and clears Undo and Redo.
+
+A **qupflowR handoff** writes the neutral, hash-inventoried directory the
+partner package imports."
       )))
   )
 }

@@ -18,7 +18,7 @@ test_that("propagated observations require explicit current review", {
   tx <- list(tx = list(recording_id = "demo", slot = 1L, frame_id = "f1",
                        matrix = diag(3), revision = "r1", verified = TRUE))
   s <- at_import_proposals(p, list(r), tx)
-  expect_error(at_review_export(.confirm_proposals(s)), "review")
+  expect_error(at_review_export(s), "review")
   rev <- at_annotation_revision(s)
   a <- at_review_observation(s, "p1", "accept", rev, "rater-1")
   expect_equal(at_review_export(a)[[1]]$id, "p1")

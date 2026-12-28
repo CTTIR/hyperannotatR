@@ -506,11 +506,39 @@ at_relink_source <- function(x, path, backend = NULL, options = NULL) {
   s
 }
 
+# Serialise writers of a session manifest across app instances. Never
+# remove a lock held by another writer, even after a timeout.
+.checkpoint_lock <- function(path) {
+  dir <- dirname(path)
+  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  lock <- file.path(dir, paste0(".", basename(path), ".lock"))
+  if (!dir.exists(dir)) {
+    .at_abort("Cannot create the checkpoint directory.",
+              class = "io", code = "WRITE_FAILED")
+  }
+  if (!dir.create(lock, showWarnings = FALSE, mode = "0700")) {
+    if (!dir.exists(lock)) {
+      .at_abort("Cannot write to the checkpoint directory.",
+                class = "io", code = "WRITE_FAILED")
+    }
+    .at_abort("Cannot obtain the session write lock at {.path {lock}}.",
+              class = "conflict", code = "CHECKPOINT_LOCK")
+  }
+  lock
+}
+
 # Write a complete checkpoint: every project to an immutable generation file,
 # then the session manifest that references them, which is the only file
 # replaced in place.
 .save_checkpoint <- function(candidate, cursor, write = .atomic_save_rds) {
+  expected <- attr(candidate, "mobile_disk", exact = TRUE)
+  attr(candidate, "mobile_disk") <- NULL
   candidate <- .migrate_session(candidate)
+  lock <- .checkpoint_lock(file.path(candidate$out_dir, "_session.rds"))
+  on.exit(unlink(lock, recursive = TRUE), add = TRUE)
+  if (!is.null(expected) && !identical(expected, .mobile_disk(candidate))) {
+    .mobile_conflict("Session changed before saving. Compare the return again.")
+  }
   # Every project in this snapshot gets an immutable generation path. This also
   # captures unsaved edits left on other queue entries when autosave was off.
   generation <- .new_identity_id("checkpoint")
@@ -539,6 +567,9 @@ at_relink_source <- function(x, path, backend = NULL, options = NULL) {
     candidate$manifest$project_path[i] <- path
   }
   persisted <- .prepare_session(candidate)
+  if (!is.null(expected) && !identical(expected, .mobile_disk(candidate))) {
+    .mobile_conflict("Session changed during save. Compare the return again.")
+  }
   # All manifest references are complete before the only mutable file publishes.
   write(persisted, file.path(candidate$out_dir, "_session.rds"), overwrite = TRUE)
   published <- TRUE
