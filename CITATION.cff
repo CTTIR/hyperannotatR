@@ -1,17 +1,30 @@
 cff-version: 1.2.0
-message: If you use this software, please cite it as below.
+message: Please cite this record for the archived release of hyperannotatR 1.0.0.
 type: software
 title: 'hyperannotatR: Region-of-Interest Annotation for Hyperspectral Data'
-version: 0.4.0
+version: 1.0.0
+date-released: '2026-12-31'
 doi: 10.5281/zenodo.21889921
 authors:
 - family-names: Heller
   given-names: R.
   orcid: https://orcid.org/0000-0001-8006-9742
   affiliation: "Ulm University"
+- family-names: Alhalabi
+  given-names: Obada T.
+- family-names: Holst
+  given-names: Johanna
+- family-names: Schulz
+  given-names: Torsten
+- family-names: Rathenborg
+  given-names: Alexander
+- family-names: Achatz
+  given-names: Gerhard
+- family-names: Forstmeier
+  given-names: Vinzent
 repository-code: https://github.com/CTTIR/hyperannotatR
 license: MIT
 identifiers:
 - type: doi
   value: 10.5281/zenodo.21889921
-  description: Zenodo DOI (reserved; resolves once the record is published)
+  description: Zenodo archive of hyperannotatR 1.0.0

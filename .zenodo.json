@@ -1,13 +1,31 @@
 {
   "upload_type": "software",
   "title": "hyperannotatR: Region-of-Interest Annotation for Hyperspectral Data",
-  "version": "0.4.0",
-  "description": "<p>hyperannotatR provides tools for annotating regions of interest in hyperspectral data cubes and their associated display rasters. Annotations are held as validated simple-feature geometries in image pixel coordinates with explicit pyramid-level transforms, so that a region drawn at one zoom level remains correct at every other. Regions can be rasterised into binary, labelled or multi-class integer masks for use in downstream segmentation and classification work. A batch annotation application supports resumable sessions across queues of images, live mask preview, and export to GeoJSON, QuPath and TIFF. It is aimed at researchers preparing ground-truth labels for hyperspectral image analysis.</p>",
+  "version": "1.0.0",
+  "description": "<p>hyperannotatR is an R package for drawing and reviewing regions of interest in hyperspectral images. Users can annotate several layers on the same image, extract spectra for selected regions and convert the annotations to binary or multi-class masks. The package stores the geometry in image pixel coordinates and accounts for changes in resolution when users zoom or switch display levels.</p><p>A Shiny application supports resumable annotation sessions across multiple images. Users can review individual proposals, preview masks and export annotations to GeoJSON, QuPath and TIFF. The package also supports offline review using SQLite snapshots. The examples and eight guides illustrate how to work with the bundled data, check annotations and reproduce an analysis in R.</p>",
   "creators": [
     {
-      "name": "Heller, R.",
+      "name": "Heller, Raban",
       "orcid": "0000-0001-8006-9742",
       "affiliation": "Ulm University"
+    },
+    {
+      "name": "Alhalabi, Obada T."
+    },
+    {
+      "name": "Holst, Johanna"
+    },
+    {
+      "name": "Schulz, Torsten"
+    },
+    {
+      "name": "Rathenborg, Alexander"
+    },
+    {
+      "name": "Achatz, Gerhard"
+    },
+    {
+      "name": "Forstmeier, Vinzent"
     }
   ],
   "contributors": [],
@@ -30,6 +48,5 @@
       "scheme": "url",
       "resource_type": "software"
     }
-  ],
-  "notes": "Prepared draft. Not yet published."
+  ]
 }
