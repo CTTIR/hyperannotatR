@@ -49,6 +49,6 @@ at_save_session(at_goto(sess, 2), path)
 at_resume(path)
 #> <annot_session>
 #> images: 2  |  complete: 0  |  cursor: 2
-#> out_dir: /tmp/Rtmp4znwA1/hyperannotatR-session-22966125569c  |  autosave: TRUE
+#> out_dir: /tmp/Rtmp1ZAWRZ/hyperannotatR-session-224f3108faef  |  autosave: TRUE
 unlink(path)
 ```

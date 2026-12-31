@@ -80,7 +80,7 @@
 </div>
 <!-- badges: start -->
 
-<p>Zenodo DOI reserved for the release: <code>10.5281/zenodo.21889921</code> (not yet published).</p>
+<p><a href="https://doi.org/10.5281/zenodo.21889921" class="external-link">Version 1.0.0 on Zenodo</a> · 31 December 2026</p>
 <p><a href="https://cttir.github.io/website/" class="external-link">CTTIR</a> · <a href="https://cttir.github.io/website/projects/hsi-tissue-characterization/" class="external-link">Hyperspectral imaging</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">hyperloom</a></p>
 <p><strong>hyperannotatR</strong> provides multi-layer region-of-interest annotation for hyperspectral imaging (HSI), including spectral cubes, band views, spectral extraction, and associated display rasters. ROI geometries, masks, resumable sessions and exports support HSI annotation and classification.</p>
 <p>Cell and nucleus annotation, segmentation, correction, training and review for microscopy belong to <strong>segmantR</strong>. Its independent drawing canvas and mask workflow do not require hyperannotatR. Generic raster and geometry APIs remain available for HSI previews and interchange compatibility.</p>
@@ -88,13 +88,13 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Use R 4.1 or newer; this candidate is tested locally with R 4.6.1 on macOS. Source installs need GDAL, GEOS, PROJ and udunits for the spatial packages. The PNG examples need ImageMagick through <code>magick</code>, and TIFF export needs <code>tiff</code>. Install the app dependencies explicitly when using the interactive workflow:</p>
+<p>Use R 4.1 or newer. Source installs need GDAL, GEOS, PROJ and udunits for the spatial packages. The PNG examples need ImageMagick through <code>magick</code>, and TIFF export needs <code>tiff</code>. Install the app dependencies explicitly when using the interactive workflow:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"CTTIR/hyperannotatR"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"magick"</span>, <span class="st">"tiff"</span>, <span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"htmlwidgets"</span>,</span>
 <span>                   <span class="st">"htmltools"</span>, <span class="st">"shinyjs"</span>, <span class="st">"zip"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The GitHub command installs the published branch. To test a locally prepared source package, use <code>R CMD INSTALL hyperannotatR_0.4.0.tar.gz</code> after installing its dependencies. OME-TIFF additionally needs Java and the Bioconductor package <code>RBioFormats</code>; see <code><a href="articles/images-and-backends.html">vignette("images-and-backends")</a></code> for backend requirements.</p>
+<p>The GitHub command installs the current development branch. To reproduce version 1.0.0, download <code>hyperannotatR_1.0.0.tar.gz</code> from <a href="https://doi.org/10.5281/zenodo.21889921" class="external-link">Zenodo</a> and run <code>R CMD INSTALL hyperannotatR_1.0.0.tar.gz</code> after installing its dependencies. OME-TIFF additionally needs Java and the Bioconductor package <code>RBioFormats</code>. See <code><a href="articles/images-and-backends.html">vignette("images-and-backends")</a></code> for backend requirements.</p>
 </div>
 <div class="section level2">
 <h2 id="quickstart">Quickstart<a class="anchor" aria-label="anchor" href="#quickstart"></a>
@@ -297,6 +297,13 @@
 <h2 id="related-work">Related work<a class="anchor" aria-label="anchor" href="#related-work"></a>
 </h2>
 <p>Unlike QuPath, the ImageJ ROI Manager, napari, or Annotorious, hyperannotatR is R-native and script-first, focuses on hyperspectral cubes and their display rasters, and treats the batch <strong>mask</strong> export as a first-class, reproducible artefact.</p>
+</div>
+<div class="section level2">
+<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
+</h2>
+<blockquote>
+<p>Heller R, Alhalabi OT, Holst J, Schulz T, Rathenborg A, Achatz G, Forstmeier V (2026). <em>hyperannotatR: Region-of-Interest Annotation for Hyperspectral Data</em> (version 1.0.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.21889921" class="external-link uri">https://doi.org/10.5281/zenodo.21889921</a></p>
+</blockquote>
 </div>
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
